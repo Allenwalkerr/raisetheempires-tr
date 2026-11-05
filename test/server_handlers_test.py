@@ -206,6 +206,71 @@ def test_an_expansion_bought_twice_stays_set(server):
     assert player(stored(server, sid))["expansions"]["data"] == data
 
 
+def client_expansion_amount(cost, scalar, n):
+    """ExpansionItem.getAmount(cost:int, scalar:Number):uint: a factor of 1 is multiplied by scalar n times (a loop,
+    not Math.pow), the result cost * factor is returned as uint (truncated). n = getNumberOfExpansions() =
+    player.expansions.numBitsSet() - startingExpansionIndexes.length."""
+    factor = 1.0
+    for _ in range(n):
+        factor *= scalar
+    return int(cost * factor)
+
+
+def expansion_save(server, extra_bits, keys):
+    """A new player's save with extra_bits more expansions than the 6 of init_user.json (bits 0.. of word 0 are free:
+    init_user.json's word 0 is 0) and `keys` expansion keys (xk01)."""
+    def edit(user_object):
+        user_object["userInfo"]["player"]["expansions"]["data"][0] = (1 << extra_bits) - 1
+        inventory(user_object)["xk01"] = keys
+    starting = XML.find("gamesettings").get("startingExpansionIndexes").split(",")
+    assert sum(bin(w).count("1") for w in INIT_USER["userInfo"]["player"]["expansions"]["data"]) == len(starting)
+    return player_save(server, edit)
+
+
+EXPANSION_BUY = ("UserService.buyExpansion", [{"code": "x01", "useCash": False, "amount": 1, "index": 131,
+                                               "skipInventory": 1}])
+
+
+@pytest.mark.parametrize("extra_bits", [0, 3, 5, 20])
+def test_an_expansion_costs_coins_and_keys_by_the_expansions_already_open(server, extra_bits):
+    """GMExpansion.buyExpansion calls Player.buyItem(x01, useCash false, 1, null, false, m_discountInfo) before
+    expansions.setBit: GameItem.resourceCosts (every <cost> attribute but cash) and GameItem.itemCosts take their XML
+    amount through ExpansionItem.getAmount with expansionResourceScalar / expansionItemScalar (the price curve
+    experiment is off: empire_pricecurve_expansion is not in the save's experiments). x01: <cost coins="5000"/>
+    <itemcost xk01="10"/>, scalars 1.2 and 1.005:
+    n=0: 5000 and 10; n=3: 1.2*1.2*1.2 = 1.728 exactly as doubles, 8640 (Math.pow-like 1.2**3 gives 8639.99..);
+    n=5: 12441.6 -> 12441 (truncated, not rounded); n=20: 191687.99.. -> 191687 coins and 11.04.. -> 11 keys."""
+    settings = XML.find("gamesettings")
+    item = ITEMS["x01"]
+    coins = client_expansion_amount(int(item.find("cost").get("coins")),
+                                    float(settings.get("expansionResourceScalar")), extra_bits)
+    keys = client_expansion_amount(int(item.find("itemcost").get("xk01")),
+                                   float(settings.get("expansionItemScalar")), extra_bits)
+    assert (coins, keys) == {0: (5000, 10), 3: (8640, 10), 5: (12441, 10), 20: (191687, 11)}[extra_bits]
+    client, sid, _ = expansion_save(server, extra_bits, keys=15)
+    before = stored(server, sid)
+
+    batch(client, EXPANSION_BUY)
+
+    after = stored(server, sid)
+    assert resources(after)["coins"] == resources(before)["coins"] - coins
+    assert inventory(after["user_object"])["xk01"] == 15 - keys
+    assert player(after)["cash"] == player(before)["cash"]
+
+
+def test_an_expansion_takes_no_keys_when_there_are_not_enough(server):
+    """Player.removeInventoryItem(code, amount) subtracts only if inventory[code] >= amount, otherwise it changes
+    nothing (returns false); the coins are still taken (resourceCosts come first in buyItem). 9 keys < 10."""
+    client, sid, _ = expansion_save(server, 0, keys=9)
+    before = stored(server, sid)
+
+    batch(client, EXPANSION_BUY)
+
+    after = stored(server, sid)
+    assert inventory(after["user_object"])["xk01"] == 9
+    assert resources(after)["coins"] == resources(before)["coins"] - int(ITEMS["x01"].find("cost").get("coins"))
+
+
 # WorldService.performAction on a Market: add / list / remove (TMarketAdd, TMarketList, TMarketRemove)
 
 

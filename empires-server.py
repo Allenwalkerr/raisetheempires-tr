@@ -2784,12 +2784,47 @@ def buy_quest_task_response(param):
 
 def buy_expansion_response(param):
     print(repr(param))
+    if not param.get('useCash'):
+        pay_expansion(param['code'])  # before the bit is set, like the client
     unlock_expansion(param['index'])
     meta = {"newPVE": 0}
     handle_quest_progress(meta, progress_action("expansionsPurchased"))
     buy_expansion_response = {"errorType": 0, "userId": 1, "metadata": meta,
                       "data": []}
     return buy_expansion_response
+
+
+def pay_expansion(code):
+    """What the client takes for an expansion it buys without cash (GMExpansion.buyExpansion ->
+    Player.buyItem(item, useCash false, 1, null, false, m_discountInfo)), before it sets the new bit:
+    - every <cost> attribute but cash (GameItem.resourceCosts) and every <itemcost> (GameItem.itemCosts) goes through
+      ExpansionItem.getAmount(cost, scalar): 1 multiplied by scalar n times, times cost, returned as uint (truncated);
+      n = expansions.numBitsSet() - number of startingExpansionIndexes (getNumberOfExpansions);
+      scalar = expansionResourceScalar / expansionItemScalar (default 1.5; the price curve experiment is off);
+    - Player.removeInventoryItem only takes items when there are enough (inventory[code] >= amount).
+    Not done here, as in the market: decoration discounts (m_discountInfo, only set by ImpulsePurchasePopUp) and
+    buyXp (buyXpGainRatio and buyXpGainMin are 0). Missing keys or coins the player pays with cash come in their own
+    UserService.buyItems call first (Player.buyMultiRequirementItem -> TBuyItems)."""
+    item = lookup_item_by_code(code)
+    gamesettings = game_settings['settings']['gamesettings']
+    player = session['user_object']["userInfo"]["player"]
+    n = sum(bin(word & 0xFFFFFFFF).count("1") for word in player["expansions"]["data"]) - \
+        len(gamesettings['-startingExpansionIndexes'].split(","))
+
+    def amount(cost, scalar):
+        factor = 1.0
+        for _ in range(max(n, 0)):
+            factor *= scalar
+        return int(int(cost) * factor)
+
+    resource_scalar = float(gamesettings.get('-expansionResourceScalar', 1.5))
+    do_costs({k: str(amount(v, resource_scalar)) for k, v in (item.get("cost") or {}).items() if k != "-cash"})
+    item_scalar = float(gamesettings.get('-expansionItemScalar', 1.5))
+    inventory = player["inventory"]["items"]
+    for key, v in (item.get("itemcost") or {}).items():
+        need = amount(v, item_scalar)
+        if inventory.get(key[1:], 0) >= need:
+            inventory[key[1:]] -= need
 
 
 def purchase_contact_unlock(param):

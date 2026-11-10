@@ -533,3 +533,55 @@ def test_declined_help_changes_only_the_requests(server):
     after = stored(server, sid)
     assert after["user_object"]["visitorHelpRequests"] == {"678": str(ROCK_ID)}
     assert after["user_object"]["userInfo"] == before["user_object"]["userInfo"]
+
+
+def client_scalar(scalar, n):
+    """ExpansionItem.getAmount: result = 1; while (n > 0) { result = result * scalar; n-- }; return cost * result."""
+    result = 1.0
+    for _ in range(n):
+        result = result * scalar
+    return result
+
+
+def test_the_first_expansion_costs_its_xml_price(server):
+    """GMExpansion.buyExpansion -> Player.buyItem(x01, false, 1): resourceCosts (coins) and itemCosts (xk01),
+    each cost * scalar^n with n = expansions.numBitsSet() - number of startingExpansionIndexes (bits before the new
+    one). A new save has only the 6 starting bits, so n = 0: <cost coins="5000"/><itemcost xk01="10"/>."""
+    item = ITEMS["x01"]
+    coins, keys = int(item.find("cost").get("coins")), int(item.find("itemcost").get("xk01"))
+    client, sid, _ = player_save(server, lambda user_object: inventory(user_object).update(xk01=keys))
+    before = stored(server, sid)
+
+    batch(client, ("UserService.buyExpansion", [{"code": "x01", "useCash": False, "amount": 1, "index": 37,
+                                                 "skipInventory": 1}]))
+
+    after = stored(server, sid)
+    assert resources(after)["coins"] == resources(before)["coins"] - coins
+    assert inventory(after["user_object"]).get("xk01", 0) == 0
+
+
+def test_the_fourth_expansion_costs_more_by_the_xml_scalars(server):
+    """Same call with 3 extra open expansions (n = 3): coins int(5000 * 1.2^3), keys int(10 * 1.005^3); scalars
+    expansionResourceScalar / expansionItemScalar from the settings XML, multiplied one by one like the client."""
+    settings = XML.find("gamesettings")
+    resource_scalar, item_scalar = (float(settings.get(k)) for k in ("expansionResourceScalar", "expansionItemScalar"))
+    item = ITEMS["x01"]
+    coins, keys = int(item.find("cost").get("coins")), int(item.find("itemcost").get("xk01"))
+    want_coins = int(coins * client_scalar(resource_scalar, 3))
+    want_keys = int(keys * client_scalar(item_scalar, 3))
+    assert (want_coins, want_keys) == (8640, 10)  # by hand: 5000 * 1.728 = 8640, 10 * 1.0150 = 10.15 -> 10
+
+    def edit(user_object):
+        inventory(user_object).update(xk01=20)
+        words = user_object["userInfo"]["player"]["expansions"]["data"]
+        for index in (37, 38, 39):  # three more than the starting ones
+            words[index >> 5] |= 1 << (index & 31)
+    client, sid, _ = player_save(server, edit)
+    before = stored(server, sid)
+
+    batch(client, ("UserService.buyExpansion", [{"code": "x01", "useCash": False, "amount": 1, "index": 40,
+                                                 "skipInventory": 1}]))
+
+    after = stored(server, sid)
+    assert resources(before)["coins"] - resources(after)["coins"] == want_coins
+    assert 20 - inventory(after["user_object"]).get("xk01", 0) == want_keys

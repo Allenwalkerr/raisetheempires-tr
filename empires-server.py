@@ -2782,8 +2782,40 @@ def buy_quest_task_response(param):
     return buy_quest_task_response
 
 
+def expansion_scalar(scalar, n):
+    """ExpansionItem.getAmount multiplies one by one (1 * s * s ...), which differs from s ** n in the last bit."""
+    result = 1.0
+    for _ in range(n):
+        result *= scalar
+    return result
+
+
+def pay_expansion(code):
+    """GMExpansion.buyExpansion -> Player.buyItem(item, useCash, 1). Coin expansion: resourceCosts (coins) and itemCosts
+    (xk01), each GameItem.resourceCosts / itemCosts = int(ExpansionItem.getAmount(cost, scalar)), getAmount =
+    cost * scalar^n, n = expansions.numBitsSet() - number of startingExpansionIndexes (counted before the new bit is
+    set). Cash expansion: player.cash -= item.cash. Not modelled (not verified): ItemCostOverridesManager, WorldUpgrade
+    getModifiedCost, DecorationsManager.applyResourceDiscount, the price-curve experiment, buy xp."""
+    item = lookup_item_by_code(code)
+    settings = game_settings['settings']['gamesettings']
+    player = session['user_object']["userInfo"]["player"]
+    n = sum(bin(word).count("1") for word in player["expansions"]["data"]) - \
+        len(settings['-startingExpansionIndexes'].split(","))
+    cost = item.get("cost") or {}
+    if item.get("expansionType") == "cash":
+        player['cash'] -= int(cost.get('-cash', 0))
+        return
+    resource_scalar = expansion_scalar(float(settings.get('-expansionResourceScalar', 1.5)), n)
+    do_costs({k: str(int(int(v) * resource_scalar)) for k, v in cost.items() if k != '-cash'})
+    item_scalar = expansion_scalar(float(settings.get('-expansionItemScalar', 1.5)), n)
+    inventory = player["inventory"]["items"]
+    for key, v in (item.get("itemcost") or {}).items():
+        inventory[key[1:]] = inventory.get(key[1:], 0) - int(int(v) * item_scalar)
+
+
 def buy_expansion_response(param):
     print(repr(param))
+    pay_expansion(param['code'])
     unlock_expansion(param['index'])
     meta = {"newPVE": 0}
     handle_quest_progress(meta, progress_action("expansionsPurchased"))

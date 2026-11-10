@@ -2810,7 +2810,9 @@ def pay_expansion(code):
     item_scalar = expansion_scalar(float(settings.get('-expansionItemScalar', 1.5)), n)
     inventory = player["inventory"]["items"]
     for key, v in (item.get("itemcost") or {}).items():
-        inventory[key[1:]] = inventory.get(key[1:], 0) - int(int(v) * item_scalar)
+        need = int(int(v) * item_scalar)
+        if inventory.get(key[1:], 0) >= need:  # Player.removeInventoryItem takes nothing if there are too few
+            inventory[key[1:]] = inventory.get(key[1:], 0) - need
 
 
 def buy_expansion_response(param):

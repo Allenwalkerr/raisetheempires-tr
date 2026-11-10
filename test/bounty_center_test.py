@@ -94,3 +94,17 @@ def test_bot_empires_pay_bonds(monkeypatch):
         bounty_center.action_response(bounty_center.STEP, 7, {}, {})
         bounty_center.battle_won(bounty_center.bot_empires.FIRST_UID, {})  # the lowest bot: level 83
         assert items(user)["xk01"] == 1
+
+
+def test_neighbors_pay_bonds(monkeypatch):
+    """BountyCenterManager.calculateAndAwardPayout: an opponent that is no domination, stranger or PvP player is
+    looked up in player.neighbors[uid].level (the allies/ islands of user_object["neighbors"]). Level 75 neighbor,
+    player 80: 5 levels apart, within 10, so the payout (1 bond)."""
+    with app.test_request_context():
+        user = setup_session(monkeypatch, level=80)
+        user["neighbors"] = [{"uid": 131, "level": 75}, {"uid": 111, "level": 6}]
+        bounty_center.action_response(bounty_center.STEP, 7, {}, {})
+        bounty_center.battle_won(111, {})  # 74 levels below
+        assert "xk01" not in items(user)
+        bounty_center.battle_won("131", {})
+        assert items(user)["xk01"] == 1

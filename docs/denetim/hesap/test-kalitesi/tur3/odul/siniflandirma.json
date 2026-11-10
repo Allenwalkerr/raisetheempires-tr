@@ -1,0 +1,259 @@
+[
+ {
+  "id": "36",
+  "old": "if damage > 0:",
+  "new": "if damage >= 0:",
+  "old_line": 136,
+  "current_lines": [
+   131,
+   143
+  ],
+  "status_now": [
+   "survived",
+   "survived"
+  ],
+  "class": "equivalent",
+  "reason": "damage is never 0 at the call: after the ceil, 'damage - ceil(upgrade_damage) == 0' adds 1 (a damage of 0 means an upgrade_damage of 0), and the XML has no negative damage modifier; so 'damage >= 0' and 'damage > 0' agree. The old line 136 may be either of the two calls now (doBattleRewards, doLossRewards): both mutated, both survive",
+  "killing_test": null
+ },
+ {
+  "id": "186",
+  "old": "xp = 0",
+  "new": "xp = 1",
+  "old_line": 1403,
+  "current_lines": [
+   1454
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "equivalent",
+  "reason": "xp = 0 is always overwritten: all five hit types of <combatRewards> in the XML have a reward of type xp, and hit_type is one of them (another one is a KeyError first)",
+  "killing_test": null
+ },
+ {
+  "id": "187",
+  "old": "xp = 0",
+  "new": "xp = None",
+  "old_line": 1403,
+  "current_lines": [
+   1454
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "equivalent",
+  "reason": "same as 186: xp = None is always overwritten before it is used",
+  "killing_test": null
+ },
+ {
+  "id": "261",
+  "old": "\"Combat loss rewards\"",
+  "new": "\"XXCombat loss rewardsXX\"",
+  "old_line": 1452,
+  "current_lines": [
+   1503
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "text of the print in doLossRewards; the resources are changed by other, unchanged expressions",
+  "killing_test": null
+ },
+ {
+  "id": "263",
+  "old": "\"coins:\"",
+  "new": "\"XXcoins:XX\"",
+  "old_line": 1452,
+  "current_lines": [
+   1503
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "text of the print in doLossRewards; the resources are changed by other, unchanged expressions",
+  "killing_test": null
+ },
+ {
+  "id": "264",
+  "old": "strength * damage * 0.01",
+  "new": "strength / damage * 0.01",
+  "old_line": 1452,
+  "current_lines": [
+   1503
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "the coin amount inside the print of doLossRewards; the coins are added by a separate unchanged expression (and the caller passes damage > 0)",
+  "killing_test": null
+ },
+ {
+  "id": "265",
+  "old": "strength * damage * 0.01",
+  "new": "strength * damage / 0.01",
+  "old_line": 1452,
+  "current_lines": [
+   1503
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "the coin amount inside the print of doLossRewards; the coins are added by a separate unchanged expression (and the caller passes damage > 0)",
+  "killing_test": null
+ },
+ {
+  "id": "266",
+  "old": "strength * damage * 0.01",
+  "new": "strength * damage * 1.01",
+  "old_line": 1452,
+  "current_lines": [
+   1503
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "the coin amount inside the print of doLossRewards; the coins are added by a separate unchanged expression (and the caller passes damage > 0)",
+  "killing_test": null
+ },
+ {
+  "id": "267",
+  "old": "\"oil:\"",
+  "new": "\"XXoil:XX\"",
+  "old_line": 1452,
+  "current_lines": [
+   1503
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "text of the print in doLossRewards; the resources are changed by other, unchanged expressions",
+  "killing_test": null
+ },
+ {
+  "id": "268",
+  "old": "strength * 0.001",
+  "new": "strength / 0.001",
+  "old_line": 1453,
+  "current_lines": [
+   1504
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "the oil amount inside the print of doLossRewards; the oil is added by a separate unchanged expression",
+  "killing_test": null
+ },
+ {
+  "id": "269",
+  "old": "strength * 0.001",
+  "new": "strength * 1.001",
+  "old_line": 1453,
+  "current_lines": [
+   1504
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "the oil amount inside the print of doLossRewards; the oil is added by a separate unchanged expression",
+  "killing_test": null
+ },
+ {
+  "id": "270",
+  "old": "\"rare\" + str",
+  "new": "\"XXrareXX\" + str",
+  "old_line": 1453,
+  "current_lines": [
+   1504
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "text of the print in doLossRewards; the resources are changed by other, unchanged expressions",
+  "killing_test": null
+ },
+ {
+  "id": "273",
+  "old": "+ \":\"",
+  "new": "+ \"XX:XX\"",
+  "old_line": 1453,
+  "current_lines": [
+   1504
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "text of the print in doLossRewards; the resources are changed by other, unchanged expressions",
+  "killing_test": null
+ },
+ {
+  "id": "274",
+  "old": "1 if rare is not None else 0",
+  "new": "2 if rare is not None else 0",
+  "old_line": 1453,
+  "current_lines": [
+   1504
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "text of the print in doLossRewards; the resources are changed by other, unchanged expressions",
+  "killing_test": null
+ },
+ {
+  "id": "275",
+  "old": "1 if rare is not None else 0",
+  "new": "1 if rare is  None else 0",
+  "old_line": 1453,
+  "current_lines": [
+   1504
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "text of the print in doLossRewards; the resources are changed by other, unchanged expressions",
+  "killing_test": null
+ },
+ {
+  "id": "276",
+  "old": "1 if rare is not None else 0",
+  "new": "1 if rare is not None else 1",
+  "old_line": 1453,
+  "current_lines": [
+   1504
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "log-only",
+  "reason": "text of the print in doLossRewards; the resources are changed by other, unchanged expressions",
+  "killing_test": null
+ },
+ {
+  "id": "D32a",
+  "old": "meta = {\"newPVE\": 0}",
+  "new": "meta = {\"XXnewPVEXX\": 0}",
+  "old_line": 32,
+  "current_lines": [
+   32
+  ],
+  "status_now": [
+   "survived"
+  ],
+  "class": "equivalent",
+  "reason": "the client only branches on metadata.newPVE (PVPManager.onTransactionComplete: getproperty newPVE; iffalse); a missing key is undefined, falsy like 0",
+  "killing_test": null
+ }
+]

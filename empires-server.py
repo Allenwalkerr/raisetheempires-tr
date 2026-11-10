@@ -2706,8 +2706,8 @@ def buy_item(meta, code, amount):
     # resources[standard_resources[int(market["item"])]] += market["units"]
     if item["-type"] == 'mercenary':
         print("Buying mercenary")
-    elif item.get("-subtype") == "expansion":
-        print("Buying expansion")
+    elif item["-type"] == "expansion":  # not the expansion keys xk01 (consumable, subtype expansion): the client
+        print("Buying expansion")        # puts those in the inventory (Player.buyGameItem -> addToInventory)
     elif "-resourceType" in item and item["-resourceType"] != "energy":
         resources[item["-resourceType"]] += amount * int(item.get("resourceYield", "1"))
 
@@ -2740,6 +2740,8 @@ def use_item_response(param):
     print(param)
     item_inventory = session['user_object']["userInfo"]["player"]["inventory"]["items"]
     item_inventory[param] -= 1
+    # UI.tryUsePlayerEnergies adds the item's energyYield to the energy (not capped at energyMax) before it sends this
+    session['user_object']["userInfo"]["player"]["energy"] += int(lookup_item_by_code(param).get("energyYield", 0))
     use_item_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
                       "data": []}
 
@@ -2755,9 +2757,12 @@ def purchase_energy_refill_response(param):
     world = session['user_object']["userInfo"]["world"]
     resources = world['resources']
 
-    player['energy'] += int(player['energyMax']-player['energy'])  # TODO put item in inventory (storable?)
+    # EnergyRefillItem: refillAmount = energyMax - energy, the client pays ceil(refillAmount * 1) cash for it (no
+    # price tests); counted before the energy is filled, after it the refill would cost nothing
+    refill = int(player['energyMax'] - player['energy'])
+    player['energy'] += refill  # TODO put item in inventory (storable?)
 
-    player['cash'] -= int(player['energyMax']-player['energy'])
+    player['cash'] -= refill
 
     purchase_energy_refill_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
                       "data": []}
@@ -2777,8 +2782,40 @@ def buy_quest_task_response(param):
     return buy_quest_task_response
 
 
+def expansion_scalar(scalar, n):
+    """ExpansionItem.getAmount multiplies one by one (1 * s * s ...), which differs from s ** n in the last bit."""
+    result = 1.0
+    for _ in range(n):
+        result *= scalar
+    return result
+
+
+def pay_expansion(code):
+    """GMExpansion.buyExpansion -> Player.buyItem(item, useCash, 1). Coin expansion: resourceCosts (coins) and itemCosts
+    (xk01), each GameItem.resourceCosts / itemCosts = int(ExpansionItem.getAmount(cost, scalar)), getAmount =
+    cost * scalar^n, n = expansions.numBitsSet() - number of startingExpansionIndexes (counted before the new bit is
+    set). Cash expansion: player.cash -= item.cash. Not modelled (not verified): ItemCostOverridesManager, WorldUpgrade
+    getModifiedCost, DecorationsManager.applyResourceDiscount, the price-curve experiment, buy xp."""
+    item = lookup_item_by_code(code)
+    settings = game_settings['settings']['gamesettings']
+    player = session['user_object']["userInfo"]["player"]
+    n = sum(bin(word).count("1") for word in player["expansions"]["data"]) - \
+        len(settings['-startingExpansionIndexes'].split(","))
+    cost = item.get("cost") or {}
+    if item.get("expansionType") == "cash":
+        player['cash'] -= int(cost.get('-cash', 0))
+        return
+    resource_scalar = expansion_scalar(float(settings.get('-expansionResourceScalar', 1.5)), n)
+    do_costs({k: str(int(int(v) * resource_scalar)) for k, v in cost.items() if k != '-cash'})
+    item_scalar = expansion_scalar(float(settings.get('-expansionItemScalar', 1.5)), n)
+    inventory = player["inventory"]["items"]
+    for key, v in (item.get("itemcost") or {}).items():
+        inventory[key[1:]] = inventory.get(key[1:], 0) - int(int(v) * item_scalar)
+
+
 def buy_expansion_response(param):
     print(repr(param))
+    pay_expansion(param['code'])
     unlock_expansion(param['index'])
     meta = {"newPVE": 0}
     handle_quest_progress(meta, progress_action("expansionsPurchased"))
@@ -3264,16 +3301,10 @@ def serializer_init_patch(self, app, format):
 MsgSpecSerializer.__init__ = serializer_init_patch
 
 
-
-if __name__ == '__main__':
-    if 'WERKZEUG_RUN_MAIN' not in os.environ and settings.open_browser:
-        if os.path.exists(os.path.join("chromium", "chrome.exe")):
-            threading.Timer(1.25, lambda: os.system(os.path.join("chromium", "chrome.exe") + " --user-data-dir=\"" + os.path.join(my_games_path(), "chromium-profile") + "\"" + " --allow-outdated-plugins " + ("--app=" if settings.app_mode else "") + "http://" + settings.http_host + ":" + str(settings.port) + "/" + settings.http_path)).start()
-        elif os.path.exists(os.path.join("chromium", "chrome")):
-            threading.Timer(1.25, lambda: os.system(os.path.join("chromium", "chrome") + " --user-data-dir=\"" + os.path.join(my_games_path(), "chromium-profile") + "\"" + " --–allow-outdated-plugins " + ("--app=" if settings.app_mode else "") + "http://" + settings.http_host + ":" + str(settings.port) + "/" + settings.http_path)).start()
-        else:
-            threading.Timer(1.25, lambda: webbrowser.open("http://" + settings.http_host + ":" + str(settings.port) + "/" + settings.http_path)).start()
-    # init_db(app, db)
+def configure_app(app):
+    """Sets the app up the way the server runs it, before it serves (the tests set it up with this too): the crash
+    log, compression, the log page's Socket.IO, the host check around everything, the save games in the database and
+    the save lock, and the pickled saves converted."""
     set_crash_log(settings.crash_log)
     if settings.compression:
         compress.init_app(app)
@@ -3284,6 +3315,18 @@ if __name__ == '__main__':
     app.session_interface = AssetSkippingSessionInterface(app.session_interface)
     with app.app_context():
         convert_pickled_saves()
+
+
+if __name__ == '__main__':
+    if 'WERKZEUG_RUN_MAIN' not in os.environ and settings.open_browser:
+        if os.path.exists(os.path.join("chromium", "chrome.exe")):
+            threading.Timer(1.25, lambda: os.system(os.path.join("chromium", "chrome.exe") + " --user-data-dir=\"" + os.path.join(my_games_path(), "chromium-profile") + "\"" + " --allow-outdated-plugins " + ("--app=" if settings.app_mode else "") + "http://" + settings.http_host + ":" + str(settings.port) + "/" + settings.http_path)).start()
+        elif os.path.exists(os.path.join("chromium", "chrome")):
+            threading.Timer(1.25, lambda: os.system(os.path.join("chromium", "chrome") + " --user-data-dir=\"" + os.path.join(my_games_path(), "chromium-profile") + "\"" + " --–allow-outdated-plugins " + ("--app=" if settings.app_mode else "") + "http://" + settings.http_host + ":" + str(settings.port) + "/" + settings.http_path)).start()
+        else:
+            threading.Timer(1.25, lambda: webbrowser.open("http://" + settings.http_host + ":" + str(settings.port) + "/" + settings.http_path)).start()
+    # init_db(app, db)
+    configure_app(app)
     # session.app.session_interface.db.create_all()
     # app.session_interface.db.create_all()
     # db.create_all()

@@ -585,3 +585,17 @@ def test_the_fourth_expansion_costs_more_by_the_xml_scalars(server):
     after = stored(server, sid)
     assert resources(before)["coins"] - resources(after)["coins"] == want_coins
     assert 20 - inventory(after["user_object"]).get("xk01", 0) == want_keys
+
+
+def test_an_expansion_takes_no_keys_when_there_are_not_enough(server):
+    """Player.removeInventoryItem(code, amount) subtracts only if inventory[code] >= amount, otherwise it changes
+    nothing; the coins are still taken (resourceCosts come first in Player.buyItem). 9 keys < 10."""
+    client, sid, _ = player_save(server, lambda user_object: inventory(user_object).update(xk01=9))
+    before = stored(server, sid)
+
+    batch(client, ("UserService.buyExpansion", [{"code": "x01", "useCash": False, "amount": 1, "index": 37,
+                                                 "skipInventory": 1}]))
+
+    after = stored(server, sid)
+    assert inventory(after["user_object"])["xk01"] == 9
+    assert resources(after)["coins"] == resources(before)["coins"] - int(ITEMS["x01"].find("cost").get("coins"))

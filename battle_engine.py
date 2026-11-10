@@ -175,23 +175,23 @@ def battle_complete_response(params):
 
 def process_consumable_end_turn(active_consumables, baddie_strengths, friendly_strengths, player_turn, baddies,
                                 friendlies):
-    for consumable_tuple in active_consumables:
+    for consumable_tuple in list(active_consumables):  # a DoT hitting a shield takes the shield out of the list
         (consumable, target, tries) = consumable_tuple
 
         if not player_turn: # enemy dot after enemy turn
             if target[0] == "enemy" and target[1] is None:
                 # apply to all baddies
                 for selected_baddie in range(len(baddie_strengths)):
-                    apply_dot_damage(consumable, selected_baddie, baddie_strengths, baddies, False)
+                    apply_dot_damage(consumable, selected_baddie, baddie_strengths, baddies, False, active_consumables)
             elif target[0] == "enemy":
                 # apply to target[1]
-                apply_dot_damage(consumable, target[1], baddie_strengths, baddies, False)
+                apply_dot_damage(consumable, target[1], baddie_strengths, baddies, False, active_consumables)
         else: # player dot after player turn
             if target[0] == "ally" and target[1] is None:
                 for selected_friendly in range(len(friendly_strengths)):
-                    apply_dot_damage(consumable, selected_friendly, friendly_strengths, friendlies, True)
+                    apply_dot_damage(consumable, selected_friendly, friendly_strengths, friendlies, True, active_consumables)
             elif target[0] == "ally":  #if  target[0] == "ally":
-                apply_dot_damage(consumable, target[1], friendly_strengths, friendlies, True)
+                apply_dot_damage(consumable, target[1], friendly_strengths, friendlies, True, active_consumables)
 
     # active_consumables[:] = [(consumable, target, tries - (1 if is_consumable_for_turn(target, player_turn) else 0)) for consumable, target, tries
     #                          in active_consumables if tries > (1 if is_consumable_for_turn(target, player_turn) else 0)]
@@ -207,9 +207,11 @@ def is_consumable_for_turn(target, player_turn):
     return (target[0] == "ally" and player_turn) or (target[0] in ["enemy", "AI"] and not player_turn)
 
 
-def apply_dot_damage(consumable, selected_unit, strengths, units, ally):
+def apply_dot_damage(consumable, selected_unit, strengths, units, ally, active_consumables):
     """Fleet.triggerConsumable(..., 'dot', ...) hits each live unit of the power with Battle.onUnitDamageFromConsumable:
-    the dot times UnitItem.getModifier, and an enemy unit is not left at 1 strength."""
+    the dot times UnitItem.getModifier, and an enemy unit is not left at 1 strength. The damage then goes through
+    BattleHost.updateUnitHealth: a shielded unit (unit.shields > 0, set by a givesShield power) loses its shield and
+    no strength."""
     target_description = "Friendly" if ally else "Baddie"
     dot_damage = int(consumable["consumable"].get("-dot", "0"))
     if dot_damage:
@@ -221,6 +223,11 @@ def apply_dot_damage(consumable, selected_unit, strengths, units, ally):
             if not ally and 1 >= strengths[selected_unit] - dot_damage > 0:
                 dot_damage += 1
                 print("Enemy inced to prevent 1 strength")
+            target = ("ally" if ally else "enemy", selected_unit)
+            if dot_damage > 0 and is_shielded(target, active_consumables):
+                consume_shield(target, active_consumables)
+                print(target_description, selected_unit, "shield takes the damage over time")
+                return
             strengths[selected_unit] -= dot_damage
             print(target_description, selected_unit, "strength", strengths[selected_unit])
             if strengths[selected_unit] <= 0:

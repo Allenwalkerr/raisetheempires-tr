@@ -1,0 +1,18 @@
+{"id": "36", "old_line": 136, "line": 131, "old": "if damage > 0:", "new": "if damage >= 0:", "status": "survived", "seconds": 26.6, "failures": []}
+{"id": "36", "old_line": 136, "line": 143, "old": "if damage > 0:", "new": "if damage >= 0:", "status": "survived", "seconds": 25.3, "failures": []}
+{"id": "186", "old_line": 1403, "line": 1454, "old": "xp = 0", "new": "xp = 1", "status": "survived", "seconds": 25.3, "failures": []}
+{"id": "187", "old_line": 1403, "line": 1454, "old": "xp = 0", "new": "xp = None", "status": "survived", "seconds": 26.9, "failures": []}
+{"id": "261", "old_line": 1452, "line": 1503, "old": "\"Combat loss rewards\"", "new": "\"XXCombat loss rewardsXX\"", "status": "survived", "seconds": 26.3, "failures": []}
+{"id": "263", "old_line": 1452, "line": 1503, "old": "\"coins:\"", "new": "\"XXcoins:XX\"", "status": "survived", "seconds": 26.3, "failures": []}
+{"id": "264", "old_line": 1452, "line": 1503, "old": "strength * damage * 0.01", "new": "strength / damage * 0.01", "status": "survived", "seconds": 26.2, "failures": []}
+{"id": "265", "old_line": 1452, "line": 1503, "old": "strength * damage * 0.01", "new": "strength * damage / 0.01", "status": "survived", "seconds": 25.3, "failures": []}
+{"id": "266", "old_line": 1452, "line": 1503, "old": "strength * damage * 0.01", "new": "strength * damage * 1.01", "status": "survived", "seconds": 25.3, "failures": []}
+{"id": "267", "old_line": 1452, "line": 1503, "old": "\"oil:\"", "new": "\"XXoil:XX\"", "status": "survived", "seconds": 25.3, "failures": []}
+{"id": "268", "old_line": 1453, "line": 1504, "old": "strength * 0.001", "new": "strength / 0.001", "status": "survived", "seconds": 25.1, "failures": []}
+{"id": "269", "old_line": 1453, "line": 1504, "old": "strength * 0.001", "new": "strength * 1.001", "status": "survived", "seconds": 24.8, "failures": []}
+{"id": "270", "old_line": 1453, "line": 1504, "old": "\"rare\" + str", "new": "\"XXrareXX\" + str", "status": "survived", "seconds": 24.9, "failures": []}
+{"id": "273", "old_line": 1453, "line": 1504, "old": "+ \":\"", "new": "+ \"XX:XX\"", "status": "survived", "seconds": 24.6, "failures": []}
+{"id": "274", "old_line": 1453, "line": 1504, "old": "1 if rare is not None else 0", "new": "2 if rare is not None else 0", "status": "survived", "seconds": 24.6, "failures": []}
+{"id": "275", "old_line": 1453, "line": 1504, "old": "1 if rare is not None else 0", "new": "1 if rare is  None else 0", "status": "survived", "seconds": 25.1, "failures": []}
+{"id": "276", "old_line": 1453, "line": 1504, "old": "1 if rare is not None else 0", "new": "1 if rare is not None else 1", "status": "survived", "seconds": 24.2, "failures": []}
+{"id": "D32a", "old_line": 32, "line": 32, "old": "meta = {\"newPVE\": 0}", "new": "meta = {\"XXnewPVEXX\": 0}", "status": "survived", "seconds": 24.2, "failures": []}

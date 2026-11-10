@@ -1,0 +1,1 @@
+{"test": "test/battle_turn_test.py::test_a_shield_takes_the_damage_over_time", "mutant": "apply_dot_damage without the shield check (code of 658a18b)", "file_line": "battle_engine.py:apply_dot_damage", "before": "failed", "after": "passed"}

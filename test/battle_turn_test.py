@@ -984,6 +984,21 @@ def test_the_enemys_damage_over_time_ticks_after_the_players_attack(monkeypatch)
         assert list(session["battle"][0]) == [100, 1] and r["ps"] == 100
 
 
+def test_a_shield_takes_the_damage_over_time(monkeypatch):
+    """The DoT goes through BattleHost.updateUnitHealth like any power damage (Battle.onUnitDamageFromConsumable):
+    unit.shields > 0 and damage > 0 -> shields - 1 and damage 0. N75 (givesShield) on the player's second unit, SU05's
+    N65 (dot 20) on it too: after the player's attack the unit keeps its 21 and the shield is gone."""
+    with app.test_request_context():
+        setup(monkeypatch, ["U05", "U05"], ["U05"])
+        session["battle"] = ([100, 21], [100], [(item("N75"), ("ally", 1), 9999999), (item("N65"), ("ally", 1), 5)],
+                             battle_engine.BattleContext())
+        fixed_rolls(monkeypatch, 0.5)
+        battle_engine.battle_complete_response(dict(PARAMS, id=[0, 0]))
+        assert list(session["battle"][0]) == [100, 21]
+        assert not battle_engine.is_shielded(("ally", 1), session["battle"][2])
+        assert [c["-code"] for c, t, n in session["battle"][2]] == ["N65"]
+
+
 def test_collateral_damage_takes_the_first_against_the_unit_has(monkeypatch):
     """Battle.onUnitDamageFromConsumable multiplies the chipDamage (ChipDamageManager.getDamage: ceil(uniqueNumber *
     chipFactor * di / 100), 4 * 3 * 30 / 100 = 4 for two units) by UnitItem.getModifier, the same as the power's own

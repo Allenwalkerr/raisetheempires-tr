@@ -77,6 +77,9 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   Kulesi 1, 25. seviyede Kule 2 gelir; kule enerji içeceği (B48) kullanılarak ya da 5 nakitle 8'er saat çalıştırılır
   (`defense_tower.py`). Gerçek parayla satılan Kule 3 gelmez. Bu sunucuda kimse adana saldırmadığı için kulenin
   koruması oyunda bir şey değiştirmez; sayaç ve görevler çalışır. Oyunda henüz denenmedi.
+- **Birim depoları** (deneysel, varsayılan kapalı): sunucu `--warehouses` ile açılınca hava, deniz ve kara depoları
+  (WHS1, WHN1, WHA1) mağazada görünür; 23. seviyede görevle de gelir. Adadaki ya da envanterdeki birimi depoya
+  sürükleyip koyabilir, tekrar çıkarabilir, parçalarla depoyu büyütebilirsin (`warehouses.py`). Oyunda henüz denenmedi.
 
 ## Kurulum
 

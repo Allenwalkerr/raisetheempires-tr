@@ -73,6 +73,37 @@ içinde ileri iter, yeni hafta sıfırlar. `unlockLevelGate` birimin nakit bedel
 - Oyunda denenecek: Kule 1 görevi geldi mi, kule yapılıp (parçalar) tıklayınca pencere doğru açılıyor mu, B48 kullanınca
   süre ve sayaç F5'ten sonra aynı mı.
 
+**Yeni, dalda (`depolar`), henüz birleşmedi: Birim depoları (hava WHS1, deniz WHN1, kara WHA1), varsayılan kapalı.**
+`warehouses.py`, `--warehouses` ile açılır; bayrak kapalıyken giriş, `setState` ve `add` / `placeFromWarehouse` adımları
+değişmez (testle sabit). Her kanıt `warehouses.py` başındaki açıklamada (sınıf.metot + bayt kodu konumu) yazılı.
+- Girişte üç deney (`empire_depot_{air,navy,army}_master`=3) verilir (depolar mağazada görünür: 23. seviye, 50000 altın,
+  5000 odun, 50 nadir) ve 23. seviyede Q120J / Q120K / Q120L (ödül: depo) sunucu tarafından başlatılır. Depo, istemcide
+  ilk depo kurulunca kendiliğinden açılır (`WarehouseExperimentManager.registerWarehouse`).
+- Depo nesnesinde istemcinin okuduğu alanlar: `items` ({birim kodu: sayı}), `tier` (yoksa 1), `limit` (istemci okuyup
+  kademe kapasitesiyle ezer: `WarehouseComponent.<init>`). Kapasite = XML `warehouseTiers[tier-1]` (hava 2, 8, 16 ...;
+  kara 4, 8, 16 ...). Depo yalnızca kendi türündeki birimi alır; yapılmış (durum >= 14) olmalı.
+- `add` adımı pazarın da adımıdır; hedef nesne depo ise depo işler (`warehouses.handles`), pazar eskisi gibi. Üçüncü
+  parametre `[{item, itemid, facid, source}]`. Kaynak: adadaki birim (`itemid` = nesne no, sunucu nesneyi siler; istemci
+  silme/sat göndermez), envanter (source 2, 1 adet düşer), mağaza (source 1, `place` ile aynı: yalnızca nakit bedel),
+  bina (source 3: kışla/tersane/hangar; istemci `setState` göndermez, sunucu tıklamayı kendisi yapar; LE fabrikasında
+  parçaları düşer), başka depo (`facid`). Depodan çıkarma: `placeFromWarehouse`, hedef yeni birimin kaydı (id 0),
+  sunucu bir sonraki nesne no'yu verir (`globalObjectId`, `place` gibi).
+- Kademe yükseltme: pencere parça toplar (`WarehouseUpgradePartsGather`), sonra `setState` (referenceItem = XAD1 vb.
+  `warehouseUpgrades[tier-1]`) gelir; sunucu parçaları düşer ve `tier` + 1 yapar. Son kademede (11) bir şey yapmaz.
+- Filolar ve savaş: sunucu bu kodlara dokunmaz. Filo kurunca istemci deponun birimini yalnızca "tutulu" sayar
+  (`WarehouseUnitManager.holdUnit`), depodan silmez; bu sunucu girişte filo vermediği için yeniden yüklemede tutulan
+  birim kalmaz, çoğalma ya da kayıp olmaz. Savaşta ölen depo birimi yalnızca istemcide düşer (`Fleet.removeUnitObject`);
+  sunucu adadaki birimlerin kaybını da kaydetmiyor, yani F5'te geri gelir (var olan kural). Doğrulandı: yalnızca
+  bayt kodundan; oyunda denenmedi.
+- Görevler: QB124/QB130/QB134 `countUnitsPlacedInDepot`, QB126/QB132/QB136 `countDepotsUpgraded` istemcide yok; anlamı
+  yalnızca adlarından çıkarıldı (depodaki birim sayısı; kademesi en az `warehouseMinTier` olan depo sayısı). Doğrulanamadı.
+- Bilinen sınırlar: depo satışını sunucu kontrol etmiyor (istemci içinde birim olan depoyu satmaya izin vermiyor,
+  `GMSell.canSellHighlightedObject`); mağazadan nakitsiz birimde istemci kaynak ve deneyim keser, sunucu (`place` gibi)
+  kesmez; depoya giden birim `place` adımı göndermediği için "birim yerleştir" görevleri o birimi saymaz.
+- Oyunda denenecek: depo mağazada çıkıyor mu, kurulunca depo penceresi (`PU_AirDepot_Popup.swf`) açılıyor mu, adadaki
+  birimi sürükleyince giriyor mu, F5'te içeride mi, çıkarınca adaya geliyor mu, kışladan bitmiş birim doğrudan depoya
+  gidiyor mu (kışla boşalıyor mu), parçayla yükseltme (kapasite büyüyor mu), filo kurunca depodaki birim seçiliyor mu.
+
 **Gerçekten açık kalanlar:**
 - Kullanıcının bilgisayarında (bulutta yapılamaz): kaydı yedekle (`TurkceOyun\yedekle.py`), kurulumu son `main`'e
   güncelle, oyunda dene (yol bedeli, kalkan, ziyaretçi hızlandırması, pazar, `--mayhem` ile Kuzgun Saldırısı, etkinlikler),

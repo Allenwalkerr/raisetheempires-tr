@@ -205,10 +205,10 @@ kendisinden geçiyor.
 | CEK-09 | Düzeltildi | Ayar modları açıkken oyun açılıyor. Örnek mod `_with_fixes` dosyasına bağlandı; 107829 modu kapalı kaldı. |
 | CEK-10 | Düzeltildi | Komşu kayıtları da msgspec ile yazılıyor; eski pickle kayıtlar sunucu açılırken dönüştürülüyor. Bu sırada bulunan eski bir hata da düzeldi: başka kayda her yazım `.db` adı yüzünden çöküyordu. |
 | CEK-11 | Düzeltildi | `test/session_layer_test.py`: gerçek flask-session + SQLAlchemy + msgspec katmanından geçen 22 test. |
-| CEK-12 | Kısmen | Başka kayıtlara yazımlar çağrı başarılı olana kadar bekletiliyor. Kalan: `bot_empires.py`, `event_buildings.py` ve `quest_trees.py`'nin dosya yazımları bekletilmiyor. |
+| CEK-12 | Düzeltildi | Başka kayıtlara ve dosyalara (`bot_empires.py`, `event_buildings.py`, `quest_trees.py`) yazımlar çağrı başarılı olana kadar bekletiliyor (`save_engine.after_call`). |
 | CEK-13 | Kısmen | Geçersiz kayıtta initUser artık cevap alıyor. Kalan: oyunun `TInitUser` işleminde hata karşılığı yok, oyun yine yükleme ekranında kalıyor (bu oyunun tarafı). |
 | CEK-14 | Düzeltildi | Kayıt düzenleyici yazmadan önce denetliyor; eksik alan, bozuk JSON ya da sözlük olmayan kayıt 400 dönüyor, kayıt değişmiyor. |
-| CEK-15 | Kısmen | Yedek alınamazsa seviye atlama ve sürüm geçişi durmuyor; 0.02a geçişinden önce de yedek alınıyor; 0.08a kayıtların sürümü güncelleniyor. Kalan: geçiş yedeği, kaydın bir kısmı değiştikten sonra alınıyor. |
+| CEK-15 | Kısmen | Yedek alınamazsa seviye atlama ve sürüm geçişi durmuyor; 0.02a geçişinden önce de yedek alınıyor; 0.08a kayıtların sürümü güncelleniyor. Geçiş yedeği artık kayıt yüklendiği haliyle alınıyor (`backup_snapshot`). |
 | CEK-16 | Düzeltildi | Dünya adı ve arkadaş listesi sayfa betiğine güvenli yazılıyor (`script_json`). |
 | SAV-01 | Düzeltildi | Titan'lar saldırı gücüyle vuruyor, seviye istemci gibi seçiliyor. 390 vuruşun hepsi istemciyle aynı. |
 | SAV-02 | Düzeltildi | Bütün birimler sersemletilmişken sunucu çökmüyor. |

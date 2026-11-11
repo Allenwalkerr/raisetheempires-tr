@@ -2,6 +2,7 @@ import copy
 import datetime
 import json
 import os
+import xml.etree.ElementTree as ET
 
 import pytest
 from flask import Flask, session
@@ -279,3 +280,61 @@ def test_the_day_turns_at_midnight_utc_like_the_client(monkeypatch):
     assert REAL_TODAY() == datetime.date(2026, 11, 10)
     monkeypatch.setattr(event_buildings.time, "time", lambda: late + 90 * 60)
     assert REAL_TODAY() == datetime.date(2026, 11, 11)
+
+
+def client_window(text):
+    """A requiredDate as the client takes it for these windows (ZGameTimeUtil.getDateStatus, useUTC true):
+    start <= now < end, both at 00:00 UTC of their day (getEndSeconds adds nothing without an experiment)."""
+    month, day, year = (int(p) for p in text.split("/"))
+    return datetime.date(year, month, day)
+
+
+def test_the_reward_tier_changes_on_the_end_day_of_its_window():
+    """QVP's rewards carry their own requiredDate windows (questSettings.xml): EN8 x3 from 06/21/2012 to 07/06/2012,
+    EN8 x2 from 07/06/2012. The end is not inside its window, so the 15th day is the second tier."""
+    quests = ET.parse(os.path.join(ASSETS, "questSettings.xml")).getroot()
+    rewards = next(q for q in quests.iter("quest") if q.get("name") == "QVP").findall("reward")
+    start, end = (client_window(rewards[0].find("requiredDate").get(k)) for k in ("start", "end"))
+    last_day_of_first = (end - start).days - 1
+    assert last_day_of_first == 14
+    with app.test_request_context():
+        setup_session()
+        first = event_buildings.tier_rewards(VOLCANO, DAY, DAY + datetime.timedelta(days=last_day_of_first))
+        second = event_buildings.tier_rewards(VOLCANO, DAY, DAY + datetime.timedelta(days=last_day_of_first + 1))
+    assert [r["_count"] for r in first] == [rewards[0].get("count")]
+    assert [r["_count"] for r in second] == [rewards[1].get("count")]
+
+
+def test_collecting_waits_for_the_end_day_of_the_event(monkeypatch):
+    """The served requiredDate of the meteorite runs from 10/30/2026 to 11/23/2026 (test above); the client offers the
+    collect from 11/23 on (end not inside the window): on 11/22 the server keeps the building."""
+    with app.test_request_context():
+        user = setup_session()
+        user["userInfo"]["player"]["eventBuildings"] = {"next": 1, "event": None, "start": None}  # the meteorite
+        login()
+        login()
+        [placed] = building(user, METEORITE)
+        set_today(monkeypatch, client_window("11/23/2026") - datetime.timedelta(days=1))
+
+        response = event_buildings.collect_response("collectMeteoriteCoins", placed["id"], {})
+
+        assert "coins" not in response["data"] and building(user, METEORITE)
+
+
+def test_no_part_comes_once_the_event_is_over(monkeypatch):
+    """One part a day while the event runs: on its end day (start + 27 days for the volcano, 06/21 to 07/18 in
+    QVP's requiredDate) the window is over and no part comes."""
+    quests = ET.parse(os.path.join(ASSETS, "questSettings.xml")).getroot()
+    qvp = next(q for q in quests.iter("quest") if q.get("name") == "QVP").find("requiredDate")
+    days = (client_window(qvp.get("end")) - client_window(qvp.get("start"))).days
+    assert days == 27
+    with app.test_request_context():
+        user = setup_session()
+        login()
+        login()
+        set_today(monkeypatch, DAY + datetime.timedelta(days=days))
+        user["userInfo"]["player"]["inventory"]["items"] = {}
+
+        login()
+
+        assert items(user) == {}

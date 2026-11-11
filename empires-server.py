@@ -1058,7 +1058,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'UserService.setWorldName':
         resps.append(world_name_response(reqq.params[0]))
     elif reqq.functionName == 'WorldService.updateRoads':
-        resps.append(update_roads_response(reqq.params[0]))
+        resps.append(update_roads_response(reqq.params[0], reqq.params[1] if len(reqq.params) > 1 else 0))
     elif reqq.functionName == 'UserService.streamPublish':
         resps.append(stream_publish_response(reqq.params))
     elif reqq.functionName == 'WorldService.stopMayhemEvent':
@@ -2548,8 +2548,14 @@ def world_name_response(name):
     return world_name_response
 
 
-def update_roads_response(roads):
+def update_roads_response(roads, count=0):
+    """TRoadBuy(roadList, count) -> WorldService.updateRoads. RoadTileSetManager.addSegmentHelper sends it for a new
+    segment (count > 0) and then Player.buyItem(the Road item, false): its cost once (quantity defaults to 1; buy xp
+    is 0 with buyXpGainRatio=0, buyXpGainMin=0). clearAllRoads sends count 0 and buys nothing; moveRoad and sellRoad
+    only store the roads."""
     session["user_object"]["userInfo"]["world"]["roadData"] = roads
+    if count:
+        do_costs(lookup_item_by_name("Road").get("cost", {}))
     update_roads_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
                              "data": []}
     return update_roads_response

@@ -73,6 +73,36 @@ içinde ileri iter, yeni hafta sıfırlar. `unlockLevelGate` birimin nakit bedel
 - Oyunda denenecek: Kule 1 görevi geldi mi, kule yapılıp (parçalar) tıklayınca pencere doğru açılıyor mu, B48 kullanınca
   süre ve sayaç F5'ten sonra aynı mı.
 
+**Yeni, dalda (`mahalle`), henüz birleşmedi: Mahalle (Neighborhood), varsayılan kapalı.** `neighborhood.py`,
+`--neighborhood` ile açılır; bayrak kapalıyken giriş cevabı ve kayıt değişmez, dört adım genel yoldan geçer (testle sabit).
+Her iddia istemci bayt kodundan: ayrıntı `neighborhood.py` başındaki açıklamada.
+- Bina BB24 (75000 altın, 18. seviye, deney `empire_neighborhood_master`=3). Giriş deneyi verir; 18. seviyede QNBHD0
+  (BB24 verir) -> QNBHD1 (yerleştir, 20. duruma gel) -> QNBHD2 -> QNBHD3 zinciri çalışır. QNBHD2'nin iki işlemi
+  (`neighborhoodHouses` 4, `blockUnlocked` 1) istemcide yok; sunucu hesaplar: binadaki ev sayısı ve 1. bloğun 5. yeri
+  (metinlerden çıkarıldı, doğrulanamadı).
+- Dört adım (`performAction`, üçüncü parametre liste): `NeighborhoodInfo` [{id}], `addItem` [ev, {block}], `removeItem`
+  [ev, {block}], `harvest` [[ev numaraları]]. Ev adaya geri yerleştirilene kadar yalnızca binanın `blocks.blockN`
+  listesinde durur (adadan kalkar, nüfusa yine sayılır: `lookup_yield`). Cevap her adımda binanın bütün nesnesi + `harvest_info`
+  + `crewInfo` + `slot_unlocked`.
+- Toplama: evin kendi durum makinesi (9 hazır -> 10 öder: altın `$CollectingTaxesCoins`, enerji -1, xp 1 -> 8 olgunlaşma).
+  Enerji yetmezse (istemci gibi) hiçbir şey olmaz. 5 evli blok, o bloğun altınının %5 / %7 / %10'unu (tam sayıya
+  kırpılır) ek verir.
+- Mürettebat: genel `staffPosition` adımı yer ekler; Mahalle için sunucu artık yer başına 3 nakit alır (istemci
+  `CrewManager.buyCrewSlot` ile yerelde alıyor, F5'te geri geliyordu). 3 yer dolunca 1. bloğun 5. yeri açılır
+  (`slot_unlocked`; kuralı istemci hesaplamıyor, metinlerden çıkarıldı, doğrulanamadı). `crewRequest` artık
+  `numUnbuyableSlots` olmayan şablonda (neighborhood) KeyError vermiyor.
+- Aşamalar: 20 / 21 / 22. durum = 1 / 2 / 3 blok. Aşamadan çıkarken `parts_building.remove_parts` aşamanın `partsFrom`
+  eşyasının (BB25 / BB26) parçalarını alır.
+- **Eksik dosya:** `PU_NeighborhoodParts.swf` (2. ve 3. blok "Unlock" penceresi, BB25/BB26 `buildingPartsDialog`) yok;
+  yerine koyma yapılmadı. Oyunda "Unlock"a basmayın (pencere yüklenemez, takılabilir; F5 yeter). Yalnızca 1. blok oynanır.
+- Oyunda denenecekler (hiçbiri denenmedi): mağazada Mahalle çıkıyor mu (18. seviye, deney 3), yerleştirip bitince
+  tıklayınca `PU_Neighborhood.swf` açılıyor mu, ev ekle/çıkar, "Harvest" ve enerji, 3 mürettebat yeri alınca 5. yer,
+  F5'ten sonra evler ve nüfus aynı mı. Çıkışta enerji/altın aynı mı.
+- **Başka modüllerde bulunan hata (bu işte düzeltilmedi):** `signedWorldAction(adım, ...rest)` olduğu için istemcinin
+  üçüncü parametresi hep liste (`[{...}]`); `defense_tower`, `world_games` ve `le_factory` bunu bir nesne sanıyor
+  (`params.get(...)`; testleri nesne gönderiyor). Gerçek istemci biçimiyle `defenseTimeExtend` çalıştırıldı: `errorType
+  100`. `world_games` ve `le_factory` için yalnızca koddan okundu, çalıştırılmadı.
+
 **Gerçekten açık kalanlar:**
 - Kullanıcının bilgisayarında (bulutta yapılamaz): kaydı yedekle (`TurkceOyun\yedekle.py`), kurulumu son `main`'e
   güncelle, oyunda dene (yol bedeli, kalkan, ziyaretçi hızlandırması, pazar, `--mayhem` ile Kuzgun Saldırısı, etkinlikler),

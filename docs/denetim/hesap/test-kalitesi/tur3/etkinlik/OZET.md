@@ -11,7 +11,7 @@ Her iddia kontrol edilmeden kabul edilmedi. "Kontrol" sütunu, iddiayı bizim ke
 | Ödül Merkezi yalnızca bot ve kayıtlı oyunculara karşı tahvil veriyor. İstemci ise rakibin seviyesini en son `player.neighbors[uid].level`'da arıyor. | Doğru: `BountyCenterManager.calculateAndAwardPayout` | **Düzeltildi** (`bounty_center._opponent_level` komşulara da bakıyor). Testi: `test_neighbors_pay_bonds`; eski kodda düşüyor. |
 | Slot makinesinde `PVPService.slotMachineSpinBuy` boş cevap alıyor, nakit F5'te geri geliyor. | **Yanlış.** `PVPManager.doBuySlotMachineSpin` istemcide hiçbir yerden çağrılmıyor. Düğme `PVPManager.slotMachineSpin`'i kullanıyor, sunucu da onda nakdi düşüyor. | Değişiklik yok. |
 | `UserService.useItem` boş cevap alıyor. | **Yanlış.** İlk eşleşen dal (`use_item_response`) çalışıyor. Aynı ad için ikinci bir `elif` daha var ama oraya hiç ulaşılmıyor. | Değişiklik yok. |
-| Etkinlik bitişi: sunucu yerel tarihi, istemci UTC'yi kullanıyor. | Sunucu tarafı doğru (`event_buildings._today` = `date.today()`). İstemci tarafı doğrulanmadı: SORUN-COZUM.md'de `new Date("MM/DD/YYYY")` yerel saat diye yazıyor, denetçi `Date.UTC` dedi. | Açık. Türkiye (UTC+3) için zararsız: sunucu bitişi daha erken kabul ediyor. UTC'nin gerisindeki saat dilimlerinde toplama isteği yok sayılabilir. |
+| Etkinlik bitişi: sunucu yerel tarihi, istemci UTC'yi kullanıyor. | Düzeltildi (PR #7): `event_buildings._today` artık UTC tarihi veriyor, istemci gibi. | Kapandı. |
 | Bounty Center'da soğuma süresi sunucuda hiç denetlenmiyor (`cooling_period` hiç çağrılmıyor). | Doğru (`grep`). Normal istemci soğuma bitmeden düğmeyi zaten açmıyor. | Açık, düşük önem. |
 
 ## Modüllerin oynanmaya hazır olma durumu (denetçinin değerlendirmesi)
@@ -19,7 +19,7 @@ Her iddia kontrol edilmeden kabul edilmedi. "Kontrol" sütunu, iddiayı bizim ke
 | Modül | Durum | Hayatta kalan bozmalar |
 |---|---|---|
 | Parça etkinlikleri | Oyunda denenmeli | 4/7: süre ve sınır satırları test edilmiyor |
-| Titan Laboratuvarı | Kâğıt üstünde hazır | 0/6. Kazanınca 3 parçayı istemcinin de ekleyip eklemediği doğrulanmadı. |
+| Titan Laboratuvarı | Kâğıt üstünde hazır | 0/6. Kazanınca istemci 3 parçayı yalnızca kendi tarafında ekliyor (`BattleMechlab.showWonPopup`: `addToInventory(ödül, PRIZE_COUNT 3)`, sunucuya çağrı yok); sunucu da bir kez 3 ekliyor (`titan_lab.battle_won`). Aynı. |
 | Hazine Kasası | Oyunda denenmeli | 4/7: 24 saatlik bedava anahtar süresi test edilmiyor |
 | Slot makinesi | Çevirme çalışıyor | 2/7 |
 | Ödül Merkezi | Oyunda denenmeli | 3/7 |

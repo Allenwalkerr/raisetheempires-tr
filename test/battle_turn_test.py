@@ -561,6 +561,72 @@ def test_power_hits_that_do_not_kill_pay_nothing(monkeypatch):
         assert rolls == [] and progress == [("battleDamage", 60, None, "U05")]
 
 
+def test_a_power_that_hits_without_killing_pays_nothing_in_the_answer(monkeypatch):
+    """YS-01 through the whole answer. The player's air strike N04 hits the first of two U05 for 100 - 60 (di 30 times
+    the mod of <against type="land">): Battle.onUnitDamageFromConsumable (offsets 524-538) puts the damage in the
+    UNIT_HIT event only when the unit is dead (dead ? damage : false) and EnemyUnit.playDamageXPReward (91-96) returns
+    at once without it: no coins, no xp, no reward roll. The damage still counts for battleDamage, the unit
+    does not for battleKill."""
+    with app.test_request_context():
+        user = setup(monkeypatch, ["U05"], ["U05", "U05"])
+        user["userInfo"]["player"]["inventory"]["items"]["N04"] = 1
+        progress = record_progress(monkeypatch)
+        rolls = count_reward_rolls(monkeypatch)
+        coins, xp = resources()["coins"], user["userInfo"]["player"]["xp"]
+        battle_engine.assign_consumable_response({"id": 0, "level": 0, "name": "fleet3_1", "fleet": None, "map": None,
+                                                  "code": "N04"})
+        di, against = client.battle_value("N04", "di"), client.consumable("N04")[1]
+        assert list(session["battle"][1]) == [100 - di * client.modifier(against, "U05"), 100] == [40, 100]
+        assert resources()["coins"] == coins and user["userInfo"]["player"]["xp"] == xp
+        assert rolls == []
+        assert progress == [("battleDamage", 60, None, "U05")]
+
+
+def test_collateral_damage_that_does_not_kill_pays_nothing(monkeypatch):
+    """The same rule for the chip damage of N80 (di 30, chipFactor 3): neither the target (100 - 30) nor the other
+    unit (100 - ceil(4 * 3 * 30 / 100) = 96) dies, both hit events carry no damage: nothing is paid, nothing rolled."""
+    with app.test_request_context():
+        user = setup(monkeypatch, ["U05"], ["U05", "U05"])
+        progress = record_progress(monkeypatch)
+        rolls = count_reward_rolls(monkeypatch)
+        coins, xp = resources()["coins"], user["userInfo"]["player"]["xp"]
+        left = [100, 100]
+        battle_engine.apply_consumable_direct_impact({}, item("N80"), 0, [item("U05"), item("U05")], left, {}, False,
+                                                     [])
+        assert left == [70, 96]
+        assert resources()["coins"] == coins and user["userInfo"]["player"]["xp"] == xp and rolls == []
+        assert progress == [("battleDamage", 30, None, "U05"), ("battleDamage", 4, None, "U05")]
+
+
+def test_a_power_that_hits_a_player_unit_without_killing_it_pays_no_loss_loot(monkeypatch):
+    """PlayerUnit.playDamageXPReward (offsets 30-48) pays the loss loot only for a hit with damage that destroyed the
+    unit (damage && unit.dead): the enemy's N04 takes 60 of the player's U05 (100 left 40), nothing is paid."""
+    with app.test_request_context():
+        setup(monkeypatch, ["U05"], ["U01"])
+        progress = record_progress(monkeypatch)
+        rolls = count_reward_rolls(monkeypatch)
+        before = dict(resources())
+        left = [100]
+        battle_engine.apply_consumable_direct_impact({}, item("N04"), 0, [item("U05")], left, {}, True, [])
+        assert left == [40] and progress == [] and rolls == []
+        assert resources() == before
+
+
+def test_a_power_of_type_all_that_kills_nobody_pays_nothing(monkeypatch):
+    """N36 (di 15, type all) on two U05 that survive it: no reward for any hit."""
+    with app.test_request_context():
+        user = setup(monkeypatch, ["U05"], ["U05", "U05"])
+        user["userInfo"]["player"]["inventory"]["items"]["N36"] = 1
+        record_progress(monkeypatch)
+        rolls = count_reward_rolls(monkeypatch)
+        fixed_rolls(monkeypatch, 0.5)
+        coins, xp = resources()["coins"], user["userInfo"]["player"]["xp"]
+        battle_engine.assign_consumable_response({"id": 0, "level": 0, "name": "fleet3_1", "fleet": None, "map": None,
+                                                  "code": "N36"})
+        assert list(session["battle"][1]) == [100 - client.battle_value("N36", "di")] * 2
+        assert resources()["coins"] == coins and user["userInfo"]["player"]["xp"] == xp and rolls == []
+
+
 def test_a_power_kill_by_the_last_point_pays_for_it(monkeypatch):
     """60 damage would leave the U01 at 1: the client adds the 1 to the damage (Incing damage to prevent 1 strength)
     and counts the coins from 61."""
@@ -630,6 +696,55 @@ def test_the_next_enemy_turn_starts_with_the_first_support_unit(monkeypatch):
         fixed_rolls(monkeypatch, 0.05)
         battle_engine.assign_consumable_response(AI_ASSIGN)  # UL31 again, 0.05 < 10%
         assert casting()
+
+
+def test_a_skipped_enemy_turn_is_an_enemy_turn_without_a_fight(monkeypatch):
+    """Every enemy unit left is stunned (N64 on the whole enemy side), so BattleAI.FindBestDefendingUnit finds no
+    attacker. BattleHost.state_ChoosePlayerTarget (offsets 32-58) then calls updateConsumableSkipped(true), which
+    (offsets 2-23) sends TResolveBattle(getFirstAliveUnit of the player group, getFirstAliveUnit of the enemy group,
+    aiAttack = true); TResolveBattle.<init> (offsets 124-125) leaves out the "id" array for an aiAttack. The answer
+    names those two units with their strengths and roll 0 (TResolveBattle.onComplete compares playerUnit, enemyUnit, ps,
+    es and ur with its own, m_unitRoll being 0), nobody is hurt or paid. The turn is an enemy turn: the cast markers
+    ("AI tried", "AI") are gone and the other powers lose one turn (the sequence ends, BattleHost.state_SequenceComplete
+    -> Fleet.onBattleSequenceComplete -> updateConsumables; that the skip goes through it is read from the order of the
+    states, not run)."""
+    with app.test_request_context():
+        setup(monkeypatch, ["U05", "U05"], ["US14", "U05"])
+        stun = (item("N64"), ("enemy", None), 5)
+        session["battle"] = ([0, 60], [0, 80], [stun, ({"consumable": {}}, ("AI tried", None), -1),
+                                               ({"consumable": {}}, ("AI", None), -1)],
+                             battle_engine.BattleContext())
+        fixed_rolls(monkeypatch, 0.5)
+        rolls = count_reward_rolls(monkeypatch)
+        coins, xp = resources()["coins"], session["user_object"]["userInfo"]["player"]["xp"]
+        answer = battle_engine.battle_complete_response(dict(PARAMS))  # no "id": the client sent none
+        r = answer["data"]
+        assert (r["playerUnit"], r["enemyUnit"], r["ps"], r["es"], r["ur"]) == (1, 1, 60, 80, 0)
+        assert r["attackerStunned"] is None and answer["errorType"] == 0
+        assert list(session["battle"][0]) == [0, 60] and list(session["battle"][1]) == [0, 80]
+        assert resources()["coins"] == coins and session["user_object"]["userInfo"]["player"]["xp"] == xp
+        assert rolls == []
+        assert [(c["-code"] if "-code" in c else None, tuple(t), n) for c, t, n in session["battle"][2]] == \
+            [("N64", ("enemy", None), 4)]
+
+
+def test_the_cast_markers_go_when_the_enemys_targeted_power_ends_its_turn(monkeypatch):
+    """BattleHost.state_UseSecondaryAbility sends the "AI" assign; when the power casts, the client sends it again
+    with its target and that ends the enemy turn (BattleHost.onContinueFromConsumable -> endTurn): every effect
+    loses one turn and the cast markers (tries -1) go; the power itself stays for its other turns. SU04's N62 on the
+    player's second unit, with a 3-turn effect (N75 shield) on the first and a stale marker of a not casting support
+    unit ("AI tried"), 5 turns (N62 duration) - 1."""
+    with app.test_request_context():
+        setup_invader(monkeypatch, ["SU04", "U01"], strengths=[125, 30])
+        session["battle"][2].append((item("N75"), ("ally", 0), 3))
+        fixed_rolls(monkeypatch, 0.15)
+        battle_engine.assign_consumable_response(AI_ASSIGN)
+        assert sorted(t[0] for _, t, _ in session["battle"][2]) == ["AI", "AI tried", "ally"]
+        battle_engine.assign_consumable_response({"id": 1, "level": 0, "name": OWN, "fleet": None, "map": None,
+                                                  "code": "N62"})
+        assert not casting()
+        assert [(c["-code"], tuple(t), n) for c, t, n in session["battle"][2]] == \
+            [("N75", ("ally", 0), 2), ("N62", ("ally", 1), client.battle_value("N62", "duration") - 1)]
 
 
 # --- winning and losing -------------------------------------------------------------------------------------------
@@ -930,6 +1045,17 @@ def test_a_stunned_support_unit_does_not_cast(monkeypatch):
         fixed_rolls(monkeypatch, 0.15)
         battle_engine.assign_consumable_response(AI_ASSIGN)
         assert casting()
+
+
+def test_a_stunned_player_unit_does_not_stop_the_support_unit_of_the_same_place(monkeypatch):
+    """UnitItem stun is per unit of a side: N64 on the player's unit 0 leaves the enemy's unit 0 (UL31, N68 at 10%)
+    the first "AI" assign: a roll of 0.15 does not cast (SU06's 20% would)."""
+    with app.test_request_context():
+        setup_invader(monkeypatch, ["UL31", "SU06", "U05"], strengths=[250, 225, 100])
+        session["battle"][2].append((item("N64"), ("ally", 0), 5))
+        fixed_rolls(monkeypatch, 0.15)
+        battle_engine.assign_consumable_response(AI_ASSIGN)
+        assert not casting()
 
 
 def test_the_enemys_power_on_a_player_unit_hits_it_and_ends_the_enemy_turn(monkeypatch):

@@ -217,7 +217,7 @@ kendisinden geçiyor.
 | SAV-05 | Düzeltildi | Araştırma yükseltmesinden sonra güç yuvarlanıyor. |
 | SAV-06 | Düzeltildi | Vuruş ödülleri ve ödül zarı oyunun ayarlarından, istemcinin sırasıyla hesaplanıyor. |
 | SAV-07 | Düzeltildi | Eski savaş isteğine `data: None` dönüyor; istemci bunu hata saymıyor. |
-| SAV-08 | Kısmen | Savaş turu, yapay zekâ, ödül ve güç testleri eklendi (`test/battle_turn_test.py`). Kalan boşluklar yeniden denetim raporunda. |
+| SAV-08 | Düzeldi | Savaş turu, yapay zekâ, ödül ve güç testleri eklendi (`test/battle_turn_test.py`). Yeniden denetimde kalan dört boşluk da kapandı: öldürmeyen güç vuruşu, atlanan tur, "AI" işaretlerinin silinmesi, sersemlemiş destek birimi. Her biri koda bilerek hata konunca kırılıyor. |
 | SAV-09 | Düzeltildi | Uçaksavar NPC'leri çökertmiyor. |
 | SAV-10 | Düzeltildi | Düşmanın ikinci yeteneği istemcinin sırasıyla seçiliyor. |
 | SAV-11 | Düzeltildi | Düzeltilmiş motorla yeniden ölçüldü (54 takım, takım ve bot başına 20 savaş, savaşları motorun kendisi oynadı): %54, %50, %45, %40, %35; ayna bot %62. Belgedeki sayılar bunlarla değiştirildi. Denge testi, kendi kopyasının motorla aynı sonucu verdiğini de denetliyor. |

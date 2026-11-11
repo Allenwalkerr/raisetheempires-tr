@@ -235,6 +235,11 @@ jobs:
   create_release:
     name: Create Release
     needs: inno_setup
+    # one release job per branch at a time: runs of PRs merged one after another all delete and recreate the same
+    # release (nightly / preview), and a run deleted the release another was uploading to (HTTP 404)
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
     # if: !always()
     #if: github.event_name == 'push'
     runs-on: ubuntu-latest

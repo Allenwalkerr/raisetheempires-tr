@@ -149,10 +149,11 @@ def modified_duration(cur_object, state, duration):
         value = modifier.get("-reduceBuildTime")
         if not value:
             continue
+        # every step of the client is an int (convert_i): 90s at 25% is 67, not 67.5
         if modifier.get("-percent") == "true":
-            duration = max(0, duration - duration * int(value) / 100)
+            duration = max(0, int(duration - duration * int(value) / 100))
         else:
-            duration = max(0, duration - parse_duration(value))
+            duration = max(0, int(duration - parse_duration(value)))
     return duration
 
 

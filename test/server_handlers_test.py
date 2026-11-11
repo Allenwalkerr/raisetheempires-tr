@@ -837,3 +837,17 @@ def test_a_speedup_counts_the_time_left_with_the_build_time_research(server, res
                                 "itemName": ITEMS["R01"].get("name")}, [{"elapsed": 55 * 60 * 1000}]]))
 
     assert player(stored(server, sid))["cash"] == player(before)["cash"] - cost
+
+
+def test_a_state_with_its_own_client_duration_keeps_it(server):
+    """BehaviorState.startProgressTimer modifies the duration only when the state has no clientDuration
+    (hasClientDuration(m_data)); WorldUpgradeManager.getModifiedDuration steps are ints (convert_i): 90s at 25%
+    is 67s, not 67.5s."""
+    import state_machine
+    with server.test_request_context():
+        empires_server.session["user_object"] = {"userInfo": {"world": {"research": {"SK5": ["XT01"]}}}}
+        obj = {"id": 1, "itemName": ITEMS["R01"].get("name"), "referenceItem": "SK5"}
+        assert state_machine.modified_duration(obj, {"-stateName": "9", "-clientDuration": "2.0s"}, 7200) == 7200
+        assert state_machine.modified_duration(obj, {"-stateName": "9"}, 7200) == 5400
+        assert state_machine.modified_duration(obj, {"-stateName": "9"}, 90) == 67
+        assert state_machine.modified_duration(dict(obj, referenceItem=None), {"-stateName": "9"}, 7200) == 7200

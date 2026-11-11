@@ -20,9 +20,26 @@ Aşağıdaki §1-§6, 6 Kasım'daki durumdur; bu bölüm onu günceller.
   - Natlies'e "kurulum paketini de deneyeceğim" dendi: **kullanıcı Windows'ta deneyecek.** Adımlar `tur3/inceleme/OZET.md`'de.
 - **§3.3 genişleme bedeli: yapıldı** (PR #3 ve PR #4).
 - **Açık:**
-  - Savaş, ödül ve kayıt mutantlarının sınıflandırması (§3.1'in ikinci yarısı).
-  - §3.3'teki diğer maddeler.
+  - §3.3'teki diğer maddeler:
+    - **Pazara birim koyma:** bilerek yapılmadı. Ayrıntı:
+      - İstemcide iki tür var: `resource` ve `buildable`.
+      - Bir `buildable` sipariş, önce adadaki boştaki birimleri dünya nesnesinin `unit` alanında 2 (`UNIT_IN_MARKET`) olarak kilitliyor, kalanı envanterden alıyor (`MarketHost.removeInventoryItem` / `updateWorldUnits`).
+      - Filodaki birimler de istemcide kilitli sayılıyor, ama bu kayıttan değil filo listesinden birim koduna göre kuruluyor (`Fleet.modifyUnitInventory`). Sunucu yanlış birimi seçerse F5'ten sonra karışabilir.
+      - Çevrimdışı satış yok (`TMarketBuy` yalnızca ziyaretçinin akışı). Pazar yalnızca park yeri; fayda düşük, risk yüksek.
+    - **Parası yetmeyen satın alma:** kullanıcının kararı.
+  - Mega dizilerin `maxPlays`'i: istemci uygulamıyor (yalnızca mini dizilerde `QuestTree.validForRestarting`), yapılacak bir şey yok.
+  - Etkinliklerin çoğu oyunda bir kez denenmeli (`tur3/etkinlik/OZET.md`).
   - §3.4 (kullanıcının bilgisayarında).
+  - Upstream PR #46 için verilen söz: kurulum paketi Windows'ta denenecek.
+- **Ölçüm işi bitti (11 Kasım):**
+  - savaş: 48 bozma sınıflandırıldı, 4 test (PR #8);
+  - ödül: 17 bozma, gerçek boşluk yok (PR #5);
+  - kayıt: 148 bozma yeniden ölçüldü, 3 test (PR #9).
+- **Etkinlik günü:** sunucu artık UTC'ye göre sayıyor, istemci gibi (PR #7).
+- **12 Kasım:**
+  - PR #10: mana eşyası ve mana satın alma kaydediliyor. Mana tavanı `PlayerMana.updateCap` ile aynı.
+  - PR #11: Kuzgun Saldırısı (`mayhem.py`). Varsayılan kapalı, `--mayhem` ile açılıyor. Oyunda denenmeli.
+  - PR #12: etkinliklerin gün sınırı testleri. İstemci pencereyi `başlangıç <= şimdi < bitiş` olarak alıyor (UTC).
 - **11 Kasım:**
   - PR #5 birleşti: Ödül Merkezi komşu savaşlarında da tahvil veriyor; etkinlik denetimi raporu `tur3/etkinlik/OZET.md`.
   - `bos-cagrilar` dalı:

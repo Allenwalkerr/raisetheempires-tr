@@ -1,0 +1,14 @@
+{
+ "202b": {
+  "line_then": 293,
+  "original": "isinstance(player.get(\"socialLevelGood\", {}), int) and",
+  "mutant": "isinstance(player.get(\"XXsocialLevelGoodXX\", {}), int) and",
+  "audit": "survived",
+  "round2": "killed",
+  "line_now": 295,
+  "status": "killed",
+  "rc": 1,
+  "detail": "FAILED test/save_backup_test.py::test_a_complete_save_is_valid - AssertionErr...",
+  "seconds": 16.9
+ }
+}

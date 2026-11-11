@@ -1,0 +1,26 @@
+{
+ "153b": {
+  "line_then": 225,
+  "original": "return [enrich_save(save, record) for record in get_all_sessions() for save in [decode_save(want_bytes(record.data))] if save is not None and 'user_object' in save and validate_save(save)]",
+  "mutant": "return [enrich_save(save, record) for record in get_all_sessions() for save in [decode_save(want_bytes(record.data))] if save is not None or 'user_object' in save and validate_save(save)]",
+  "audit": "survived",
+  "round2": "killed",
+  "line_now": 227,
+  "status": "killed",
+  "rc": 1,
+  "detail": "FAILED test/save_server_test.py::test_a_backup_made_in_a_request_is_found_from_the_saves_list",
+  "seconds": 19.5
+ },
+ "153c": {
+  "line_then": 225,
+  "original": "return [enrich_save(save, record) for record in get_all_sessions() for save in [decode_save(want_bytes(record.data))] if save is not None and 'user_object' in save and validate_save(save)]",
+  "mutant": "return [enrich_save(save, record) for record in get_all_sessions() for save in [decode_save(want_bytes(record.data))] if save is not None and 'user_object' in save or validate_save(save)]",
+  "audit": "survived",
+  "round2": "killed",
+  "line_now": 227,
+  "status": "killed",
+  "rc": 1,
+  "detail": "ERROR    empires-server:empires-server.py:998 Call PVPService.pillage failed, its changes are undone",
+  "seconds": 20.1
+ }
+}

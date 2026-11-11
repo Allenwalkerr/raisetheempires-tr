@@ -5,6 +5,7 @@ import copy
 import json
 import logging
 import os
+import subprocess
 import sys
 import types
 from datetime import datetime
@@ -321,3 +322,29 @@ def test_ctrl_c_is_not_a_crash(monkeypatch, caplog):
 
 def test_uncaught_errors_go_to_the_crash_handler():
     assert sys.excepthook is save_engine.exception_handler
+
+
+def test_the_crash_log_is_on_until_the_server_is_set_up(tmp_path):
+    """crash_log of a freshly imported save_engine: the crash log is on by default (the option that turns it off is
+    --no-crash-log, init_settings.read_ops), so an error before configure_app sets it opens the log. The test runs
+    in a program of its own: the other tests have set_crash_log(False) (conftest.py)."""
+    (tmp_path / "RaiseTheEmpires.ini").write_text("[InstallFolders]\nInstallPath=.\nMyGamesPath=.\n")
+    repo = str(Path(__file__).resolve().parent.parent)
+    result = subprocess.run([sys.executable, "-c", "import save_engine; print(repr(save_engine.crash_log))"],
+                            cwd=tmp_path, env=dict(os.environ, PYTHONPATH=repo), capture_output=True, text=True,
+                            timeout=120)
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines()[-1] == "True"
+
+
+def test_objects_are_looked_up_by_their_item_name():
+    """lookup_objects_by_item_name: exactly the objects of the world whose itemName is the one asked for (the
+    quest tasks countPlaced / countPlacements count them)."""
+    objects = [{"id": 1, "itemName": "Barracks"}, {"id": 2, "itemName": "Farm"}, {"id": 3, "itemName": "Barracks"}]
+    with app.test_request_context():
+        session["user_object"] = {"userInfo": {"world": {"objects": objects}}}
+
+        assert [e["id"] for e in save_engine.lookup_objects_by_item_name("Barracks")] == [1, 3]
+        assert [e["id"] for e in save_engine.lookup_objects_by_item_name("Farm")] == [2]
+        assert save_engine.lookup_objects_by_item_name("Tower") == []

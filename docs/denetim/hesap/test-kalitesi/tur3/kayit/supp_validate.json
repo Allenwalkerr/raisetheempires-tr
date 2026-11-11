@@ -1,0 +1,9 @@
+{
+ "202b": {
+  "line": 293,
+  "original": "isinstance(player.get(\"socialLevelGood\", {}), int) and",
+  "audit": "survived",
+  "now": "killed",
+  "mutant": "isinstance(player.get(\"XXsocialLevelGoodXX\", {}), int) and"
+ }
+}

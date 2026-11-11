@@ -1,0 +1,16 @@
+{
+ "153b": {
+  "line": 225,
+  "original": "return [enrich_save(save, record) for record in get_all_sessions() for save in [decode_save(want_bytes(record.data))] if save is not None and 'user_object' in save and validate_save(save)]",
+  "audit": "survived",
+  "now": "killed",
+  "mutant": "return [enrich_save(save, record) for record in get_all_sessions() for save in [decode_save(want_bytes(record.data))] if save is not None or 'user_object' in save and validate_save(save)]"
+ },
+ "153c": {
+  "line": 225,
+  "original": "return [enrich_save(save, record) for record in get_all_sessions() for save in [decode_save(want_bytes(record.data))] if save is not None and 'user_object' in save and validate_save(save)]",
+  "audit": "survived",
+  "now": "killed",
+  "mutant": "return [enrich_save(save, record) for record in get_all_sessions() for save in [decode_save(want_bytes(record.data))] if save is not None and 'user_object' in save or validate_save(save)]"
+ }
+}

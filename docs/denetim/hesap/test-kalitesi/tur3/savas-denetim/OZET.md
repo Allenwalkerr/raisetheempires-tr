@@ -24,7 +24,7 @@ Yeni test: `test_a_shield_takes_the_damage_over_time`. Eski kodda başarısız (
   - İki yüzdelik hasar araştırması aynı birimde olursa sık sık 1 fark çıkar. Oyun verisinde her birimin tek araştırma şablonu var, bu yüzden gerçek kayıtta olmaz.
 - **İsabet araştırması.** Aynı durum iki isabet araştırması için de geçerli (`acc_probe.py`).
 - **Yan hasar (N80-N82).** Kalkan kontrolü burada da yok, ama bu güçler yalnızca düşmana vuruyor ve düşmanda kalkan yok.
-- **Komando bonusu.** İstemci `CommandoManager.getDamageModifier` (+30) ekliyor, sunucu eklemiyor. Bu durum PvP galibiyetleriyle birikiyor; bu sunucuda açılıp açılmadığı belli değil.
+- **Komando bonusu.** Kapalı değil, bu sunucuda ulaşılabilir: `Commando_Assault_Yard` (CAY) mağazada satılık (seviye 25, 40000 altın, deney şartı yok); `BattleHost.resolveAttack` (183-232) CAY etkinken (`CommandoManager.isActive`: durum 23, `lastUpdated`'dan 900 sn) oyuncunun `army` birimlerinin hasarına `commandoAssaultBonusDamage` (30) ekliyor; çarpanlardan (seyir/kritik) önce, `upgradeDamage`'e değil. Düzeltildi: `battle_engine.commando_damage_bonus`. Testi: `test_an_active_commando_yard_adds_its_damage_to_army_units`; eski kodda düşüyor. Not: bonus yalnızca PvP'de değil her savaşta geçerli.
 
 **Testin istemci modeli** (`test/battle_turn_test.py`):
 - Model bayt koduna uyuyor.

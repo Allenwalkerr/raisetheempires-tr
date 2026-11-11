@@ -7,6 +7,7 @@ import json
 import math
 import os
 import random
+import time
 
 from flask import Flask, session
 
@@ -166,13 +167,14 @@ def modified_damage(research, damage):
 
 
 def client_damage(attacker, defender, defender_left, r, level=1, attacker_research=(), defender_research=(),
-                  to_hit=0.0, damage_bonus=0.0, ai=False, ai_can_critical=True):
+                  to_hit=0.0, damage_bonus=0.0, ai=False, ai_can_critical=True, commando=0):
     """BattleAI.GetAttackingDamage and BattleHost.resolveAttack (no weaker units: no unit of the game has weaker="1"):
     - the attacker's attack strength against what the defender has left, times the defender's attack strength / 100
       (GetDamageBase 25: combatDamageBase, the first tier increment is 0), strengths with their research;
     - Fleet.getDamageModifier (the damage of the attacker's powers less the shield of the defender's), not below 0;
     - the attacker's damage research (getModifiedDamage); damage and upgradeDamage (what the research added) cut to
       3 digits;
+    - resolveAttack adds commando (CommandoManager.getDamageModifier) to damage, not to upgradeDamage, before:
     - the hit chances less hit_modifier; a roll below direct is a glancing hit (combatGlancingBlowMultiplier; the AI
       glances too, combatAICanMiss="false"), from critical on a critical one (combatCriticalHitMultiplier) but never
       with the STRONG_ROLL nor for an AI that cannot critical; both multiplied;
@@ -191,6 +193,7 @@ def client_damage(attacker, defender, defender_left, r, level=1, attacker_resear
     before_research = damage
     damage = modified_damage(attacker_research, damage)
     damage, upgrade_damage = cut_to_3(damage), cut_to_3(damage - before_research)
+    damage += commando
     if r < direct:
         multiplier = client.game_number("combatGlancingBlowMultiplier")
     elif r != STRONG_ROLL and (ai_can_critical or not ai) and r >= critical:
@@ -1220,3 +1223,50 @@ def test_a_quest_fight_with_an_ally_power_has_the_units_of_the_quests_task(monke
         assert [b["-code"] for b in baddies] == ["U94", "UA19", "AU02", "UA19", "U94"]  # Q250's <baddie item>s
         assert baddie_strengths == [client.strength(c) for c in ["U94", "UA19", "AU02", "UA19", "U94"]]
         assert [f["-code"] for f in friendlies] == ["U05"] and friendly_strengths == [client.strength("U05")]
+
+
+def commando_yard(user, state, age):
+    """A Commando Assault Yard (CAY) in the player's world, in `state` for `age` seconds (lastUpdated is in ms)."""
+    user["userInfo"]["world"]["objects"].append({"id": 9999, "itemName": "Commando_Assault_Yard", "state": state,
+                                                 "lastUpdated": (time.time() - age) * 1000, "position": "1,1,0"})
+
+
+def test_an_active_commando_yard_adds_its_damage_to_army_units(monkeypatch):
+    """BattleHost.resolveAttack (offsets 156-232): when the attacker is the player's unit, its subType is
+    UnitItem.ARMY and CommandoManager.isActive, damage += getDamageModifier (gameSettings commandoAssaultBonusDamage,
+    30) before the glancing/critical multiplier. U01 on a tank, roll 0.5: glancing (direct 0.75):
+    (14.393 + 30) * 0.1 = 4.44 -> 5, not ceil(1.44) = 2."""
+    bonus = int(client.game_number("commandoAssaultBonusDamage"))
+    assert bonus == 30
+    with app.test_request_context():
+        user = setup(monkeypatch, ["U01"], ["U05"])
+        commando_yard(user, 23, 890)  # STATE_ACTIVE, 10 s of its 900 left
+        fixed_rolls(monkeypatch, 0.5)
+        r = battle_engine.battle_complete_response(dict(PARAMS, id=[0, 0]))["data"]
+        assert r["es"] == 100 - 5 == 100 - client_damage("U01", "U05", 100, 0.5, commando=bonus)
+    with app.test_request_context():  # a critical hit (tank on antitank, roll 0.9): (13.026 + 30) * 1.5 = 64.5 -> 65
+        user = setup(monkeypatch, ["U05"], ["U01"])
+        commando_yard(user, 23, 10)
+        fixed_rolls(monkeypatch, 0.9)
+        r = battle_engine.battle_complete_response(dict(PARAMS, id=[0, 0]))["data"]
+        assert r["es"] == 0 == max(0, 30 - client_damage("U05", "U01", 30, 0.9, commando=bonus))
+
+
+def test_the_commando_bonus_needs_an_active_yard_an_army_unit_and_the_players_hit(monkeypatch):
+    """No bonus when the yard is in another state (22 ready, 24 cooling), its 900 s are over (isActive), the attacker
+    is not army (navy UJ01) or it is the enemy's hit (resolveAttack: attacker == m_playerUnit)."""
+    cases = [(22, 10, "U01", "U05"), (24, 10, "U01", "U05"), (23, 905, "U01", "U05"), (23, 10, "UJ01", "SL7")]
+    for state, age, player, enemy in cases:
+        with app.test_request_context():
+            user = setup(monkeypatch, [player], [enemy])
+            commando_yard(user, state, age)
+            fixed_rolls(monkeypatch, 0.5)
+            r = battle_engine.battle_complete_response(dict(PARAMS, id=[0, 0]))["data"]
+            left = strength(enemy)
+            assert r["es"] == left - client_damage(player, enemy, left, 0.5), (state, age, player)
+    with app.test_request_context():  # the enemy's turn against a player with an active yard
+        user = setup(monkeypatch, ["U05"], ["U01"])
+        commando_yard(user, 23, 10)
+        fixed_rolls(monkeypatch, 0.5)
+        r = battle_engine.battle_complete_response(dict(PARAMS))["data"]
+        assert r["ps"] == 100 - client_damage("U01", "U05", 100, 0.5, ai=True)

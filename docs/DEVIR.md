@@ -43,10 +43,11 @@ altında bulunan ordu/hava/deniz birimleri (şu an 297, koda göre sıralı); `r
 için L034..L041'den 4 farklı parça (sıra = partIndex 0..3), parça sayısı = `randint(2, 4) + min(4, gereken_seviye // 15)`.
 Bitiş = sonraki haftanın başı; `extendTime` (20 nakit, +1 gün; istemci: `LEUnitFactoryManager.extendTime`) aynı hafta
 içinde ileri iter, yeni hafta sıfırlar. `unlockLevelGate` birimin nakit bedeli x 4 alır (istemci kendi hesabı).
-- **Yapılamayan:** birim fabrikadan yerleştirilince parçaları sunucuda düşmek. İstemci parçaları yalnızca kendi
-  envanterinden siler (`deductParts`) ve sunucuya giden istek (`place`, `isGift` yanlış) kışla, kara borsa ve
-  mağazadan yerleştirmeyle aynı; ayırt edecek alan yok (ayrıntı `le_factory.py` başında). Sonuç: F5'ten sonra parçalar
-  geri gelir. Ayrıca genel `place` adımı birimin nakit bedelini sunucuda alıyor, istemci almıyor (eski davranış).
+- **Fabrikadan kurulan birim:** istemci parçaları yalnızca kendi envanterinden siler (`deductParts`) ve nakit almaz;
+  sunucuya giden istek (`place`, `isGift` yanlış) kışla, kara borsa ve mağazadan yerleştirmeyle aynı. Sunucu, bu haftanın
+  kataloğundaki bir birim, envanterde bütün parçaları tamken yerleştirilirse onu fabrikadan sayar: parçaları düşer, nakit
+  almaz (`le_factory.factory_build`). Bilinen sınır: aynı birim, bütün parçaları elde tutulurken mağazadan alınırsa o da
+  fabrikadan sayılır.
 - Oyunda denenecekler (hiçbiri denenmedi): LEF1 mağazada çıkıyor mu (Store, deney 3), satın alıp yerleştirince
   `LEFactoryUnitSelector.swf` açılıyor mu, 4 birim ve parça sayıları görünüyor mu, saat bitişe doğru sayıyor mu,
   "uzat" düğmesi 20 nakit alıp saati 1 gün uzatıyor mu, parçaları mağazadan alıp birim yapılıyor mu.

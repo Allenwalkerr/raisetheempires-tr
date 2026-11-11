@@ -44,15 +44,12 @@ How the client runs it (ZGame.109338.swf; the server only stores what the client
   source SOURCE_BUILDING; after OBJECT_PLACED_CLIENT, deductParts takes partCount of every part from the inventory
   (Player.removeInventoryItem) and completePartsItem shows the "unit complete" popup.
 
-NOT DONE: taking the parts on the server. The only thing the server hears of a placement is the normal
-performAction step "place" (TDecorationPlace: {isGift: false, isStorageWithdrawal: 0, isInventoryWithdrawal: 0}, plus
-statsInfo only if the placement had one; GMObjectPlace is built with statsInfo null here). A unit coming out of a
-barracks (SimpleClickBuildingState.handleClick), the black market (BlackMarketUnitContactSlot.onBuildClicked) and the
-store send exactly the same request, and removeInventoryItem sends nothing. So no field tells a factory placement from
-the others; taking parts by guessing could eat parts of someone who placed a unit another way. Therefore the parts are
-taken only on the client: after F5 they are back in the inventory. (The generic place step also takes the unit's cash
-price on the server, which the client does not take for SOURCE_BUILDING; that is the old behaviour for every unit
-placed from a building and is not changed here.) Not verified: that the real server had a signal we cannot see.
+Taking the parts on the server (factory_build): the only thing the server hears of a factory placement is the
+normal performAction step "place" (TDecorationPlace: {isGift: false, ...}), the same as a unit out of a barracks, the
+black market or the store; removeInventoryItem sends nothing. So a placement of a unit of this week's catalog while
+the inventory holds all of its parts (LEUnitPartsGather.canFinish) is taken for a factory build: the server takes the
+parts and charges no cash, as the client does. Known limit: a store purchase of the same unit while holding all its
+parts is taken for one too.
 
 Not verified (not visible in the client): the real catalog, the real week length, whether timeWarpSeconds is player
 "warpSeconds" (it is ignored here), and everything above in the game itself.
@@ -63,7 +60,7 @@ import time
 
 import init_settings as settings
 from flask import session
-from game_settings import game_settings, lookup_item_by_code
+from game_settings import game_settings, lookup_item_by_code, lookup_item_by_name
 
 EXPERIMENTS = {"empire_le_factory": 3}  # <requiredExperiment name="empire_le_factory" variants="3"/> of LEF1
 STEPS = ("extendTime", "unlockLevelGate")
@@ -147,6 +144,32 @@ def update_le_factory(user):
                             for code, parts in units}
     player["lufEndDate"] = state["endDate"]
     player["lufCodesLevelUnlocked"] = dict(state["unlocked"])
+
+
+def factory_build(item_name):
+    """A unit built in the factory is placed like any other (LEUnitFactoryManager.startBuildPlacement ->
+    GMObjectPlace, TDecorationPlace with no mark of the factory); on OBJECT_PLACED_CLIENT the client takes the parts
+    itself (onUnitPlaceSuccess -> deductParts: Player.removeInventoryItem(part, partCount), nothing sent) and charges
+    no cash. The server takes it for a factory build when the unit is in this week's catalog and the inventory holds
+    all of its parts (the client's LEUnitPartsGather.canFinish): then it takes the parts and the caller charges no
+    cash. Returns whether it did. (A store purchase of the same unit while holding all its parts would be taken for
+    one too; there is no way to tell them apart.)"""
+    if not settings.lefactory:
+        return False
+    try:
+        code = lookup_item_by_name(item_name).get("-code")
+    except ValueError:
+        return False
+    parts = dict(catalog(_week(_now()))).get(code)
+    items = _player()["inventory"]["items"]
+    if not parts or any(items.get(part, 0) < count for part, count in parts):
+        return False
+    for part, count in parts:
+        items[part] -= count
+        if items[part] <= 0:
+            del items[part]
+    print("LE factory build of", code, "takes", parts)
+    return True
 
 
 def unlock_cost(code):

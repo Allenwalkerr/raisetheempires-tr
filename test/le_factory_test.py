@@ -313,24 +313,58 @@ def test_unlocking_a_unit_that_is_not_in_the_catalog_or_without_cash_does_nothin
     assert player_of(server, poor_sid)["cash"] == 1 and player_of(server, poor_sid)["leFactory"]["unlocked"] == {}
 
 
-def test_placing_a_unit_leaves_the_parts_alone_because_the_request_cannot_tell_the_factory(server, factory_on,
-                                                                                         monkeypatch):
-    """LEUnitFactoryManager.deductParts takes the parts on the client only; the place request of the factory
-    (TDecorationPlace {isGift: false, ...}) is the one of every unit placed from a building, so the server leaves the
-    parts (see "NOT DONE" in le_factory.py). A placement from the inventory (isGift true) only costs the unit."""
+def factory_place_save(server, monkeypatch, cash=100, short=0):
+    """A logged in save holding the parts of the first unit of the week (one part `short` of its count)."""
     clock(monkeypatch, T0)
-    client, sid = factory_save(server)
+    client, sid = factory_save(server, cash=cash)
     login(client)
     unit, parts = expected_catalog(WEEK0)[0]
-    unit_name = ITEMS[unit].get("name")
     with client.session_transaction() as save:
         items = save["user_object"]["userInfo"]["player"]["inventory"]["items"]
         items.update({part: count for part, count in parts})
-        items[unit] = 1
+        items[parts[0][0]] -= short
+    return client, sid, unit, parts
 
-    place = ("WorldService.performAction",
-             ["place", {"id": OBJECT_ID, "position": "40,40,0", "itemName": unit_name}, [{"isGift": True}]])
-    batch(client, place)
+
+def place(unit, is_gift):
+    """TDecorationPlace: [place, the object, [{isGift, ...}]]."""
+    return ("WorldService.performAction",
+            ["place", {"id": OBJECT_ID, "position": "40,40,0", "itemName": ITEMS[unit].get("name")},
+             [{"isGift": is_gift, "isStorageWithdrawal": 0, "isInventoryWithdrawal": 0}]])
+
+
+def test_a_unit_built_in_the_factory_takes_its_parts_and_no_cash(server, factory_on, monkeypatch):
+    """LEUnitFactoryManager.onUnitPlaceSuccess -> deductParts: Player.removeInventoryItem(part, partCount) for each
+    part; the placement (GMObjectPlace from startBuildPlacement) charges no cash. The server sees only "place"."""
+    client, sid, unit, parts = factory_place_save(server, monkeypatch)
+
+    answers = batch(client, place(unit, False))
+
+    assert answers[0]["errorType"] == 0
+    player = player_of(server, sid)
+    assert not any(part in player["inventory"]["items"] for part, _ in parts)
+    assert player["cash"] == 100
+
+
+def test_a_unit_placed_without_all_its_parts_is_not_a_factory_build(server, factory_on, monkeypatch):
+    """LEUnitPartsGather.canFinish needs every part: one short, it is an ordinary placement (its cash is charged)."""
+    client, sid, unit, parts = factory_place_save(server, monkeypatch, short=1)
+
+    batch(client, place(unit, False))
+
+    player = player_of(server, sid)
+    assert {part: player["inventory"]["items"].get(part, 0) for part, _ in parts} == \
+        dict(parts, **{parts[0][0]: parts[0][1] - 1})
+    assert player["cash"] == 100 - int(ITEMS[unit].find("cost").get("cash"))
+
+
+def test_a_unit_placed_from_the_inventory_leaves_the_parts_alone(server, factory_on, monkeypatch):
+    """isGift true: the unit comes out of the inventory, the parts stay."""
+    client, sid, unit, parts = factory_place_save(server, monkeypatch)
+    with client.session_transaction() as save:
+        save["user_object"]["userInfo"]["player"]["inventory"]["items"][unit] = 1
+
+    batch(client, place(unit, True))
 
     items = player_of(server, sid)["inventory"]["items"]
-    assert unit not in items and {part: items[part] for part, count in parts} == dict(parts)
+    assert unit not in items and {part: items[part] for part, _ in parts} == dict(parts)

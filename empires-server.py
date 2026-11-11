@@ -2212,7 +2212,9 @@ def perform_world_response(params):
         print("Object", id, "moved to", position)
 
     if step == "place":
-        if not from_inventory:
+        if not from_inventory and le_factory.factory_build(item_name):
+            pass  # built from the factory's parts: the client charges no cash
+        elif not from_inventory:
             costs = lookup_item_by_name(item_name).get("cost") or {}
             if "-unitClass" in lookup_item_by_name(item_name):
                 do_costs({k: v for k, v in costs.items() if k == "-cash"})

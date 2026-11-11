@@ -69,6 +69,10 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   sonra adada stadyum belirir, 17 günlük görev altın madalya verir, 5 madalya bir altın birimle (Bull Tank,
   Varun denizaltısı, Horten bombardıman uçağı) değiştirilir; 19 günün sonunda katılana kupa (WGS2) verilir
   (`world_games.py`). Oyunda henüz denenmedi.
+- **Savunma Kulesi** (deneysel, varsayılan kapalı): sunucu `--defensetower` ile açılınca 10. seviyede görevle Savunma
+  Kulesi 1, 25. seviyede Kule 2 gelir; kule enerji içeceği (B48) kullanılarak ya da 5 nakitle 8'er saat çalıştırılır
+  (`defense_tower.py`). Gerçek parayla satılan Kule 3 gelmez. Bu sunucuda kimse adana saldırmadığı için kulenin
+  koruması oyunda bir şey değiştirmez; sayaç ve görevler çalışır. Oyunda henüz denenmedi.
 
 ## Kurulum
 

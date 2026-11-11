@@ -33,6 +33,28 @@ Oyunda denenecekler (hiçbiri denenmedi):
 - Gün değişimi yalnızca girişte olur: gece yarısından sonra yeni günün görevi için sayfayı yenile.
 - Kupanın kuralı (en az bir madalya kazanma) istemcide görünmüyor, tahmin; 5'ten az artan madalyalar envanterde kalır.
 
+**Yeni, dalda (`savunma-kulesi`), henüz birleşmedi: Savunma Kulesi, varsayılan kapalı.** `defense_tower.py`,
+`--defensetower` ile açılır; bayrak kapalıyken giriş cevabı ve kayıt değişmez (testle sabit).
+- Kule 1 (DT1) ve Kule 2 (DT2) satılmaz; görev ödülüdür: Q130D (10. seviye, deney `empire_defense_tower_feature`=2)
+  ve Q130E (25. seviye, `empire_defense_tower_2_feature`=2). Sunucu girişte iki deneyi verir ve bu iki görevi kendisi
+  başlatır (genel görev motoru açık görev sayısı 20'yi geçince atlıyordu; `quest_engine.gated_quests`).
+- Kule 3 (DT3, "Direct Relief") listedeki altın/odun/nrare1 ile alınmaz: `<directPay>` var, mağazada "x USD" düğmesi
+  çıkar ve tıklama `openInAppPurchaseAPI` (gerçek para) çağırır; `templates/js/empires.js`'te bu işlev boştur
+  (`Store.addComponent`, `Store.doDirectPayItem`, `PromoManager.onDialogAccept`). Bu yüzden `empire_defense_tower_3_feature`
+  deneyi verilmez, kule 3 mağazada görünmez.
+- Çalıştırma: kuleye tıklayınca `PU_DefenseTower.swf` açılır (dosya var). "Kullan" envanterdeki bir B48'i alır, "Satın
+  al" 5 nakit alır; ikisi de `defenseTimeExtend` adımını `{buy: 1|0}` ile gönderir. Sunucu dünya nesnesinde
+  `defenseTowerExpTS` (saniye) değerini `max(şimdi, eski) + 8 saat` yapar; yuva sayısı DT1 3, DT2 4. `defenseTimeChanged`
+  yalnızca istemcide bir olay adı, kaydedilmez.
+- Kulenin işi: istemci, çalışan kulenin çevresindeki alanda işgal yeri seçtirmez (`PVPManager.isValidOccupationLocation`).
+  Bu sunucuda adaya kimse saldırmıyor (botlar yalnızca saldırı alır; yerel iki kayıt arasında saldırı hariç), bu
+  yüzden oyunda görünen etki: sayaç, görev zinciri (Q130D -> Q0770 -> Q0771 -> Q0227 -> Q0228) ve kulenin görünümü.
+  Sunucu tarafında `ERR_CANT_INVADE_AREA_IMMUNE` (108) cevabı yapılmadı.
+- Görev işlemleri `countDefenseTowerActive` ve `pvpAttackWithDefenseTowerActive` istemcide yok (ilerlemeyi sunucu
+  hesaplıyor); anlamı yalnızca adlarından çıkarıldı: etkin kule sayısı; kule etkinken bir işgal yeri koyma. Doğrulanamadı.
+- Oyunda denenecek: Kule 1 görevi geldi mi, kule yapılıp (parçalar) tıklayınca pencere doğru açılıyor mu, B48 kullanınca
+  süre ve sayaç F5'ten sonra aynı mı.
+
 **Gerçekten açık kalanlar:**
 - Kullanıcının bilgisayarında (bulutta yapılamaz): kaydı yedekle (`TurkceOyun\yedekle.py`), kurulumu son `main`'e
   güncelle, oyunda dene (yol bedeli, kalkan, ziyaretçi hızlandırması, pazar, `--mayhem` ile Kuzgun Saldırısı, etkinlikler),

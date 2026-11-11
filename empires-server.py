@@ -59,6 +59,7 @@ import world_games
 import le_factory
 import defense_tower
 import neighborhood
+import warehouses
 import bot_empires
 import megaseries
 import mod_engine
@@ -1878,6 +1879,7 @@ def user_response():
     le_factory.update_le_factory(user)
     defense_tower.update_defense_tower(user, new_quests, meta)
     neighborhood.update_neighborhood(user, new_quests, meta)
+    warehouses.update_warehouses(user, new_quests, meta)
     handle_quest_progress(meta, progress_inventory_count())
     handle_quest_progress(meta, progress_neighbor_count())
     handle_quest_progress(meta, progress_upgrades_count())
@@ -2157,6 +2159,8 @@ def perform_world_response(params):
         return defense_tower.action_response(step, params[1].id, first_param(params), {"newPVE": 0})
     if settings.neighborhood and step in neighborhood.STEPS:  # the Neighborhood's four steps (flag off: generic path)
         return neighborhood.action_response(step, params[1].id, params[2], {"newPVE": 0})
+    if warehouses.handles(step, params):  # "add" is also the market's step: told apart by the target's item
+        return warehouses.action_response(step, params[1], params[2], {"newPVE": 0})
     supplied_id=params[1].id
     position=params[1].position
     item_name=params[1].itemName
@@ -2210,6 +2214,8 @@ def perform_world_response(params):
         print("WARNING: Object", id, "not found for", step + ". Ignoring.")
         data = [] if step in ["list", "remove"] else {"id": id}  # same shape as the normal response for the step
         return {"errorType": 0, "userId": 1, "metadata": meta, "data": data}
+    if step == "setState":
+        warehouses.before_set_state(id, reference_item, meta)  # a warehouse's upgrade
     if step in ["place", "setState"]:
         click_next_state(True, id, meta, step, reference_item, cancel=cancel)  # place & setstate only
 

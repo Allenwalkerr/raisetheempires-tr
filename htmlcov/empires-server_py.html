@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="event_buildings_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.2">coverage.py v7.17.2</a>,
-            created at 2026-11-11 06:26 +0000
+            created at 2026-11-11 06:30 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -3021,7 +3021,7 @@
     <p class="run"><span class="n"><a id="t2939" href="#t2939">2939</a></span><span class="t">    <span class="nam">state_machine</span> <span class="op">=</span> <span class="nam">lookup_state_machine</span><span class="op">(</span><span class="nam">values</span><span class="op">[</span><span class="str">&#x27;-stateMachineName&#x27;</span><span class="op">]</span><span class="op">,</span> <span class="nam">values</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&#x27;define&#x27;</span><span class="op">,</span> <span class="op">[</span><span class="op">]</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t2940" href="#t2940">2940</a></span><span class="t">                                         <span class="nam">reference</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&#x27;referenceValues&#x27;</span><span class="op">,</span> <span class="op">{</span><span class="op">}</span><span class="op">)</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&#x27;define&#x27;</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2941" href="#t2941">2941</a></span><span class="t">    <span class="nam">state</span> <span class="op">=</span> <span class="nam">lookup_state</span><span class="op">(</span><span class="nam">state_machine</span><span class="op">,</span> <span class="nam">world_object</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;state&quot;</span><span class="op">,</span> <span class="num">0</span><span class="op">)</span><span class="op">,</span> <span class="nam">world_object</span><span class="op">,</span> <span class="key">False</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t2942" href="#t2942">2942</a></span><span class="t">    <span class="nam">duration</span> <span class="op">=</span> <span class="nam">parse_duration</span><span class="op">(</span><span class="nam">state</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;-duration&quot;</span><span class="op">,</span> <span class="str">&quot;0&quot;</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="num">1000</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t2942" href="#t2942">2942</a></span><span class="t">    <span class="nam">duration</span> <span class="op">=</span> <span class="nam">modified_duration</span><span class="op">(</span><span class="nam">world_object</span><span class="op">,</span> <span class="nam">state</span><span class="op">,</span> <span class="nam">parse_duration</span><span class="op">(</span><span class="nam">state</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;-duration&quot;</span><span class="op">,</span> <span class="str">&quot;0&quot;</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="num">1000</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2943" href="#t2943">2943</a></span><span class="t">    <span class="key">if</span> <span class="key">not</span> <span class="nam">duration</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t2944" href="#t2944">2944</a></span><span class="t">        <span class="key">return</span> <span class="num">0</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t2945" href="#t2945">2945</a></span><span class="t">    <span class="key">if</span> <span class="nam">world_object</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;lastUpdated&quot;</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
@@ -3561,7 +3561,7 @@
             <a class="nav" href="event_buildings_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.2">coverage.py v7.17.2</a>,
-            created at 2026-11-11 06:26 +0000
+            created at 2026-11-11 06:30 +0000
         </p>
     </div>
 </footer>

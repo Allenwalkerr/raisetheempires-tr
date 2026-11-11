@@ -36,8 +36,8 @@ def quiet(monkeypatch):
     monkeypatch.setattr(empires_server.settings, "crash_log", False)
 
 
-def mayhem_save(server, quests=(), events=None):
-    """A level 30 player with a Parliament in its built state."""
+def mayhem_save(server, quests=(), events=None, state=BUILT):
+    """A level 30 player with a Parliament, in its built state unless told otherwise."""
     user_object = copy.deepcopy(INIT_USER)
     player = user_object["userInfo"]["player"]
     player["uid"], player["level"] = next(UIDS), 30
@@ -45,7 +45,7 @@ def mayhem_save(server, quests=(), events=None):
         player["mayhemEvents"] = events
     user_object["userInfo"]["world"]["objects"].append(
         {"id": OBJECT_ID, "itemName": PARLIAMENT.get("name"), "position": "30,30,0", "referenceItem": None,
-         "state": BUILT})
+         "state": state})
     client, sid = new_save(server, user_object=user_object, quests=list(quests), fleets={}, battle=None,
                            population=None)
     return client, sid
@@ -115,7 +115,8 @@ def test_an_averted_attack_ends_the_clock_and_does_the_quest_task(server):
     qmls1 = quest_engine.new_quest(quest_engine.lookup_quest("QMLS1"))
     xml_tasks = [t.get("action") for t in next(q for q in QUESTS.iter("quest") if q.get("name") == "QMLS1").iter("task")]
     assert xml_tasks == ["countState", "finishBuilding", "attackAverted"]
-    client, sid = mayhem_save(server, quests=[qmls1], events={"IslandMayhemBuildAMS": {"endTime": 1}, "DramaStarted": True})
+    client, sid = mayhem_save(server, quests=[qmls1], events={"IslandMayhemBuildAMS": {"endTime": 1}, "DramaStarted": True},
+                              state=56)  # repaired up to one of QMLS1's states 53-56
 
     answers = batch(client, ("WorldService.stopMayhemEvent", ["IslandMayhemBuildAMS", True]),
                     action("resetParliament", {"parliamentDestroyed": False}))
@@ -153,3 +154,32 @@ def test_a_direct_hit_destroys_the_parliament_and_the_rebuild_resets_it(server):
 
     assert answers[0]["errorType"] == 0
     assert events(stored(server, sid)) == {"PARLIAMENT_DESTROYED": False}
+
+
+def test_the_glancing_blow_starts_the_quest_that_gives_the_ams(server):
+    """QAMS1 (questSettings): task countState CA2 in states 42..56, reward the AMS; the glancing blow puts the
+    Parliament into 42, so the quest is done right away, as when the client changes the state."""
+    qams1 = next(q for q in QUESTS.iter("quest") if q.get("name") == "QAMS1")
+    task = qams1.find("tasks").find("task")
+    assert (task.get("action"), task.get("item"), STATE_9.get("glancingBlow") in task.get("state").split(",")) == \
+        ("countState", "CA2", True)
+    assert qams1.find("reward").get("item") == "AMS"
+    client, sid = mayhem_save(server, quests=[quest_engine.new_quest(quest_engine.lookup_quest("QAMS1"))])
+
+    batch(client, action("setBuildingStateGlancingBlow", {}))
+
+    save = stored(server, sid)
+    assert next(q for q in save["quests"] if q["name"] == "QAMS1")["complete"]
+    assert save["user_object"]["userInfo"]["player"]["inventory"]["items"].get("AMS") == 1
+
+
+def test_an_expired_quest_makes_no_more_progress(server):
+    """After TStopMayhemEvent(key, false) the client expires QMLS1: the attack can no longer be averted, so a
+    later attackAverted must not finish it (and pay its 2000 coins)."""
+    client, sid = mayhem_save(server, quests=[quest_engine.new_quest(quest_engine.lookup_quest("QMLS1"))])
+
+    batch(client, ("WorldService.expireAQuest", ["QMLS1"]),
+          ("WorldService.stopMayhemEvent", ["IslandMayhemBuildAMS", True]))
+
+    quest = next(q for q in stored(server, sid)["quests"] if q["name"] == "QMLS1")
+    assert quest["expired"] and quest["completedTasks"] == 0

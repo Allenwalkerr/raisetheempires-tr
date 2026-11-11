@@ -350,7 +350,8 @@ def progress_parameter_implies_contains(key, value):
 # deprogress functions?
 def handle_quest_progress(meta, progress_function):
     replenish_energy()
-    incomplete_quests = [e for e in session['quests'] if e["complete"] == False]
+    # an expired quest (WorldService.expireAQuest) is over: no more progress, no reward
+    incomplete_quests = [e for e in session['quests'] if e["complete"] == False and not e.get("expired")]
     for session_quest in incomplete_quests:
         new_quests = []
         report_quest = False

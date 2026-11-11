@@ -85,8 +85,8 @@ def reset_destroyed_response():
 
 
 def action_response(step, object_id, extra, meta):
-    """performAction steps of the attack. The third parameter of these is an object ({} or {parliamentDestroyed}),
-    not the list the other steps send."""
+    """performAction steps of the attack. Their parameter (empires-server.first_param) is {} or
+    {parliamentDestroyed}."""
     world_object = next((o for o in session['user_object']["userInfo"]["world"]["objects"] if o["id"] == object_id),
                         None)
     data = {"errorType": 0, "userId": 1, "metadata": meta, "data": {"id": object_id}}

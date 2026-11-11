@@ -55,7 +55,7 @@ def mayhem_save(server, quests=(), events=None, state=BUILT, objects=()):
 def action(step, params):
     """TWorldState.signedWorldAction / TResetParliament.signedWorldAction: [step, the save object, m_params]."""
     return ("WorldService.performAction",
-            [step, {"id": OBJECT_ID, "position": "30,30,0", "itemName": PARLIAMENT.get("name")}, params])
+            [step, {"id": OBJECT_ID, "position": "30,30,0", "itemName": PARLIAMENT.get("name")}, [params]])
 
 
 def parliament(save):

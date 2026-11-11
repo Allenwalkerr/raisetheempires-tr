@@ -1,4 +1,5 @@
 import math
+import time
 
 import msgspec
 from flask import session
@@ -25,6 +26,24 @@ def as3_round(x):
     """Math.round of the client: halves go up (int(Math.round(r * (n - 1))) picks among n units or powers).
     Python's round() takes halves to the even number and so picks another unit than the client now and then."""
     return math.floor(x + 0.5)
+
+
+COMMANDO_YARD = "Commando_Assault_Yard"
+COMMANDO_ACTIVE_STATE = "23"  # CommandoManager.STATE_ACTIVE (stateName 23 "activated" of CommandoAssaultYardStateMachine)
+COMMANDO_ACTIVE_SECONDS = 900  # CommandoManager.STATE_DURATION
+
+
+def commando_damage_bonus(unit):
+    """BattleHost.resolveAttack: while the Commando Assault Yard is active (CommandoManager.isActive: state 23 for
+    STATE_DURATION seconds from the start of the state, the object's lastUpdated) the player's army units
+    (UnitItem.ARMY) do commandoAssaultBonusDamage (default 30) more damage. 0 otherwise."""
+    if unit.get("-subtype") != "army":
+        return 0
+    for yard in session['user_object']["userInfo"]["world"]["objects"]:
+        if yard.get("itemName") == COMMANDO_YARD and str(yard.get("state")) == COMMANDO_ACTIVE_STATE and \
+                time.time() - float(yard.get("lastUpdated") or 0) / 1000 < COMMANDO_ACTIVE_SECONDS:
+            return int(game_settings['settings']['gamesettings'].get('-commandoAssaultBonusDamage', 30))
+    return 0
 
 
 def battle_complete_response(params):
@@ -96,6 +115,8 @@ def battle_complete_response(params):
         # BattleAI.GetAttackingDamage: the damage and what the research added to it (upgradeDamage), cut to 3 digits
         upgrade_damage = math.floor((damage - damage_before_upgrades) * 10 ** 3) / 10 ** 3
         damage = math.floor(damage * 10 ** 3) / 10 ** 3
+        if player_turn:  # BattleHost.resolveAttack adds it to the damage (not to upgradeDamage), before glance and critical
+            damage += commando_damage_bonus(friendlies[player_unit_id])
 
         glance = 0.10
         critter = 1.5

@@ -67,8 +67,10 @@ def test_activate_and_skip_cooling(monkeypatch):
         player = user["userInfo"]["player"]
         assert player["energy"] == 50 - 6 and player["cash"] == 100
         assert player["bountyCenter"]["lastActivated"] == NOW and bounty_center.is_active()
+        monkeypatch.setattr(bounty_center, "_now", lambda: NOW + 3601)  # active for 1 hour, then cooling
         bounty_center.action_response(bounty_center.STEP, 7, {"skipCooling": True}, {})
         assert player["energy"] == 50 - 12 and player["cash"] == 100 - 12
+        assert player["bountyCenter"]["lastActivated"] == NOW + 3601
 
 
 def test_bonds_only_while_active_against_close_players(monkeypatch):
@@ -112,3 +114,56 @@ def test_neighbors_pay_bonds(monkeypatch):
         assert "xk01" not in items(user)
         bounty_center.battle_won("131", {})
         assert items(user)["xk01"] == 1
+
+
+HOUR = 3600
+
+
+def activate(monkeypatch, at, skip=False):
+    monkeypatch.setattr(bounty_center, "_now", lambda: at)
+    return bounty_center.action_response(bounty_center.STEP, 7, {"skipCooling": skip}, {})
+
+
+def test_no_activation_while_active_or_cooling_unless_skipping(monkeypatch):
+    """BountyCenterPopup.selectMode: READY offers "activate" (skipCooling false), COOLING only "skip the cooling"
+    (skipCooling true), ACTIVE closes the popup. BountyCenterManager.activePeriod is 1 * 3600, coolingDownPeriod 23 *
+    3600 (variant 0), isCoolingPeriodExpired: now > lastActivated + activePeriod + coolingDownPeriod."""
+    with app.test_request_context():
+        user = setup_session(monkeypatch)
+        player = user["userInfo"]["player"]
+        activate(monkeypatch, NOW)
+        assert player["energy"] == 44 and player["bountyCenter"]["lastActivated"] == NOW
+        for at, skip in ((NOW + 60, False), (NOW + 60, True),  # active
+                         (NOW + HOUR + 1, False), (NOW + 24 * HOUR - 1, False)):  # cooling, not skipped
+            response = activate(monkeypatch, at, skip)
+            assert response["errorType"] == 0 and response["data"] == {"id": 7}
+            assert player["energy"] == 44 and player["cash"] == 100 and player["bountyCenter"]["lastActivated"] == NOW, at
+        activate(monkeypatch, NOW + 24 * HOUR - 1, True)  # cooling, skipped: 12 cash and the energy
+        assert player["energy"] == 38 and player["cash"] == 88
+        assert player["bountyCenter"]["lastActivated"] == NOW + 24 * HOUR - 1
+
+
+def test_activation_after_the_cooling(monkeypatch):
+    """The client's cooling is over when now > lastActivated + 1h + 23h; the server allows it from there (a few
+    seconds later, as the request takes time)."""
+    with app.test_request_context():
+        user = setup_session(monkeypatch)
+        player = user["userInfo"]["player"]
+        activate(monkeypatch, NOW)
+        activate(monkeypatch, NOW + 24 * HOUR + 11)
+        assert player["energy"] == 38 and player["cash"] == 100
+        assert player["bountyCenter"]["lastActivated"] == NOW + 24 * HOUR + 11
+
+
+def test_cooling_period_variants(monkeypatch):
+    """BountyCenterManager.coolingDownPeriod: empire_bounty_cooldown_period 2 is 12 hours, 3 is 47, any other 23."""
+    for variant, hours in ((2, 12), (3, 47), (0, 23), (1, 23)):
+        with app.test_request_context():
+            user = setup_session(monkeypatch)
+            user["experiments"]["empire_bounty_cooldown_period"] = variant
+            player = user["userInfo"]["player"]
+            activate(monkeypatch, NOW)
+            activate(monkeypatch, NOW + (1 + hours) * HOUR - 1)  # one second short of the end
+            assert player["bountyCenter"]["lastActivated"] == NOW, variant
+            activate(monkeypatch, NOW + (1 + hours) * HOUR + 11)
+            assert player["bountyCenter"]["lastActivated"] == NOW + (1 + hours) * HOUR + 11, variant

@@ -21,6 +21,7 @@ BOND = "xk01"
 STEP = "activateBountyCenter"
 ACTIVE_PERIOD = 60 * 60
 SKIP_COST = 12
+LATENCY = 10  # seconds: the client stamps its own click, the server the arrival of the request
 LEVEL_DIFF = 10
 EXPERIMENTS = {"empire_bounty_master": 3}  # unlocks the quests that give the building
 QUESTS = ("QBCB_1a", "QBCB_1b")  # the first gives BCB, the second has it built, its sequel has it used
@@ -63,6 +64,13 @@ def is_active():
     return _now() < float(_state()["lastActivated"] or 0) + ACTIVE_PERIOD
 
 
+def is_cooling():
+    """BountyCenterManager.currentState is STATE_COOLING: not active, and not past lastActivated + activePeriod +
+    coolingDownPeriod (isCoolingPeriodExpired: now > that; a center never activated is ready)."""
+    last = float(_state()["lastActivated"] or 0)
+    return bool(last) and not is_active() and _now() <= last + ACTIVE_PERIOD + cooling_period() + LATENCY
+
+
 def update_bounty_center(user, new_quests, meta):
     """On login: players past level 20 never got the quests, they only start on the level up."""
     for name, variant in EXPERIMENTS.items():
@@ -75,7 +83,13 @@ def update_bounty_center(user, new_quests, meta):
 
 
 def action_response(step, object_id, request, meta):
+    """BountyCenterPopup.selectMode (BountyCenterManager.currentState): READY offers "activate" (skipCooling false),
+    COOLING only "skip the cooling" (skipCooling true, 12 cash), ACTIVE closes the popup. A request the client does
+    not offer in the state the center is in is ignored: no costs, no new start."""
     skip_cooling = bool((request or {}).get("skipCooling"))
+    if is_active() or (is_cooling() and not skip_cooling):
+        print("Bounty center activation ignored:", "still active" if is_active() else "cooling, no skipCooling")
+        return {"errorType": 0, "userId": 1, "metadata": meta, "data": {"id": object_id}}
     do_costs({"-energy": str(energy_required()), "-cash": str(SKIP_COST if skip_cooling else 0)})  # costs are xml strings
     _state()["lastActivated"] = int(_now())
     handle_quest_progress(meta, progress_action(STEP))

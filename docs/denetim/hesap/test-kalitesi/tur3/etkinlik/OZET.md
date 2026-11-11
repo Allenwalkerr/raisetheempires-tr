@@ -12,7 +12,7 @@ Her iddia kontrol edilmeden kabul edilmedi. "Kontrol" sütunu, iddiayı bizim ke
 | Slot makinesinde `PVPService.slotMachineSpinBuy` boş cevap alıyor, nakit F5'te geri geliyor. | **Yanlış.** `PVPManager.doBuySlotMachineSpin` istemcide hiçbir yerden çağrılmıyor. Düğme `PVPManager.slotMachineSpin`'i kullanıyor, sunucu da onda nakdi düşüyor. | Değişiklik yok. |
 | `UserService.useItem` boş cevap alıyor. | **Yanlış.** İlk eşleşen dal (`use_item_response`) çalışıyor. Aynı ad için ikinci bir `elif` daha var ama oraya hiç ulaşılmıyor. | Değişiklik yok. |
 | Etkinlik bitişi: sunucu yerel tarihi, istemci UTC'yi kullanıyor. | Düzeltildi (PR #7): `event_buildings._today` artık UTC tarihi veriyor, istemci gibi. | Kapandı. |
-| Bounty Center'da soğuma süresi sunucuda hiç denetlenmiyor (`cooling_period` hiç çağrılmıyor). | Doğru (`grep`). Normal istemci soğuma bitmeden düğmeyi zaten açmıyor. | Açık, düşük önem. |
+| Bounty Center'da soğuma süresi sunucuda hiç denetlenmiyor (`cooling_period` hiç çağrılmıyor). | Doğru (`grep`). Normal istemci soğuma bitmeden düğmeyi zaten açmıyor. | **Düzeltildi.** İstemci (`BountyCenterPopup.selectMode`): hazırken yalnızca "etkinleştir", soğurken yalnızca "soğumayı atla" (12 nakit, `skipCooling`), etkinken pencere kapanır. Sunucu artık bunun dışındaki isteği yok sayıyor (`bounty_center.is_cooling`, 10 sn gecikme payı). Testleri: `test_no_activation_while_active_or_cooling_unless_skipping`, `test_cooling_period_variants`; eski kodda düşüyorlar. |
 
 ## Modüllerin oynanmaya hazır olma durumu (denetçinin değerlendirmesi)
 

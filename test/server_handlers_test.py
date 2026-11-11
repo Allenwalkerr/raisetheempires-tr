@@ -633,3 +633,62 @@ def test_a_repel_challenge_of_a_neighbor_without_a_save_answers_none(server):
     answers = batch(client, ("PVPService.retrieveNeighborRepelChallenge", [131, 900000000001]))
 
     assert answers[0]["errorType"] == 0 and answers[0]["data"] is None
+
+
+MANA_VALUES = XML.find("manaValues")
+
+
+def client_mana_cap(level):
+    """PlayerMana.updateCap with no empires_support_units_mana_maxcap variant (ExperimentsManager.getExperimentValue
+    takes values[0]): below manaStartingLevel the cap stays 0, else
+    min(maxcap, int((level - manaStartingLevel) / manaCapLevelJump) * manaCapLevelIncrease + start)."""
+    settings = XML.find("gamesettings")
+    start_level = int(settings.get("manaStartingLevel"))
+    if level < start_level:
+        return 0
+    start = int(MANA_VALUES.get("exp_su_mana_maxcap_start").split(",")[0])
+    most = int(MANA_VALUES.get("exp_su_mana_maxcap_max").split(",")[0])
+    return min(most, int((level - start_level) / int(settings.get("manaCapLevelJump")))
+               * int(settings.get("manaCapLevelIncrease")) + start)
+
+
+@pytest.mark.parametrize("level, mana, gets", [(40, 3, True), (40, 10, False), (85, 14, True), (85, 15, False), (19, 0, False)])
+def test_a_mana_item_gives_its_mana_below_the_cap(server, level, mana, gets):
+    """UI.tryUsePlayerEnergies: PlayerMana.give(manaYield) adds only while value < cap (allowGive), the item is taken
+    either way, then TUseItem. MA2 (mana02): manaYield 2. Caps by hand: level 40 -> int(20 / 4) + 5 = 10,
+    level 85 -> min(15, int(65 / 4) + 5 = 21) = 15, level 19 -> 0."""
+    assert (client_mana_cap(40), client_mana_cap(85), client_mana_cap(19)) == (10, 15, 0)
+
+    def edit(user_object):
+        user_object["userInfo"]["player"]["level"] = level
+        user_object["userInfo"]["player"]["mana"] = {"value": mana}
+        inventory(user_object)["MA2"] = 1
+    client, sid, _ = player_save(server, edit)
+
+    batch(client, ("UserService.useItem", ["MA2"]))
+
+    after = player(stored(server, sid))
+    assert after["mana"]["value"] == mana + (int(ITEMS["MA2"].find("manaYield").text) if gets else 0)
+    assert after["inventory"]["items"].get("MA2", 0) == 0
+
+
+@pytest.mark.parametrize("mana", [3, 10, 25])
+def test_a_mana_refill_fills_to_the_cap_for_twice_the_mana_in_cash(server, mana):
+    """BuyManaCard.refillamount = cap - value; ManaRefillItem.cash = ceil(amount * 1) * ManaItem.getCashMultiplier,
+    exp_su_mana_cost values[0] = 2 (no empires_support_units_mana_cost variant); PlayerMana.give fills it. Level 40:
+    cap 10 (see client_mana_cap): 3 -> 10 for 14 cash; at or above the cap nothing is bought."""
+    def edit(user_object):
+        user_object["userInfo"]["player"]["level"] = 40
+        user_object["userInfo"]["player"]["mana"] = {"value": mana}
+    client, sid, _ = player_save(server, edit)
+    before = player(stored(server, sid))
+    cap = client_mana_cap(40)
+    refill = max(0, cap - mana)
+    multiplier = int(MANA_VALUES.get("exp_su_mana_cost").split(",")[0])
+
+    batch(client, ("UserService.purchaseManaRefill", [{}]))
+
+    after = player(stored(server, sid))
+    assert after["mana"]["value"] == mana + refill
+    assert after["cash"] == before["cash"] - refill * multiplier
+    assert (refill * multiplier, mana + refill) == {3: (14, 10), 10: (0, 10), 25: (0, 25)}[mana]

@@ -1279,7 +1279,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'UserService.purchaseEnergyRefill':
         resps.append(purchase_energy_refill_response(reqq.params[0]))
     elif reqq.functionName == 'UserService.purchaseManaRefill':
-        resps.append(dummy_response())
+        resps.append(purchase_mana_refill_response())
     elif reqq.functionName == 'UserService.purchaseUnlock':
         resps.append(purchase_unlock_response(reqq.params[0]))
     elif reqq.functionName == 'PVPService.globalPVPOptInOut':
@@ -2743,11 +2743,59 @@ def use_item_response(param):
     item_inventory[param] -= 1
     # UI.tryUsePlayerEnergies adds the item's energyYield to the energy (not capped at energyMax) before it sends this
     session['user_object']["userInfo"]["player"]["energy"] += int(lookup_item_by_code(param).get("energyYield", 0))
+    # ... and PlayerMana.give(manaYield), which adds only while the mana is below its cap (allowGive); the item is
+    # taken either way
+    mana_yield = int(lookup_item_by_code(param).get("manaYield", 0))
+    mana = session['user_object']["userInfo"]["player"].setdefault("mana", {"value": 0})
+    if mana_yield > 0 and mana.get("value", 0) < mana_cap(session['user_object']):
+        mana["value"] = mana.get("value", 0) + mana_yield
     use_item_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
                       "data": []}
 
     return use_item_response
 
+
+
+def mana_cap(user_object):
+    """PlayerMana.updateCap: below manaStartingLevel the cap stays 0; above it
+    min(maxcap, int((level - manaStartingLevel) / manaCapLevelJump) * manaCapLevelIncrease + start), where start and
+    maxcap are exp_su_mana_maxcap_start / _max at the variant of empires_support_units_mana_maxcap
+    (ExperimentsManager.getExperimentValue: values[variant] if there is one, the default 5 / 15 otherwise)."""
+    gamesettings = game_settings['settings']['gamesettings']
+    level = int(user_object["userInfo"]["player"]["level"])
+    start_level = int(gamesettings.get('-manaStartingLevel', 0))
+    if level < start_level:
+        return 0
+    variant = int(user_object.get("experiments", {}).get("empires_support_units_mana_maxcap", 0) or 0)
+
+    mana_values = game_settings['settings'].get('manaValues') or {}  # <manaValues>, GameSettingsInit.getManaExperimentValues
+
+    def value(key, default):
+        values = mana_values[key].split(",") if mana_values.get(key) else []
+        return int(values[variant]) if variant < len(values) else default
+    steps = int((level - start_level) / int(gamesettings['-manaCapLevelJump']))
+    return min(value('-exp_su_mana_maxcap_max', 15),
+               steps * int(gamesettings['-manaCapLevelIncrease']) + value('-exp_su_mana_maxcap_start', 5))
+
+
+def purchase_mana_refill_response():
+    """BuyManaCard: the refill (MRX, ManaRefillItem) is cap - value mana (refillamount); Player.buyItem takes its cash,
+    ManaRefillItem.cash = EnergyRefillItem.cash (ceil(amount * 1), no price tests) * ManaItem.getCashMultiplier
+    (exp_su_mana_cost at the variant of empires_support_units_mana_cost, values[0] = 2 without one); then
+    UI.tryUsePlayerEnergies gives the mana (PlayerMana.give, only below the cap) and, being a refill, sends no
+    TUseItem but this call."""
+    user = session['user_object']
+    player = user["userInfo"]["player"]
+    mana = player.setdefault("mana", {"value": 0})
+    refill = mana_cap(user) - mana.get("value", 0)
+    if refill > 0:
+        variant = int(user.get("experiments", {}).get("empires_support_units_mana_cost", 0) or 0)
+        costs = (game_settings['settings'].get('manaValues') or {}).get('-exp_su_mana_cost', "")
+        costs = costs.split(",") if costs else []
+        multiplier = float(costs[variant]) if variant < len(costs) else 1
+        player["cash"] -= int(math.ceil(refill) * multiplier)
+        mana["value"] = mana.get("value", 0) + refill
+    return {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0}, "data": []}
 
 
 # TODO

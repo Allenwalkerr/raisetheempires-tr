@@ -148,9 +148,11 @@
 											<a class="uiButton uiButtonConfirm" href="nodebug.html" role="button" name="try_again_button">
 												<span class="uiButtonText">No debug version</span>
 											</a>
-											<a class="inputaux uiButton" href="wipe_session" role="button" name="exit_button" onclick="return confirm('Delete this save game? A backup is kept in backups.db.')">
-												<span class="uiButtonText">Delete save game</span>
-											</a>
+											<form action="wipe_session" method="post" style="display: inline" onsubmit="return confirm('Delete this save game? A backup is kept; the save editor can restore it.')">
+												<button class="inputaux uiButton" type="submit" name="exit_button">
+													<span class="uiButtonText">Delete save game</span>
+												</button>
+											</form>
 											<a class="inputaux uiButton" href="save-editor" role="button" name="exit_button">
 												<span class="uiButtonText">Edit save game</span>
 											</a>

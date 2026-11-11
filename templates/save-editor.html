@@ -178,9 +178,9 @@
 												</div>
 												<!-- Danger Zone -->
 												<br><br><h3>Danger Zone</h3><br>
-												<a class="inputaux uiButton" href="wipe_session" role="button" name="exit_button" onclick="return confirm('Delete this save game? A backup is kept in backups.db.')">
+												<button class="inputaux uiButton" type="button" name="exit_button" onclick="if (confirm('Delete this save game? A backup is kept; the save editor can restore it.')) { this.form.action = 'wipe_session'; this.form.submit(); } return false">
 													<span class="uiButtonText" style="color: crimson">Delete save game</span>
-												</a>
+												</button>
 											</div>
 										</div>
 										<div class="uiInterstitialBar uiBoxGray topborder">
@@ -204,6 +204,11 @@
 										{{ backup }} <a class="inputaux uiButton" href="#" role="button" name="exit_button">
 														<input type="submit" name="restore{{ backups.index(backup) }}" value="Restore this backup">
 													</a>
+													<br />
+										{% endfor %}
+										<h2 class="uiHeaderTitle" aria-hidden="true"> Deleted save games:</h2>
+										{% for backup_id, backup in deleted_backups %}
+										{{ backup }} <input type="submit" name="undelete{{ backup_id }}" value="Restore this deleted save game">
 													<br />
 										{% endfor %}
 									</div>

@@ -103,6 +103,36 @@ def load_backup(save, backup_id):
     return pickle.loads(zlib.decompress(row[0])) if row else None
 
 
+DELETE_BACKUP_MESSAGE = "Before deleting the save game"
+
+
+def list_deleted_backups():
+    """Newest first: [(id, info)] of the backups made when a save game was deleted, for saves that are gone from
+    save.db (a backup is bound to the id of its save, which a new session does not have)."""
+    if not os.path.exists(backup_db_path()):
+        return []
+    live = {_save_id({"session_id": record.session_id}) for record in get_all_sessions()}
+    with closing(_backup_db()) as con:
+        rows = con.execute("SELECT id, save_id, saved_on, replaced_on, save_version, message FROM backups "
+                           "WHERE message = ? ORDER BY id DESC", (DELETE_BACKUP_MESSAGE,)).fetchall()
+    return [(r[0], {'saved_on': r[2], 'replaced_on': r[3], 'save_version': r[4], 'message': r[5]})
+            for r in rows if r[1] not in live]
+
+
+def load_deleted_backup(backup_id):
+    """The backup with this id if it is one of list_deleted_backups, else None."""
+    if backup_id not in [found for found, _ in list_deleted_backups()]:
+        return None
+    with closing(_backup_db()) as con:
+        row = con.execute("SELECT data FROM backups WHERE id = ?", (backup_id,)).fetchone()
+    return pickle.loads(zlib.decompress(row[0])) if row else None
+
+
+def drop_backup(backup_id):
+    with closing(_backup_db()) as con, con:
+        con.execute("DELETE FROM backups WHERE id = ?", (backup_id,))
+
+
 def move_nested_backups(save):
     """Moves an old in-save backup chain to the backup database. Returns True if the save was changed."""
     chain = []

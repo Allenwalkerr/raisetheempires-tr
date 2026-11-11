@@ -2064,6 +2064,10 @@ def perform_world_response(params):
     step=params[0]
     if step == "finishBuildable":  # TFinishBuildable sends no third parameter
         return finish_buildable_response(params[1].id)
+    if step == "visitorSpeedup":  # TVisitorHelpSpeedup: the third parameter is an object {neighborID, elapsed}
+        meta = {"newPVE": 0}
+        visitor_speedup(params[1].id, meta)
+        return {"errorType": 0, "userId": 1, "metadata": meta, "data": {"id": params[1].id}}
     if step in mayhem.STEPS:  # their third parameter is an object, not the list of the other steps
         return mayhem.action_response(step, params[1].id, params[2] if isinstance(params[2], dict) else {},
                                       {"newPVE": 0})
@@ -2756,6 +2760,10 @@ def tend_ally_response(params):
 def accept_tend_ally_response(params):
     meta = {"newPVE": 0}
     for item in session['user_object']["visitorHelpRequests"][params[0]].split(","):
+        if not any(o['id'] == int(item) for o in session['user_object']["userInfo"]["world"]["objects"]):
+            continue  # sold or gone since the visit
+        if is_visitor_speedup(lookup_object(int(item))):
+            continue  # sped up by the client's visitorSpeedup that follows, not done here
         click_next_state(False, int(item), meta, None, None, playback_tend=True)
 
     del session['user_object']["visitorHelpRequests"][params[0]]

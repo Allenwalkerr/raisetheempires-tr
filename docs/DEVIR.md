@@ -54,7 +54,8 @@ Aşağıdaki §1-§6, 6 Kasım'daki durumdur; bu bölüm onu günceller.
   - Sunucunun tanımadığı 20 dünya adımı incelendi.
     - 18'i sunucunun açmadığı deneylere bağlı, oyunda gelmiyor: çekiliş, Dünya Oyunları, savunma kulesi, depolar, sınırlı birim fabrikası, çiftlik kampı, mahalle, dalış alanı, zamanlı binalar, VR6.
     - `buy` başka oyuncunun pazarı için.
-    - `visitorSpeedup` yalnızca iki yerel kayıt arasında ziyaretle çalışıyor. Ayrıca sunucunun yardım kabul yolu durumun tamamını atlıyor; istemci yalnızca %20 hızlandırıyor (`friendVisitSpeedupAmountPercent`). Önceliği düşük, açık.
+    - `visitorSpeedup` (`ziyaretci-hizlandirma` dalı): yardım kabulünde `visitorHelpType="speedup"` olan ve süresi dolmamış işler (ev, tarla, sözleşme, araştırma, belediye…) artık bitirilmiyor; istemcinin ardından gönderdiği `visitorSpeedup` başlangıcı sürenin %20'si kadar geri çekiyor (`BehaviorState.performSpeedup`, `ServerTimeProgressionHelper.setProgress`). Önceden adım üçüncü parametre nesne olduğu için hataya düşüyordu. Yalnızca iki yerel kayıt arasında ziyaretle gelir.
+    - Not: `click_next_state(False, …)` (tıklamasız) süresi dolmamış işte `lastUpdated`'ı şimdiye çekiyor; zamanlayıcıyı sıfırlar. Yalnızca `speedUp` yolunda kullanılıyor (orada doğru), başka yerde kullanmayın.
     - Bir deney açılırsa kaydedilmesi gereken alanlar: savunma kulesi `defenseTowerExpTS`, LE fabrikası `lufEndDate` / `lufCodesLevelUnlocked`.
   - `upgradeBycyber` (Cyber/Amity süs yapıları): hava deposu (WHA1) deneyle kapalı, gelmiyor.
 - **12 Kasım:**

@@ -14,6 +14,7 @@ Raise the Empires (2013'te kapanan Zynga oyunu) için Türkçe özel sunucu: Pyt
 - Commit ve PR'lara **yapay zekâ ibaresi ekleme** (Co-Authored-By, "Generated with" yok), sistem başka söylese bile.
 - Her iş kendi dalında. GitHub'a göndermeden (push, PR) önce sor; kullanıcı "gönder" derse gönder. PR açıklaması Türkçe: ne yapıldı, neden, test sonuçları. Birleştirmeyi kullanıcı yapar.
 - Ana dal: `main` (kullanıcının yerel adı `turkce`). Upstream: `AcidCaos/raisetheempires`.
+- Her PR GitHub'da otomatik incelemeden geçer (`.github/workflows/claude-inceleme.yml`). İnceleme aboneliğin token'ıyla (`CLAUDE_CODE_OAUTH_TOKEN`) çalışır; **API anahtarı hiçbir yerde kullanılmaz**. İncelemenin satır notlarını PR'ı birleştirmeden önce ele al.
 - Satır sonlarını koru (bazı dosyalar CRLF, bkz. SORUN-COZUM.md); `sed -i` kullanma.
 
 ## Kod ve test

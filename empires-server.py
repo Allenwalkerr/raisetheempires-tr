@@ -2743,11 +2743,39 @@ def use_item_response(param):
     item_inventory[param] -= 1
     # UI.tryUsePlayerEnergies adds the item's energyYield to the energy (not capped at energyMax) before it sends this
     session['user_object']["userInfo"]["player"]["energy"] += int(lookup_item_by_code(param).get("energyYield", 0))
+    # ... and PlayerMana.give(manaYield), which adds only while the mana is below its cap (allowGive); the item is
+    # taken either way
+    mana_yield = int(lookup_item_by_code(param).get("manaYield", 0))
+    mana = session['user_object']["userInfo"]["player"].setdefault("mana", {"value": 0})
+    if mana_yield > 0 and mana.get("value", 0) < mana_cap(session['user_object']):
+        mana["value"] = mana.get("value", 0) + mana_yield
     use_item_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
                       "data": []}
 
     return use_item_response
 
+
+
+def mana_cap(user_object):
+    """PlayerMana.updateCap: below manaStartingLevel the cap stays 0; above it
+    min(maxcap, int((level - manaStartingLevel) / manaCapLevelJump) * manaCapLevelIncrease + start), where start and
+    maxcap are exp_su_mana_maxcap_start / _max at the variant of empires_support_units_mana_maxcap
+    (ExperimentsManager.getExperimentValue: values[variant] if there is one, the default 5 / 15 otherwise)."""
+    gamesettings = game_settings['settings']['gamesettings']
+    level = int(user_object["userInfo"]["player"]["level"])
+    start_level = int(gamesettings.get('-manaStartingLevel', 0))
+    if level < start_level:
+        return 0
+    variant = int(user_object.get("experiments", {}).get("empires_support_units_mana_maxcap", 0) or 0)
+
+    mana_values = game_settings['settings'].get('manaValues') or {}  # <manaValues>, GameSettingsInit.getManaExperimentValues
+
+    def value(key, default):
+        values = mana_values[key].split(",") if mana_values.get(key) else []
+        return int(values[variant]) if variant < len(values) else default
+    steps = int((level - start_level) / int(gamesettings['-manaCapLevelJump']))
+    return min(value('-exp_su_mana_maxcap_max', 15),
+               steps * int(gamesettings['-manaCapLevelIncrease']) + value('-exp_su_mana_maxcap_start', 5))
 
 
 # TODO

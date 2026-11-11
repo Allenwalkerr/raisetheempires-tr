@@ -52,6 +52,7 @@ import titan_lab
 import treasure_vault
 import slot_machine
 import bounty_center
+import mayhem
 import bot_empires
 import megaseries
 import mod_engine
@@ -863,7 +864,9 @@ def template_css(path):
     return send_from_directory_mod("templates/css", path)
 
 # Screens missing from the assets we have, shown with one that the client uses the same way
-ASSET_STAND_INS = {"displays/dialogs/MechLabName.swf": "displays/dialogs/PU_NameNation.swf"}  # both are a NamePopup
+ASSET_STAND_INS = {"displays/dialogs/MechLabName.swf": "displays/dialogs/PU_NameNation.swf",  # both are a NamePopup
+                   # the Parliament's rebuild crew popup: both are the background of a CrewResizablePopUp
+                   "displays/dialogs/IslandMayhemCrew.swf": "displays/dialogs/PU_Crew_ZElement.swf"}
 
 
 @app.route('/nullassets/<path:path>')
@@ -1059,7 +1062,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'UserService.streamPublish':
         resps.append(stream_publish_response(reqq.params))
     elif reqq.functionName == 'WorldService.stopMayhemEvent':
-        resps.append(stop_mayhem_response())
+        resps.append(mayhem.stop_response(reqq.params[0], reqq.params[1]))
     elif reqq.functionName == 'UserService.saveOptions':
         resps.append(save_options_response(reqq.params[0]))
     elif reqq.functionName == 'WorldService.fullScreen':
@@ -1209,7 +1212,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'WorldService.exitBattle':
         resps.append(exit_battle_response())
     elif reqq.functionName == 'WorldService.expireAQuest':
-        resps.append(dummy_response())
+        resps.append(expire_quest_response(reqq.params[0]))
     elif reqq.functionName == 'PVPService.getFightList':
         resps.append(fight_list_response())
     elif reqq.functionName == 'UserService.flashFeedRedeemItem':
@@ -1335,7 +1338,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'RequestService.giftRequest':
         resps.append(dummy_response())
     elif reqq.functionName == 'WorldService.resetParliamentDestroyed':
-        resps.append(dummy_response())
+        resps.append(mayhem.reset_destroyed_response())
     elif reqq.functionName == 'PVPService.retrieveNeighborRepelChallenge':
         resps.append(neighbor_repel_challenge_response(reqq.params))
     elif reqq.functionName == 'PVPService.reviveAllies':
@@ -1373,7 +1376,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'DeathMatchService.loadBattle':
         resps.append(dummy_response())
     elif reqq.functionName == 'WorldService.startMayhemEvent':
-        resps.append(dummy_response())
+        resps.append(mayhem.start_response(reqq.params[0], reqq.params[1]))
     elif reqq.functionName == 'MiniGameService.loadGame':
         resps.append(dummy_response())
     elif reqq.functionName == 'MiniGameService.stop':
@@ -1544,7 +1547,7 @@ def init_user():
                 # seen "introCine":True otherwise blackscreen but no startepisode then ->  either false (ZGlobal.noIntroCineVariant != ZGlobal.EXPERIMENT_NO_INTRO_CINE && Zlab.getFlashVar("mute") == null)
                 "motdsViewed": [],
                 "motdsAccepted": [],
-                "m_mayhemEvents": None,
+                "mayhemEvents": {},  # MayhemManager.init reads player.mayhemEvents
                 "bountyCenter": {"lastActivated": 0, "bountyBonds": 0},
                 "energizerRefill": 1000,
                 "energiserEventFinished": False,
@@ -1832,6 +1835,7 @@ def user_response():
     treasure_vault.update_treasure_vault(user, new_quests, meta)
     slot_machine.update_slot_machine(user)
     bounty_center.update_bounty_center(user, new_quests, meta)
+    mayhem.update_mayhem(user)
     handle_quest_progress(meta, progress_inventory_count())
     handle_quest_progress(meta, progress_neighbor_count())
     handle_quest_progress(meta, progress_upgrades_count())
@@ -2057,6 +2061,9 @@ def tutorial_response(step, sequence, endpoint):
 def perform_world_response(params):
 
     step=params[0]
+    if step in mayhem.STEPS:  # their third parameter is an object, not the list of the other steps
+        return mayhem.action_response(step, params[1].id, params[2] if isinstance(params[2], dict) else {},
+                                      {"newPVE": 0})
     supplied_id=params[1].id
     position=params[1].position
     item_name=params[1].itemName
@@ -2552,10 +2559,13 @@ def stream_publish_response(params):
     return stream_publish_response
 
 
-def stop_mayhem_response():
-    stop_mayhem_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
-                            "data": []}
-    return stop_mayhem_response
+def expire_quest_response(quest_name):
+    """TExpireAQuest(questName): sent by the client after the Raven Mayhem attack (TStopMayhemEvent: QMLS1,
+    TResetParliament of a destroyed Parliament: QMLS2). The quest ends without its reward."""
+    for quest in session['quests']:
+        if quest['name'] == quest_name:
+            quest["expired"] = True
+    return {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0}, "data": []}
 
 
 def save_options_response(options):

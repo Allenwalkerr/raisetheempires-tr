@@ -265,3 +265,17 @@ def test_quest_settings_carry_the_dates_and_the_rewards_given():
     assert len(patched) - len(xml) < 2000  # nothing else touched
     begin, end = event_buildings._quest_block(patched, "QNP")
     assert "NPPL_" not in patched[begin:end]
+
+
+REAL_TODAY = event_buildings._today  # the autouse fixture pins _today in the other tests
+
+
+def test_the_day_turns_at_midnight_utc_like_the_client(monkeypatch):
+    """ZGameTimeUtil.getDateStatus(item, xml, useUTC = true by default) -> TimeUtil.dateToNumber(date, true) ->
+    Date.UTC(...): a requiredDate day starts at 00:00 UTC. 2026-11-10 22:30 UTC (already the 11th in Istanbul) is
+    still the 10th; 2026-11-11 00:00 UTC is the 11th."""
+    late = datetime.datetime(2026, 11, 10, 22, 30, tzinfo=datetime.timezone.utc).timestamp()
+    monkeypatch.setattr(event_buildings.time, "time", lambda: late)
+    assert REAL_TODAY() == datetime.date(2026, 11, 10)
+    monkeypatch.setattr(event_buildings.time, "time", lambda: late + 90 * 60)
+    assert REAL_TODAY() == datetime.date(2026, 11, 11)

@@ -30,6 +30,7 @@ import datetime
 import json
 import os
 import re
+import time
 
 from flask import session
 
@@ -113,7 +114,10 @@ def parts(event):
 
 
 def _today():
-    return datetime.date.today()
+    """The day as the client counts it: the event windows (VolcanoPowerManager.timeRemaining and the others) call
+    ZGameTimeUtil.getDateStatus(item, xml) whose third parameter, useUTC, defaults to true and goes on to
+    getEndSeconds and TimeUtil.dateToNumber, which then uses Date.UTC: the requiredDate days start at 00:00 UTC."""
+    return datetime.datetime.fromtimestamp(time.time(), datetime.timezone.utc).date()
 
 
 def _date(text):

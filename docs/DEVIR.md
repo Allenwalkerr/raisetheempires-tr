@@ -40,7 +40,8 @@ Aşağıdaki §1-§6, 6 Kasım'daki durumdur; bu bölüm onu günceller.
   - `yol-bedeli` dalı: yeni yol parçası 20 altın düşüyor (`RoadTileSetManager.addSegmentHelper` -> `TRoadBuy(liste, adet > 0)` + `Player.buyItem(Road)`, adet 1). Temizleme (`adet 0`), taşıma ve satış bedava. Önceden yol bedavaydı, F5'te altın geri geliyordu.
   - Uyuşanlar: buyFullHeal, multiHarvest, unitUnlock, purchaseUnlock, unlockResource, spend, buyQuestRestartTask, removeExpiredInventory, purchaseContractUnlock, purchaseEnergyRefill.
   - Kapalı deneylerle gelmeyenler: buyRewardItem (`empire_quest_reward_buy`), upgradeResearchBuilding (çağıranı yok), reviveUnits, buyBack, buyUnlimitedEnergy.
-  - Açık, doğrulanmadı (düşük öncelik): tam iyileştirmede ayrıca gelen N83 alımı savaşta kullanılınca sunucuda envanterden düşülüyor mu; `PVPService.immunityExtend` (3 nakit) ve boş cevap alan diğer satın almalar oyunda gelebiliyor mu.
+  - Savaşta kendi gücünü kullanmak (N83 dahil) envanterden 1 düşüyor: istemcide `Fleet.useConsumable` -> `Player.removeInventoryItem`, sunucuda `quest_engine.progress_useGeneral_consumable` (zaten vardı; ikinci kez düşürmeyin).
+  - Açık, doğrulanmadı (düşük öncelik): `PVPService.immunityExtend` (3 nakit) ve boş cevap alan diğer satın almalar oyunda gelebiliyor mu.
 - **13 Kasım:**
   - PR #16: bina satışı altın veriyor (`GameItem.sellPrice`), hızlandırma nakit alıyor (`SpeedupItem.cash`: işin `speedUp` eşyası varsa geçen süre payına göre, yoksa `<speedups>` tablosundan kalan süreye göre). Açık: süre kısaltan araştırmalar (`WorldUpgradeManager.getModifiedDuration`) sunucuda hesaba katılmıyor.
   - Sunucudaki eski "TODO" notları tarandı: savaşta güç satın alma, enerji doldurmada envanter ve mürettebat vergisi gerçek bir eksik değil (ayrıntı commit mesajında).

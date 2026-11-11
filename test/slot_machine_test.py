@@ -53,6 +53,9 @@ def featured():
              items[i.get("itemName")].get("type"), int(i.get("amount"))) for i in infos]
 
 
+BUY, KEYS = 1, 2  # what TPVPGlobalSlotMachineSpin sends: PVPManager.<cinit> REWARD_SPIN_MODE_BUY 1, _KEYS 2
+
+
 def prize_key(name, code, item_type):
     """What the prize gives: a resource by its name (item type "resource", the item is named like the resource),
     otherwise the item by its code."""
@@ -153,7 +156,7 @@ def test_each_prize_reaches_the_save_as_the_client_takes_it(monkeypatch):
             pin_choice(monkeypatch, key)
             before_items, before_res = dict(items(user)), dict(resources(user))
 
-            loot = slot_machine.spin_response(slot_machine.MODE_KEYS)["data"]["loot"]
+            loot = slot_machine.spin_response(KEYS)["data"]["loot"]
 
             expected_items, expected_res = dict(before_items), dict(before_res)
             expected_items["GPTK"] = 5 - game_cost("GlobalPVPSlotPullKeyCost")
@@ -186,7 +189,7 @@ def test_prizes_come_out_by_their_weights(monkeypatch):
         setup_session()
         for _ in range(N_SPINS):
             session["user_object"]["userInfo"]["player"]["cash"] = 100
-            loot = slot_machine.spin_response(slot_machine.MODE_BUY)["data"]["loot"]
+            loot = slot_machine.spin_response(BUY)["data"]["loot"]
             key = loot["payload"]["name"] if loot["handler"] == "awardResources" else loot["payload"]["code"]
             counts[key] += 1  # a prize outside the XML table is a KeyError
     assert set(counts) == set(weights)
@@ -198,10 +201,10 @@ def test_prizes_come_out_by_their_weights(monkeypatch):
 def test_spin_with_cash():
     with app.test_request_context():
         user = setup_session()
-        slot_machine.spin_response(slot_machine.MODE_BUY)
+        slot_machine.spin_response(BUY)
         assert user["userInfo"]["player"]["cash"] == 100 - game_cost("GlobalPVPSlotPullEPCost")  # variant 0
         user["experiments"]["empire_globalpvp_slotpull_epcost"] = 3
-        slot_machine.spin_response(slot_machine.MODE_BUY)
+        slot_machine.spin_response(BUY)
         assert user["userInfo"]["player"]["cash"] == 100 - game_cost("GlobalPVPSlotPullEPCost") - \
             game_cost("GlobalPVPSlotPullEPCost", 3)
 

@@ -83,9 +83,13 @@ def test_bonds_only_while_active_against_close_players(monkeypatch):
         bounty_center.battle_won(5, {})
         assert items(user)["xk01"] == 1
         assert user["userInfo"]["player"]["bountyCenter"]["bountyBonds"] == 1
-        monkeypatch.setattr(bounty_center, "_now", lambda: NOW + bounty_center.ACTIVE_PERIOD)
+        # BountyCenterManager.activePeriod = 1 * 3600; isActive: now < lastActivated + activePeriod
+        monkeypatch.setattr(bounty_center, "_now", lambda: NOW + 3599)
         bounty_center.battle_won(5, {})
-        assert items(user)["xk01"] == 1  # the hour is over
+        assert items(user)["xk01"] == 2  # still on in the last second
+        monkeypatch.setattr(bounty_center, "_now", lambda: NOW + 3600)
+        bounty_center.battle_won(5, {})
+        assert items(user)["xk01"] == 2  # the hour is over
 
 
 def test_bot_empires_pay_bonds(monkeypatch):

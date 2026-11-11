@@ -1919,11 +1919,12 @@ def neighbor_invader_response(uid):
 
 
 def neighbor_repel_challenge_response(params):
-    [save] = [save for save in get_saves() if
-              str(save['user_object']["userInfo"]["player"]["uid"]) == str(params[0])]
+    save = next((save for save in get_saves() if
+                 str(save['user_object']["userInfo"]["player"]["uid"]) == str(params[0])), None)
+    invaders = save['user_object']["pvp"]["invaders"] if save else {}  # a neighbor island without a save: none
 
     neigbor_invader_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
-                        "data": next((invader_entry(k[1:] + "_" + str(params[0])) for k, v in save['user_object']["pvp"]["invaders"].items() if k == "u" + str(params[1])), None)}
+                        "data": next((invader_entry(k[1:] + "_" + str(params[0])) for k, v in invaders.items() if k == "u" + str(params[1])), None)}
     return neigbor_invader_response
 
 
@@ -1931,7 +1932,7 @@ def accept_friend_repel_response(invader_uid):
     accept_friend_repel_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
                         "data": []}
 
-    del session['user_object']["pvp"]["invaders"]["u" + invader_uid]
+    session['user_object']["pvp"]["invaders"].pop("u" + str(invader_uid), None)  # already gone: nothing to do
     return accept_friend_repel_response
 
 
@@ -1939,7 +1940,7 @@ def reject_friend_repel_response(invader_uid):
     reject_friend_repel_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
                         "data": []}
 
-    del session['user_object']["pvp"]["invaders"]["u" + str(invader_uid)]["dID"]
+    session['user_object']["pvp"]["invaders"].get("u" + str(invader_uid), {}).pop("dID", None)
     return reject_friend_repel_response
 
 
@@ -2776,6 +2777,9 @@ def buy_quest_task_response(param):
     # player = session['user_object']["userInfo"]["player"]
     # world = session['user_object']["userInfo"]["world"]
 
+    # QuestDetailsPopup.buyTask and the other buyTask popups take this cost (getDynamicSkipCost) from the cash
+    # before they send TBuyQuestTask(name, taskIndex, cost)
+    session['user_object']["userInfo"]["player"]["cash"] -= max(0, int(param.get("cost") or 0))
     meta = {"newPVE": 0}
     handle_quest_progress(meta, progress_quest_task(param["name"], param["taskIndex"]))
     buy_quest_task_response = {"errorType": 0, "userId": 1, "metadata": meta, "data": []}

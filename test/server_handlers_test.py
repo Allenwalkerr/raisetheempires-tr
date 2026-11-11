@@ -599,3 +599,37 @@ def test_an_expansion_takes_no_keys_when_there_are_not_enough(server):
     after = stored(server, sid)
     assert inventory(after["user_object"])["xk01"] == 9
     assert resources(after)["coins"] == resources(before)["coins"] - int(ITEMS["x01"].find("cost").get("coins"))
+
+
+def test_a_bought_quest_task_costs_the_cash_the_client_took(server):
+    """QuestDetailsPopup.buyTask (and the other buyTask popups): cash -= cost (the task's getDynamicSkipCost), then
+    TBuyQuestTask sends {name, taskIndex, cost} with that same cost."""
+    client, sid, _ = player_save(server)
+    before = stored(server, sid)
+
+    answers = batch(client, ("UserService.buyQuestTask", [{"name": "Q0001", "taskIndex": 0, "cost": 7}]))
+
+    assert answers[0]["errorType"] == 0
+    assert player(stored(server, sid))["cash"] == player(before)["cash"] - 7
+
+
+def test_a_repel_answer_for_an_invader_already_gone_changes_nothing(server):
+    """TAcceptFriendRepel / TRejectFriendRepel send the invader id (String). An answer that comes after the invasion
+    is already gone (a second click, an old popup) must not fail the whole request of the client."""
+    client, sid, _ = player_save(server)
+    before = stored(server, sid)
+
+    answers = batch(client, ("PVPService.acceptFriendRepel", ["424242"]), ("PVPService.rejectFriendRepel", ["424242"]))
+
+    assert [a["errorType"] for a in answers] == [0, 0]
+    assert player(stored(server, sid))["cash"] == player(before)["cash"]
+
+
+def test_a_repel_challenge_of_a_neighbor_without_a_save_answers_none(server):
+    """PVPService.retrieveNeighborRepelChallenge(neighbor uid, invader uid): the allies/ neighbor islands (uid 131,
+    TheDevs-island.json) have no save, so there is no invasion of them to repel: data None, not a failed request."""
+    client, sid, _ = player_save(server)
+
+    answers = batch(client, ("PVPService.retrieveNeighborRepelChallenge", [131, 900000000001]))
+
+    assert answers[0]["errorType"] == 0 and answers[0]["data"] is None

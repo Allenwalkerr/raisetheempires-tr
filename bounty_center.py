@@ -84,8 +84,13 @@ def action_response(step, object_id, request, meta):
 
 
 def _opponent_level(uid):
+    """BountyCenterManager.calculateAndAwardPayout looks for the opponent's level in the domination info, the global
+    PvP strangers, the PvP players and last in player.neighbors[uid]; here the bots and saves, then the neighbors."""
     save = bot_empires.find_save(uid)
-    return int(save['user_object']["userInfo"]["player"].get("level", 0)) if save else 0
+    if save:
+        return int(save['user_object']["userInfo"]["player"].get("level", 0))
+    neighbor = next((n for n in session['user_object'].get("neighbors") or [] if str(n.get("uid")) == str(uid)), None)
+    return int(neighbor.get("level") or 0) if neighbor else 0
 
 
 def battle_won(opponent_uid, meta):

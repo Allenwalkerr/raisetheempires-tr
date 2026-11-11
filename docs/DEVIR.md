@@ -26,6 +26,8 @@ Aşağıdaki §1-§6, 6 Kasım'daki durumdur; bu bölüm onu günceller.
       - Bir `buildable` sipariş, önce adadaki boştaki birimleri dünya nesnesinin `unit` alanında 2 (`UNIT_IN_MARKET`) olarak kilitliyor, kalanı envanterden alıyor (`MarketHost.removeInventoryItem` / `updateWorldUnits`).
       - Filodaki birimler de istemcide kilitli sayılıyor, ama bu kayıttan değil filo listesinden birim koduna göre kuruluyor (`Fleet.modifyUnitInventory`). Sunucu yanlış birimi seçerse F5'ten sonra karışabilir.
       - Çevrimdışı satış yok (`TMarketBuy` yalnızca ziyaretçinin akışı). Pazar yalnızca park yeri; fayda düşük, risk yüksek.
+      - **`pazar-birim` dalında yapıldı:** `add` önce adadaki boştaki birimleri (`data.unit` yok) `data.unit = 2` yapıyor, kalanı envanterden düşüyor (yalnızca yetiyorsa, istemci gibi); `remove` önce pazarda tutulan ada birimlerini bırakıyor, kalanı envantere ekliyor. İstemci F5'ten sonra kilidi yalnızca `data.unit`'ten kuruyor (`WorldUnitComponent.<init>` / `onAdd`).
+      - Bilinen sınır: aynı oturumda filoya adadan birim alınıp (`Fleet.modifyUnitInventory`, kaydedilmiyor) sonra pazara birim konursa, envanter/ada bölüşümü istemcidekinden biraz farklı olabilir; toplam aynı. Oyunda denenmeli.
     - **Parası yetmeyen satın alma:** kullanıcının kararı.
   - Mega dizilerin `maxPlays`'i: istemci uygulamıyor (yalnızca mini dizilerde `QuestTree.validForRestarting`), yapılacak bir şey yok.
   - Etkinliklerin çoğu oyunda bir kez denenmeli (`tur3/etkinlik/OZET.md`).
@@ -149,7 +151,7 @@ Natlies'in 3 yorumu (`save_engine.py`):
   - İşin içinde ayrıca `multiRequirementItemInfo` ve `m_discountInfo` (indirim) var; yuvarlama ve indirim doğrulanmadı.
   - Önerilen kod: `tur2/isleyici/try_fixes.py` → `pay_expansion`. Hata testleri: `tur2/isleyici/zz_server_bugs_test.py`.
 - **Parası yetmeyen satın alma.** Sunucu nakdi eksiye düşürebiliyor. İstemcinin `Player.buyItem`'ı da kontrol etmiyor; pazar arayüzü zaten ödenebilecek olanı gösteriyor. Değiştirmek istemciden farklı davranmak olur. Karar kullanıcının.
-- **Pazara bina koymak** sunucuda TODO ("Can't reserve"). İstemci (`MarketHost`) eşyayı envanterden düşüyor.
+- **Pazara birim koymak** `pazar-birim` dalında yapıldı (yukarıda).
 - **`/wipe_session` POST** (denetim mutantı #113): dayanak bulunamadı, açık.
 - **500 sayfası** `It went wrong` metnini HTTP 200 ile döndürüyor. İstemcinin hangi durumu beklediği belli değil, değiştirilmedi.
 - **Sunucu dosyasında** hiç çalışmayan ~25 fonksiyon var: `tur2/isleyici/cov_with_uncovered.txt`.

@@ -27,6 +27,7 @@ QUEST_PACKAGES = ["Quests", "QuestTrees", "Megaseries", "Speeches", "Conversatio
 
 INTENTIONALLY_EMPTY = {"The"}  # "The <name> Alliance" -> "<name> İttifakı"
 
+CAMPAIGN_STUB = re.compile(r"^[A-Z]\d{3} Campaign Description$")  # placeholders never shown
 TOKEN = re.compile(r"\{[^}]*\}|<[^>]+>|%\w|\\n|&\w+;|\n")
 
 
@@ -66,8 +67,8 @@ def wanted(pkg, key, quest_prefixes, menu_names):
                                                                        "Conversations", "Megaseries",
                                                                        "MessageOfTheDay"):
         return True
-    if pkg == "Campaign":
-        return not key.endswith("_desc") or not key.count("_") == 2  # skip "C001 Campaign Description" stubs
+    if pkg == "Campaign":  # map descriptions too: BattleSelectPopup.loadMap shows map_<code>_desc
+        return True
     if pkg == "Quests":  # all of them, so quests that unlock later are Turkish too
         return True
     if pkg == "QuestTrees":  # shared mini series texts and the mini series the server can offer (quest_trees.PLAYABLE)
@@ -93,7 +94,7 @@ def texts(root):
             if not wanted(pkg.get("name"), s.get("key"), prefixes, menu_names):
                 continue
             for e in s:
-                if e.text and re.search(r"[A-Za-z]", TOKEN.sub("", e.text)):
+                if e.text and re.search(r"[A-Za-z]", TOKEN.sub("", e.text)) and not CAMPAIGN_STUB.match(e.text):
                     yield e, e.text
 
 

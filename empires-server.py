@@ -897,7 +897,10 @@ ASSET_STAND_INS = {"displays/dialogs/MechLabName.swf": "displays/dialogs/PU_Name
                    # the Parliament's rebuild crew popup: both are the background of a CrewResizablePopUp
                    "displays/dialogs/IslandMayhemCrew.swf": "displays/dialogs/PU_Crew_ZElement.swf",
                    # the World Games window of the last days: the same code runs with either swf (see world_games.py)
-                   "displays/dialogs/PU_WorldGamesFinalDialog.swf": "displays/dialogs/PU_WorldGamesMain.swf"}
+                   "displays/dialogs/PU_WorldGamesFinalDialog.swf": "displays/dialogs/PU_WorldGamesMain.swf",
+                   # the parts window of the Neighborhood (BB25/BB26 buildingPartsDialog): another building's art, the
+                   # same PartsGather dialog class (see neighborhood.py)
+                   "displays/dialogs/PU_NeighborhoodParts.swf": "displays/dialogs/WeaponCenter_PartsGather.swf"}
 
 
 @app.route('/nullassets/<path:path>')

@@ -59,9 +59,15 @@ What the client does (ZGame.109338.swf; the server only stores what the client d
   lastUpdated = now, as a click on the house does.
 
 Not done / not verified:
-- PU_NeighborhoodParts.swf (the parts window of the Unlock buttons: BB25/BB26 buildingPartsDialog) is not in the
-  assets, and no stand-in was made. Without it blocks 2 and 3 can not be unlocked; clicking "Unlock" in the dialog
-  tries to load it. Stage 20 is playable (block 1 only).
+- PU_NeighborhoodParts.swf (the parts window of the Unlock buttons: BuildingPartsGather.assetUrl = dialogs/ + the
+  item's buildingPartsDialog, BB25/BB26) is not in the assets. empires-server.py ASSET_STAND_INS serves
+  WeaponCenter_PartsGather.swf for it, another building's art. Evidence: PartsGather.onLoadComplete builds the window
+  from the swf's class "PartsDialog" and reads buyAll_bt, back_bt, slots_mc.card_mc_1..4 and (updateElements /
+  updateSlots / BuildingPartsGather.set*Text) exit_bt, title_tf, description_tf, instructions_tf, percent_tf,
+  itemName_tf, count_tf, icon, bigIcon, ask_bt, buy_bt, checklistIcon_mc, cashIcon_mc, empirePoints_mc, discount_mc,
+  unitCard_mc, upgrades_mc; hint_tf is optional (setHintText tests it first). That swf contains all of those names
+  (scanned in the decompressed swf; many other parts dialogs do too). Names are checked, not how the clip looks or behaves. Not tried
+  in the game.
 - The cap of the coin storage in PlayerResources.cap (the client's bonus is the real change of the coins).
 - The quest tasks' meaning (above), slot_unlocked (above). Nothing was tried in the game.
 """

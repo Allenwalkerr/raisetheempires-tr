@@ -93,8 +93,10 @@ Her iddia istemci bayt kodundan: ayrıntı `neighborhood.py` başındaki açıkl
   `numUnbuyableSlots` olmayan şablonda (neighborhood) KeyError vermiyor.
 - Aşamalar: 20 / 21 / 22. durum = 1 / 2 / 3 blok. Aşamadan çıkarken `parts_building.remove_parts` aşamanın `partsFrom`
   eşyasının (BB25 / BB26) parçalarını alır.
-- **Eksik dosya:** `PU_NeighborhoodParts.swf` (2. ve 3. blok "Unlock" penceresi, BB25/BB26 `buildingPartsDialog`) yok;
-  yerine koyma yapılmadı. Oyunda "Unlock"a basmayın (pencere yüklenemez, takılabilir; F5 yeter). Yalnızca 1. blok oynanır.
+- **Eksik dosya:** `PU_NeighborhoodParts.swf` (2. ve 3. blok "Unlock" penceresi, BB25/BB26 `buildingPartsDialog`) yok.
+  `ASSET_STAND_INS` onun yerine `WeaponCenter_PartsGather.swf` gönderir (başka binanın resmi; istemcinin okuduğu bütün
+  alan adları o dosyada var, bkz. `neighborhood.py` başı). Oyunda denenecek: "Unlock" penceresi açılıyor mu, parçalar
+  doğru sayıda, "Finish" 2. bloğu açıyor mu (21. durum), parçalar envanterden düşüyor mu.
 - Oyunda denenecekler (hiçbiri denenmedi): mağazada Mahalle çıkıyor mu (18. seviye, deney 3), yerleştirip bitince
   tıklayınca `PU_Neighborhood.swf` açılıyor mu, ev ekle/çıkar, "Harvest" ve enerji, 3 mürettebat yeri alınca 5. yer,
   F5'ten sonra evler ve nüfus aynı mı. Çıkışta enerji/altın aynı mı.

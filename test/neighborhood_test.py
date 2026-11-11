@@ -797,3 +797,29 @@ def test_a_stage_without_all_the_parts_keeps_them(server, on):
     batch(client, set_state())
 
     assert player_of(stored(server, sid))["inventory"]["items"] == items
+
+
+DIALOGS = os.path.join(HERE, "..", "assets", "sol_assets_octdict", "assets", "displays", "dialogs")
+# what PartsGather.onLoadComplete / updateElements / updateSlots read from the loaded window (class PartsDialog)
+PARTS_WINDOW_NAMES = ["PartsDialog", "buyAll_bt", "back_bt", "slots_mc", "card_mc_1", "card_mc_2", "card_mc_3",
+                      "card_mc_4", "exit_bt", "title_tf", "description_tf", "instructions_tf", "percent_tf",
+                      "itemName_tf", "count_tf", "ask_bt", "buy_bt", "checklistIcon_mc", "cashIcon_mc",
+                      "empirePoints_mc", "discount_mc", "unitCard_mc", "upgrades_mc", "bigIcon"]
+
+
+def test_the_missing_parts_window_is_served_by_a_parts_window_with_all_the_fields(server):
+    """BuildingPartsGather.assetUrl = dialogs/<buildingPartsDialog>.swf = PU_NeighborhoodParts.swf (BB25, BB26), which
+    is not in the assets; the stand-in has the class and every field name the client reads from the window."""
+    import zlib
+    assert ITEMS["BB25"].get("buildingPartsDialog") == ITEMS["BB26"].get("buildingPartsDialog") == "PU_NeighborhoodParts"
+    assert not os.path.exists(os.path.join(DIALOGS, "PU_NeighborhoodParts.swf"))
+    target = os.path.join(DIALOGS, "WeaponCenter_PartsGather.swf")
+    with open(target, "rb") as f:
+        stand_in = f.read()
+    assert stand_in[:3] == b"CWS"
+    body = zlib.decompress(stand_in[8:])
+    assert [name for name in PARTS_WINDOW_NAMES if name.encode() not in body] == []
+
+    for prefix in ("/nullassets/", "/assets/"):
+        response = server.test_client().get(prefix + "displays/dialogs/PU_NeighborhoodParts.swf")
+        assert response.status_code == 200 and response.data == stand_in

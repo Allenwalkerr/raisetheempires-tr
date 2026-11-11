@@ -162,6 +162,107 @@ def test_overlapping_requests_of_one_save_wait_for_each_other(server, monkeypatc
     assert set(stored(server, sid)["fleets"]) == {"slow", "fast"}  # without waiting, slow writes over fast's fleet
 
 
+def other_save_with_help(server, helper_sid, sid, help_text="help from a neighbour"):
+    """What a call of the game does to another save: reads it with get_saves, changes it, store_session."""
+    other = next(save for save in save_engine.get_saves() if save["session_id"] == "session:" + sid)
+    other["user_object"]["visitorHelpRequests"] = {"1005": help_text}
+    empires_server.store_session(other)
+
+
+def test_help_for_a_save_that_is_open_in_another_browser_is_not_lost(server, monkeypatch, gateway):
+    """The neighbour's browser read its save before the help was written and writes it back when its request ends."""
+    neighbour, neighbour_sid = new_save(server, user_object=VALID_USER_OBJECT, fleets={})
+    client, sid = new_save(server, fleets={})
+    neighbour_lock = server.session_interface.locks[neighbour_sid] = WatchedLock()
+    slow_started, go_on, reached = threading.Event(), threading.Event(), threading.Event()
+    neighbour_lock.waited_for = reached  # the helper asks for the neighbour's save while its request has it
+    add_fleet = empires_server.add_fleet_response
+
+    def add_fleet_or_help(param):
+        if param["name"] == "slow":  # the neighbour's request, still running
+            slow_started.set()
+            go_on.wait(10)
+        elif param["name"] == "help":  # the helper's request
+            other_save_with_help(server, sid, neighbour_sid)
+        return add_fleet(param)
+
+    def helper():
+        try:
+            batch(client, ("WorldService.addFleet", [fleet("help")]), gateway=gateway)
+        finally:
+            reached.set()  # with the old code the helper is done without ever asking for the lock
+
+    monkeypatch.setattr(empires_server, "add_fleet_response", add_fleet_or_help)
+    slow = threading.Thread(target=batch, args=(neighbour, ("WorldService.addFleet", [fleet("slow")])),
+                            kwargs={"gateway": gateway})
+    helping = threading.Thread(target=helper)
+    slow.start()
+    try:
+        assert slow_started.wait(10)
+        helping.start()
+        assert reached.wait(10)
+    finally:
+        go_on.set()
+        slow.join(10)
+        if helping.ident is not None:
+            helping.join(10)
+
+    saved = stored(server, neighbour_sid)
+    assert set(saved["fleets"]) == {"slow"}  # the neighbour's own change
+    assert saved["user_object"]["visitorHelpRequests"] == {"1005": "help from a neighbour"}  # and the help
+
+
+def test_a_change_to_another_save_keeps_what_was_written_to_it_since_it_was_read(server, monkeypatch, gateway):
+    neighbour, neighbour_sid = new_save(server, user_object=VALID_USER_OBJECT, fleets={}, name="before")
+    client, sid = new_save(server, fleets={})
+    add_fleet = empires_server.add_fleet_response
+
+    def add_fleet_with_help(param):
+        read = next(save for save in save_engine.get_saves() if save["session_id"] == "session:" + neighbour_sid)
+        # the neighbour's save is written by someone else after this call read it
+        save_engine.write_session(dict(stored(server, neighbour_sid), session_id="session:" + neighbour_sid,
+                                       fleets={"theirs": 1}))
+        read["user_object"]["visitorHelpRequests"] = {"1005": "x"}
+        empires_server.store_session(read)
+        return add_fleet(param)
+
+    monkeypatch.setattr(empires_server, "add_fleet_response", add_fleet_with_help)
+    batch(client, ("WorldService.addFleet", [fleet("help")]), gateway=gateway)
+
+    saved = stored(server, neighbour_sid)
+    assert saved["fleets"] == {"theirs": 1}
+    assert saved["user_object"]["visitorHelpRequests"] == {"1005": "x"}
+    assert saved["name"] == "before"
+
+
+def test_two_saves_writing_to_each_other_do_not_wait_for_ever(server, monkeypatch):
+    """Each holds its own lock while it writes to the other: the one who waits gives up after a time."""
+    _, sid = new_save(server, user_object=VALID_USER_OBJECT)
+    monkeypatch.setattr(save_engine, "OTHER_SAVE_LOCK_TIMEOUT", 0.2)
+    lock = server.session_interface.save_lock("session:" + sid)
+    assert lock.acquire(timeout=1)  # the other request has the lock and waits for ours
+    try:
+        def write():
+            with server.app_context():
+                save_engine.write_session(dict(stored(server, sid), session_id="session:" + sid, written=True))
+        writing = threading.Thread(target=write)
+        writing.start()
+        writing.join(10)
+        assert not writing.is_alive()
+        assert lock.locked()  # still the other request's
+    finally:
+        lock.release()
+    assert stored(server, sid)["written"] is True
+
+
+def test_merge_changes_adds_only_what_the_request_changed():
+    base = {"a": 1, "b": {"x": 1, "y": 2}, "c": [1], "gone": 1, "same": {"k": 1}}
+    mine = {"a": 1, "b": {"x": 1, "y": 3, "z": 4}, "c": [1, 2], "same": {"k": 1}, "new": 5}
+    current = {"a": 9, "b": {"x": 8, "y": 2}, "c": [1], "gone": 1, "same": {"k": 7}}
+    assert save_engine.merge_changes(base, mine, current) == {
+        "a": 9, "b": {"x": 8, "y": 3, "z": 4}, "c": [1, 2], "same": {"k": 7}, "new": 5}
+
+
 def test_answers_only_ip_addresses_and_localhost(server):
     client = server.test_client()
     for host in ("127.0.0.1:5005", "localhost:5005", "192.168.1.20:5005", "[::1]:5005", "localhost"):

@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import sys
+import threading
 from datetime import datetime
 from functools import reduce
 from pathlib import Path
@@ -265,6 +266,8 @@ def get_saves():
 
 def enrich_save(save, record):
     save["session_id"] = record.session_id
+    if has_request_context():  # how the save was when read: write_session adds only what the request changed to it
+        g.setdefault("save_baselines", {})[id(save)] = (save, bytes(want_bytes(record.data)))
     return save
 
 
@@ -305,14 +308,53 @@ def defer_save_writes():
         g.pop("pending_actions", None)
 
 
+# How long a write to another save waits for that save's lock. Two requests of two saves that write to each other
+# each hold their own lock and wait for the other's, so they can only get out by giving up the wait (see write_session)
+OTHER_SAVE_LOCK_TIMEOUT = 3
+
+
+def merge_changes(base, mine, current):
+    """`current` with the changes that `mine` has made to `base` (what it was when read): a key that `mine` added or
+    changed is set, a key it removed is removed, one it left as it was keeps its value in `current`. Dicts are
+    merged key by key, anything else (lists, numbers, text) is taken whole."""
+    for key in set(base) | set(mine):
+        if key in base and key in mine and base[key] == mine[key]:
+            continue
+        if key not in mine:
+            current.pop(key, None)
+        elif isinstance(mine[key], dict) and isinstance(base.get(key), dict) and isinstance(current.get(key), dict):
+            merge_changes(base[key], mine[key], current[key])
+        else:
+            current[key] = mine[key]
+    return current
+
+
 def write_session(save):
+    """Writes another save game. That save may be open in another request (its player's other browser) that has read
+    it already and writes it back when it ends, so this waits for that request (its lock, see
+    AssetSkippingSessionInterface) and then adds only the changes made to the save, to the save as it is now."""
     sess_int: SqlAlchemySessionInterface = current_app.session_interface
     sess_model = sess_int.sql_session_model
-    record = sess_model.query.filter_by(
-            session_id=save["session_id"]).first()
-
-    record.data = sess_int.serializer.encode(dict(save))  # like the server's own saves: msgpack, not pickle
-    sess_int.client.session.commit()
+    lock = None
+    if hasattr(sess_int, "save_lock"):
+        lock = sess_int.save_lock(save["session_id"])
+        if has_request_context() and lock is g.get("save_lock"):
+            lock = None  # the save of this very request: it has the lock
+    locked = lock is not None and lock.acquire(timeout=OTHER_SAVE_LOCK_TIMEOUT)
+    if lock is not None and not locked:
+        print("WARNING: writing", save["session_id"], "without its lock (waited", OTHER_SAVE_LOCK_TIMEOUT, "s)")
+    try:
+        record = sess_model.query.filter_by(session_id=save["session_id"]).populate_existing().first()
+        mine = dict(save)
+        read = g.get("save_baselines", {}).get(id(save)) if has_request_context() else None
+        if read is not None and read[0] is save and bytes(want_bytes(record.data)) != read[1]:
+            # changed since it was read: not just overwritten
+            mine = merge_changes(sess_int.serializer.decode(read[1]), mine, sess_int.serializer.decode(want_bytes(record.data)))
+        record.data = sess_int.serializer.encode(mine)  # like the server's own saves: msgpack, not pickle
+        sess_int.client.session.commit()
+    finally:
+        if locked:
+            lock.release()
 
 
 def convert_pickled_saves():

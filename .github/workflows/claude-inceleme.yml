@@ -1,0 +1,97 @@
+name: claude-inceleme
+
+# Her PR'da değişen kodu Claude'a hata, güvenlik ve kalite açısından inceletir; bulguları satıra not,
+# sonunda tek bir özet yorumu olarak yazar.
+# Gerekli: depo ayarlarında CLAUDE_CODE_OAUTH_TOKEN adlı bir Actions secret'ı
+# (`claude setup-token` ile alınır; aboneliğin kullanım hakkından düşer). Secret yoksa iş kendini atlar.
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+    # Yalnızca belge değişen PR'lar incelenmez (kullanım hakkı boşa gitmesin).
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+
+# Aynı PR'a yeni commit gelirse eski inceleme iptal edilir (kullanım hakkı boşa gitmesin).
+concurrency:
+  group: claude-inceleme-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  inceleme:
+    # Taslak PR'lar, Dependabot PR'ları ve fork'tan gelen PR'lar incelenmez
+    # (son ikisinde secret gelmez). PR'ı açana bakılır, koşuyu tetikleyene değil.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TOKEN_VAR: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - name: Secret yoksa atla
+        if: env.TOKEN_VAR != 'true'
+        run: echo "CLAUDE_CODE_OAUTH_TOKEN secret'ı yok; inceleme atlandı."
+
+      # Eylemler commit'e sabitlendi (token alan üçüncü taraf eylemi etiket değişse de değişmesin).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.TOKEN_VAR == 'true'
+        with:
+          fetch-depth: 1
+          # Depo token'ı diske yazılmaz; eylem kendi token'ını github_token'dan alır.
+          persist-credentials: false
+
+      - uses: anthropics/claude-code-action@61a9c274fa7110a66dfafc1bbbced03833eb25fe # v1
+        if: env.TOKEN_VAR == 'true'
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMARASI: ${{ github.event.pull_request.number }}
+
+            Bu PR'ı incele. Yalnızca bu PR'da değişen koda bak; `gh pr diff` ile
+            değişikliği, gerekirse çevresindeki dosyaları oku. Kuralların için
+            depodaki CLAUDE.md'ye uy. Bu, Raise the Empires (Empires & Allies)
+            oyununun tek kişilik, çevrimdışı Türkçe sunucusu (Python/Flask, AMF ağ
+            geçidi) ve orijinal Flash istemcisi (assets/ZGame.109338.swf).
+            Sunucunun doğru davranışının kaynağı istemcidir: sunucu, istemcinin
+            yerelde yaptığı değişikliği aynen kaydetmelidir, yoksa sayfa
+            yenilenince (F5) fark çıkar.
+
+            Öncelik sırasıyla:
+            1. Hatalar: yanlış mantık, unutulmuş durum, çökme, bozulan çağrılar,
+               kayıt (save) verisinin bozulması ya da kaybolması, istemcinin
+               yaptığından farklı kaydedilen para, eşya, durum ya da süre.
+            2. Güvenlik: istemciden gelen veriyi doğrulamadan kullanmak, dosya
+               yolu ile oynama, tehlikeli eval/exec, pickle ile güvenilmeyen veri.
+            3. Kalite: tekrar eden kod, gereksiz karmaşıklık, eksik test
+               (testler `test/` altında, pytest). Yeni bir testin beklenen değeri
+               istemciden, oyun XML'inden ya da girdiden elle türetilmeli;
+               sunucunun kendi çıktısının kopyası olmamalı.
+
+            Kurallar:
+            - Önce önceki incelemelerin yorumlarına bak: özetler için `gh pr view --comments`,
+              satır içi yorumlar için
+              `gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments`.
+              Daha önce yazılmış bir bulguyu yeniden yazma.
+            - Her yeni ve somut sorunu ilgili satıra satır içi yorum olarak yaz: ne
+              yanlış, hangi durumda ortaya çıkıyor, nasıl düzelir.
+            - Emin olmadığın şeyi kesin gibi yazma; "olabilir" de.
+            - Zevk meselesi ve küçük biçim önerileri yazma. empires-server.py ve
+              battle_engine.py Windows satır sonuyla (CRLF) tutulur; bunu sorun sayma.
+            - Sonunda özeti `gh pr comment --edit-last --create-if-none` ile yaz;
+              böylece PR'da hep tek bir özet yorumu olur. Sorun yoksa bunu açıkça söyle.
+            - Bütün yorumlar Türkçe olsun.
+          # Model, depo değişkeni INCELEME_MODELI'nden gelir (depo dosyalarına model adı yazılmaz);
+          # değişken yoksa --model verilmez, varsayılan kullanılır. Tur sınırı kaçak kullanımı keser.
+          claude_args: |
+            ${{ vars.INCELEME_MODELI && format('--model {0}', vars.INCELEME_MODELI) || '' }}
+            --max-turns 40
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments)"

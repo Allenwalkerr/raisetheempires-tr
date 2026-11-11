@@ -55,6 +55,7 @@ import treasure_vault
 import slot_machine
 import bounty_center
 import mayhem
+import world_games
 import bot_empires
 import megaseries
 import mod_engine
@@ -891,7 +892,9 @@ def template_css(path):
 # Screens missing from the assets we have, shown with one that the client uses the same way
 ASSET_STAND_INS = {"displays/dialogs/MechLabName.swf": "displays/dialogs/PU_NameNation.swf",  # both are a NamePopup
                    # the Parliament's rebuild crew popup: both are the background of a CrewResizablePopUp
-                   "displays/dialogs/IslandMayhemCrew.swf": "displays/dialogs/PU_Crew_ZElement.swf"}
+                   "displays/dialogs/IslandMayhemCrew.swf": "displays/dialogs/PU_Crew_ZElement.swf",
+                   # the World Games window of the last days: the same code runs with either swf (see world_games.py)
+                   "displays/dialogs/PU_WorldGamesFinalDialog.swf": "displays/dialogs/PU_WorldGamesMain.swf"}
 
 
 @app.route('/nullassets/<path:path>')
@@ -1865,6 +1868,7 @@ def user_response():
     slot_machine.update_slot_machine(user)
     bounty_center.update_bounty_center(user, new_quests, meta)
     mayhem.update_mayhem(user)
+    world_games.update_world_games(user, new_quests, meta)
     handle_quest_progress(meta, progress_inventory_count())
     handle_quest_progress(meta, progress_neighbor_count())
     handle_quest_progress(meta, progress_upgrades_count())
@@ -2126,6 +2130,8 @@ def perform_world_response(params):
     if step in mayhem.STEPS:  # their third parameter is an object, not the list of the other steps
         return mayhem.action_response(step, params[1].id, params[2] if isinstance(params[2], dict) else {},
                                       {"newPVE": 0})
+    if step in world_games.STEPS:  # their third parameter is an object ({code}) or null, not a list
+        return world_games.action_response(step, params[1].id, params[2], {"newPVE": 0})
     supplied_id=params[1].id
     position=params[1].position
     item_name=params[1].itemName

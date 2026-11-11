@@ -65,6 +65,10 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
 - **Kuzgun Saldırısı / Meclis** (deneysel, varsayılan kapalı): sunucu `--mayhem` ile açılınca mürettebatı tam Meclis'e
   saldırı gelir; 4 gün içinde füze savunma kulesi (AMS) kurulursa püskürtülür, kurulmazsa Meclis yeniden inşa edilir
   (`mayhem.py`). Oyunda henüz denenmedi.
+- **Dünya Oyunları (Savaş Oyunları)** (deneysel, varsayılan kapalı): sunucu `--worldgames` ile açılınca 15. seviyeden
+  sonra adada stadyum belirir, 17 günlük görev altın madalya verir, 5 madalya bir altın birimle (Bull Tank,
+  Varun denizaltısı, Horten bombardıman uçağı) değiştirilir; 19 günün sonunda katılana kupa (WGS2) verilir
+  (`world_games.py`). Oyunda henüz denenmedi.
 
 ## Kurulum
 

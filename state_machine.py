@@ -5,6 +5,7 @@ from flask import session
 from game_settings import game_settings, lookup_item_by_name, lookup_state_machine, lookup_reference_item, \
     lookup_item_by_code, lookup_visitor_reward, lookup_energy_cap
 from save_engine import lookup_object, create_backup, lookup_object_save
+import parts_building
 
 
 # TODO add new reference item from clicknext step, use old one for first autostep, new one for 2nd autonext,
@@ -67,6 +68,8 @@ def click_next_state(do_click, id, meta, step, reference_item, speed_up=False, t
             next_click_state = lookup_state(state_machine, next_state_id, cur_object, True)
             check_state(state_machine, next_click_state, cur_object, tending)
             print("next_click_state:", repr(next_click_state))
+            if step == "setState" and not tend and next_state_id == state.get('-clickNext'):
+                parts_building.remove_parts(cur_object, state)  # the client took the parts when finishing the dialog
             if cancel:
                 print("canceled state")
             if not tending:

@@ -36,6 +36,16 @@ Aşağıdaki §1-§6, 6 Kasım'daki durumdur; bu bölüm onu günceller.
   - ödül: 17 bozma, gerçek boşluk yok (PR #5);
   - kayıt: 148 bozma yeniden ölçüldü, 3 test (PR #9).
 - **Etkinlik günü:** sunucu artık UTC'ye göre sayıyor, istemci gibi (PR #7).
+- **13 Kasım:**
+  - PR #13: CI'da sürüm işi dal başına sırayla çalışıyor. Art arda birleştirilen PR'ların derlemeleri aynı nightly sürümünü silip yeniden oluşturuyordu; biri diğerinin yüklediğini silince HTTP 404 oluyordu.
+  - PR #14: parçalı bina nakitle bitirilince (`finishBuildable`) bitmiş kalıyor.
+  - PR #15: parçalar normal yoldan bitirilince envanterden düşülüyor (`parts_building.py`, `PartsBuildingItem.getPartCountForIndex`).
+  - Sunucunun tanımadığı 20 dünya adımı incelendi.
+    - 18'i sunucunun açmadığı deneylere bağlı, oyunda gelmiyor: çekiliş, Dünya Oyunları, savunma kulesi, depolar, sınırlı birim fabrikası, çiftlik kampı, mahalle, dalış alanı, zamanlı binalar, VR6.
+    - `buy` başka oyuncunun pazarı için.
+    - `visitorSpeedup` yalnızca iki yerel kayıt arasında ziyaretle çalışıyor. Ayrıca sunucunun yardım kabul yolu durumun tamamını atlıyor; istemci yalnızca %20 hızlandırıyor (`friendVisitSpeedupAmountPercent`). Önceliği düşük, açık.
+    - Bir deney açılırsa kaydedilmesi gereken alanlar: savunma kulesi `defenseTowerExpTS`, LE fabrikası `lufEndDate` / `lufCodesLevelUnlocked`.
+  - `upgradeBycyber` (Cyber/Amity süs yapıları): hava deposu (WHA1) deneyle kapalı, gelmiyor.
 - **12 Kasım:**
   - PR #10: mana eşyası ve mana satın alma kaydediliyor. Mana tavanı `PlayerMana.updateCap` ile aynı.
   - PR #11: Kuzgun Saldırısı (`mayhem.py`). Varsayılan kapalı, `--mayhem` ile açılıyor. Oyunda denenmeli.

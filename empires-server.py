@@ -30,7 +30,8 @@ if os.name == 'nt':
 
 from save_engine import db, save_database_uri, log_path, lookup_objects_save_by_position, get_all_sessions, \
     store_session, validate_save, InvalidSaveException, set_crash_log, my_games_path, install_path, base_path, \
-    move_nested_backups, list_backups, load_backup, convert_pickled_saves, defer_save_writes
+    move_nested_backups, list_backups, load_backup, convert_pickled_saves, defer_save_writes, \
+    list_deleted_backups, load_deleted_backup, drop_backup, DELETE_BACKUP_MESSAGE
 from save_migration import migrate, is_0_08a_preview
 from builtins import print
 from time import sleep
@@ -302,8 +303,11 @@ def no_debug():
 
 @app.route("/wipe_session", methods=['GET', 'POST'])
 def wipe_session():
+    if request.method != 'POST':
+        return redirect('/save-editor')  # only the confirmed form (POST) deletes; a link or an image never does
     if 'user_object' in session:
-        create_backup("Before deleting the save game")  # kept in backups.db under the save's id
+        # kept in backups.db under the save's id, the save editor offers it again (list_deleted_backups)
+        create_backup(DELETE_BACKUP_MESSAGE)
     session.clear()
     response = make_response(redirect('/login.html'))
     # response.set_cookie('session', '', expires=0)
@@ -528,6 +532,7 @@ def save_editor():
         session.modified = True
     backups = [format_backup_message(info) for _, info in list_backups(session)]
     print("Backups present", len(backups))
+    deleted_backups = [(backup_id, format_backup_message(info)) for backup_id, info in list_deleted_backups()]
 
     incomplete_quests = [e["name"] for e in session.get('quests', []) if e["complete"] == False]
     complete_quests = [e["name"] for e in session.get('quests', []) if e["complete"]]
@@ -545,6 +550,7 @@ def save_editor():
             'save_version': session['save_version'] if 'save_version' in session else None,
             'original_save_version': session['original_save_version'] if 'original_save_version' in session else None,
         }, default=lambda o: '<not serializable>', sort_keys=False, indent=2), uid=get_zid(), backups=backups,
+                           deleted_backups=deleted_backups,
                            valid=validate_save(session, False),
                            quest_names={q: v for q, v in quest_titles.items() if q not in complete_quests and q not in incomplete_quests},
                            incomplete_quest_names={q: v for q, v in quest_titles.items() if q in incomplete_quests},
@@ -555,9 +561,18 @@ def save_editor():
 @app.route("/save-editor", methods=['POST'])
 def save_savegame():
     print("Going to save:")
-    restores = [int(key[7:]) for key in request.form.keys() if "restore" in key]
+    undeletes = [key[8:] for key in request.form.keys() if key.startswith("undelete")]
+    restores = [int(key[7:]) for key in request.form.keys() if key.startswith("restore")]
+    undeleted_backup_id = None
 
-    if restores:
+    if undeletes:
+        undeleted_backup_id = int(undeletes[0]) if undeletes[0].isdigit() else None
+        save_game = load_deleted_backup(undeleted_backup_id)
+        if save_game is None:
+            return ("Backup not found", 404)
+        print("restoring the backup of a deleted save game")
+        message = "Restored after deleting the save game"
+    elif restores:
         if move_nested_backups(session):
             session.modified = True
         backup_ids = [backup_id for backup_id, _ in list_backups(session)]
@@ -592,6 +607,8 @@ def save_savegame():
     session['fleets'] = save_game.get('fleets')
     session['population'] = save_game.get('population')
     session['save_version'] = save_game.get('save_version')
+    if undeleted_backup_id is not None:
+        drop_backup(undeleted_backup_id)  # the save is alive again, it is no longer a deleted one
 
     response = make_response(redirect('/home.html'))
     return response

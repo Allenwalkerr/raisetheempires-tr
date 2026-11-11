@@ -53,7 +53,7 @@ def test_deleting_a_save_goes_to_the_login_page(server):
     """After the save is deleted the player picks or starts another one on /login.html, as templates/js/session.js
     does after it clears the cookie (location.href = "/login.html")."""
     client, sid = new_save(server, user_object=VALID_USER_OBJECT, quests=[])
-    response = client.get("/wipe_session")
+    response = client.post("/wipe_session")
 
     assert response.status_code == 302 and response.headers["Location"] == "/login.html"
     assert stored(server, sid) is None  # the save is gone (a backup is kept: test_deleting_a_save_keeps_a_backup)

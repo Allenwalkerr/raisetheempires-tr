@@ -182,11 +182,72 @@ def test_host_names_that_only_contain_localhost_are_unknown():
 
 def test_deleting_a_save_keeps_a_backup(server, backup_db, tmp_path):
     client, sid = new_save(server, user_object=VALID_USER_OBJECT, quests=[])
-    assert client.get("/wipe_session").status_code == 302
+    assert client.post("/wipe_session").status_code == 302
 
     with sqlite3.connect(tmp_path / "backups.db") as con:
         rows = con.execute("SELECT save_id, message FROM backups").fetchall()
     assert rows == [(sid, "Before deleting the save game")]
+
+
+def test_a_get_request_does_not_delete_the_save(server, backup_db, tmp_path):
+    """The link or image of any page can send a GET: only the confirmed form (POST) deletes."""
+    client, sid = new_save(server, user_object=VALID_USER_OBJECT, quests=[])
+    response = client.get("/wipe_session")
+
+    assert response.status_code == 302 and response.headers["Location"] == "/save-editor"
+    assert stored(server, sid)["user_object"] == VALID_USER_OBJECT
+    assert not os.path.exists(tmp_path / "backups.db")  # no backup either: nothing was deleted
+
+
+def test_the_delete_buttons_of_the_pages_post_to_wipe_session(server):
+    client, _ = new_save(server, user_object=VALID_USER_OBJECT, quests=[])
+    for page in ("/home.html", "/nodebug.html", "/ruffle.html"):
+        text = client.get(page).get_data(as_text=True)
+        assert '<form action="wipe_session" method="post"' in text, page
+        assert 'href="wipe_session"' not in text, page
+    assert 'href="wipe_session"' not in client.get("/save-editor").get_data(as_text=True)
+
+
+def test_a_deleted_save_is_restored_from_the_save_editor_of_a_new_session(server, backup_db):
+    old = copy.deepcopy(VALID_USER_OBJECT)
+    old["userInfo"]["worldName"] = "Lost empire"
+    client, sid = new_save(server, user_object=old, quests=[{"name": "Q0516", "complete": True}])
+    client.post("/wipe_session")
+    assert stored(server, sid) is None
+
+    # after deleting the player gets a session of its own, which knows nothing of the old save's id
+    fresh, fresh_sid = new_save(server, quests=[])
+    page = fresh.get("/save-editor").get_data(as_text=True)
+    assert 'name="undelete1" value="Restore this deleted save game"' in page  # the first (only) backup has id 1
+
+    response = fresh.post("/save-editor", data={"undelete1": "Restore this deleted save game"})
+
+    assert response.status_code == 302 and response.headers["Location"].endswith("/home.html")
+    restored = stored(server, fresh_sid)
+    assert restored["user_object"]["userInfo"]["worldName"] == "Lost empire"
+    assert restored["quests"] == [{"name": "Q0516", "complete": True}]
+    # it is a save again: not offered a second time
+    assert 'name="undelete1"' not in fresh.get("/save-editor").get_data(as_text=True)
+
+
+def test_only_backups_of_deleted_saves_made_by_deleting_are_offered(server, backup_db):
+    alive, alive_sid = new_save(server, user_object=VALID_USER_OBJECT, quests=[])
+    alive.post("/save-editor", data={"savegame": json.dumps({"user_object": VALID_USER_OBJECT, "quests": []}),
+                                     "message": "an edit"})
+    gone, gone_sid = new_save(server, user_object=VALID_USER_OBJECT, quests=[])
+    gone.post("/save-editor", data={"savegame": json.dumps({"user_object": VALID_USER_OBJECT, "quests": []}),
+                                    "message": "an edit"})
+    gone.post("/wipe_session")  # backups: "before an edit" of both saves (ids 1, 2), "Before deleting" (id 3)
+
+    with server.app_context():
+        offered = save_engine.list_deleted_backups()
+    assert [(backup_id, info["message"]) for backup_id, info in offered] == [(3, "Before deleting the save game")]
+
+    fresh, _ = new_save(server, quests=[])
+    # 1 is the edit backup of the live save, 2 that of the deleted save: neither was made by deleting
+    for backup_id in ("1", "2", "99", "x"):
+        assert fresh.post("/save-editor", data={"undelete" + backup_id: "x"}).status_code == 404, backup_id
+    assert stored(server, alive_sid)["user_object"] == VALID_USER_OBJECT
 
 
 def test_an_invalid_save_still_answers_every_call(server):

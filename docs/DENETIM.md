@@ -200,7 +200,7 @@ kendisinden geçiyor.
 | CEK-04 | Düzeltildi | Aynı kayda gelen istekler kayıt başına bir kilitle sırayla işleniyor. Kilit hata yollarında da bırakılıyor. |
 | CEK-05 | Düzeltildi | `undefined` ve ByteArray değerleri kaydedilebiliyor. Kaydedilemeyen bir değer bırakan çağrı ayrıca geri alınıyor (YC-02). |
 | CEK-06 | Düzeltildi | Yalnız IP adresi ya da `localhost` adıyla gelen istekler kabul ediliyor (DNS rebinding'e karşı). Socket.IO da bu denetimden geçiyor (YC-01). |
-| CEK-07 | Kısmen | Silmeden önce yedek alınıyor ve onay soruluyor. Kalan: yedek yeni oturumdan arayüzle geri getirilemiyor; silme hâlâ bir GET isteği. |
+| CEK-07 | Çözüldü | Silmeden önce yedek alınıyor ve onay soruluyor. Silme artık POST (onaylı form); GET `/wipe_session` silmez, `/save-editor`'a yönlendirir. Silinen kaydın yedeği, kayıt düzenleyicide "Deleted save games" bölümünden yeni oturumda geri yüklenebiliyor. |
 | CEK-08 | Düzeltildi | Yerel kayıttan ekip istemek çökmüyor. |
 | CEK-09 | Düzeltildi | Ayar modları açıkken oyun açılıyor. Örnek mod `_with_fixes` dosyasına bağlandı; 107829 modu kapalı kaldı. |
 | CEK-10 | Düzeltildi | Komşu kayıtları da msgspec ile yazılıyor; eski pickle kayıtlar sunucu açılırken dönüştürülüyor. Bu sırada bulunan eski bir hata da düzeldi: başka kayda her yazım `.db` adı yüzünden çöküyordu. |

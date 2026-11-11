@@ -29,6 +29,7 @@ Bu sayfa projedeki her parçanın ne işe yaradığını ve nerede durduğunu an
 | `bounty_center.py` | Ödül avcısı merkezi (BCB). |
 | `mayhem.py` | Kuzgun Saldırısı: Meclis'e saldırı, füze savunma kulesi, yeniden inşa. Varsayılan kapalı, `--mayhem` ile açılır. |
 | `world_games.py` | Dünya Oyunları: stadyum, 17 günlük görev, altın madalyayı birimle değiştirme, kupa. Varsayılan kapalı, `--worldgames` ile açılır. |
+| `le_factory.py` | Sınırlı Sürüm Birim Fabrikası (LEF1): haftada 4 birim, parçalarla. Haftalık liste bizim kuralımız, orijinal veri değil. Varsayılan kapalı, `--lefactory` ile açılır. |
 | `bot_empires.py` | Çevrimdışı küresel PvP için 15 bot imparatorluk; denge ölçümü docstring'de. |
 | `client_patches.py` | İstemciye uygulanan küçük bayt yamaları. |
 

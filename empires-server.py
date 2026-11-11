@@ -56,6 +56,7 @@ import slot_machine
 import bounty_center
 import mayhem
 import world_games
+import le_factory
 import defense_tower
 import bot_empires
 import megaseries
@@ -1870,6 +1871,7 @@ def user_response():
     bounty_center.update_bounty_center(user, new_quests, meta)
     mayhem.update_mayhem(user)
     world_games.update_world_games(user, new_quests, meta)
+    le_factory.update_le_factory(user)
     defense_tower.update_defense_tower(user, new_quests, meta)
     handle_quest_progress(meta, progress_inventory_count())
     handle_quest_progress(meta, progress_neighbor_count())
@@ -2134,6 +2136,8 @@ def perform_world_response(params):
                                       {"newPVE": 0})
     if step in world_games.STEPS:  # their third parameter is an object ({code}) or null, not a list
         return world_games.action_response(step, params[1].id, params[2], {"newPVE": 0})
+    if step in le_factory.STEPS:  # their third parameter is null (extendTime) or an object ({unitCode})
+        return le_factory.action_response(step, params[1].id, params[2], {"newPVE": 0})
     if step == defense_tower.STEP:  # the third parameter is an object ({buy}), not a list
         return defense_tower.action_response(step, params[1].id, params[2], {"newPVE": 0})
     supplied_id=params[1].id
@@ -2212,7 +2216,9 @@ def perform_world_response(params):
         print("Object", id, "moved to", position)
 
     if step == "place":
-        if not from_inventory:
+        if not from_inventory and le_factory.factory_build(item_name):
+            pass  # built from the factory's parts: the client charges no cash
+        elif not from_inventory:
             costs = lookup_item_by_name(item_name).get("cost") or {}
             if "-unitClass" in lookup_item_by_name(item_name):
                 do_costs({k: v for k, v in costs.items() if k == "-cash"})

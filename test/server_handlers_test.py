@@ -792,3 +792,48 @@ def test_a_speedup_with_exactly_five_minutes_left_is_in_the_five_minute_row(serv
                     [{"elapsed": 115 * 60 * 1000}]]))
 
     assert player(stored(server, sid))["cash"] == player(before)["cash"] - 3
+
+
+def research_save(server, research, done_minutes, object_id):
+    """R01 running SK5 (a 2h unit contract in state 9, autoNext 10), done_minutes into it, with research on SK5."""
+    def edit(user_object):
+        user_object["userInfo"]["world"]["research"] = research
+        world_objects(user_object).append({"id": object_id, "itemName": ITEMS["R01"].get("name"),
+                                           "position": "50,%d,0" % (object_id % 100), "referenceItem": "SK5",
+                                           "state": 9, "lastUpdated": time.time() * 1000 - done_minutes * 60 * 1000})
+    return player_save(server, edit)
+
+
+@pytest.mark.parametrize("research, collected", [({"SK5": ["XT01"]}, True), ({}, False)])
+def test_build_time_research_shortens_the_contract_on_the_server_too(server, research, collected):
+    """BehaviorState.startProgressTimer: with a reference item (SK5) and no clientDuration, the state's duration is
+    WorldUpgradeManager.getModifiedDuration(the research on SK5): XT01 (BuildTime01) <modifier reduceBuildTime="25"
+    percent="true"/> -> 2h - 2h * 25 / 100 = 90m. After 100 minutes the client shows the contract ready (state 10)
+    and a click collects it (10 -> 11, autoNext -> 8); without the research 100 < 120 minutes and nothing moves."""
+    modifier = ITEMS["XT01"].find("modifier")
+    assert (modifier.get("reduceBuildTime"), modifier.get("percent")) == ("25", "true")
+    object_id = 990401 if collected else 990402
+    client, sid, _ = research_save(server, research, 100, object_id)
+
+    batch(client, ("WorldService.performAction",
+                   ["setState", {"id": object_id, "position": "50,%d,0" % (object_id % 100),
+                                 "itemName": ITEMS["R01"].get("name")}, [{"referenceItem": "SK5"}]]))
+
+    state = next(o for o in world_objects(stored(server, sid)["user_object"]) if o["id"] == object_id)["state"]
+    assert int(state) == (8 if collected else 9)
+
+
+@pytest.mark.parametrize("research, cost", [({"SK5": ["XT01"]}, 6), ({}, 12)])
+def test_a_speedup_counts_the_time_left_with_the_build_time_research(server, research, cost):
+    """SpeedupItem(null) prices the time left = actionDuration - elapsed, and actionDuration is the modified one:
+    55 minutes into SK5, 90m - 55m = 35m left with XT01 (15m-60m row: 6 cash), 120m - 55m = 65m without
+    (60m-240m row: 12 cash)."""
+    object_id = 990403 if research else 990404
+    client, sid, _ = research_save(server, research, 55, object_id)
+    before = stored(server, sid)
+
+    batch(client, ("WorldService.performAction",
+                   ["speedUp", {"id": object_id, "position": "50,%d,0" % (object_id % 100),
+                                "itemName": ITEMS["R01"].get("name")}, [{"elapsed": 55 * 60 * 1000}]]))
+
+    assert player(stored(server, sid))["cash"] == player(before)["cash"] - cost

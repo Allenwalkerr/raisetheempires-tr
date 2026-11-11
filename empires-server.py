@@ -2939,7 +2939,7 @@ def speedup_cost(world_object, client_elapsed=None):
     state_machine = lookup_state_machine(values['-stateMachineName'], values.get('define', []),
                                          reference.get('referenceValues', {}).get('define'))
     state = lookup_state(state_machine, world_object.get("state", 0), world_object, False)
-    duration = parse_duration(state.get("-duration", "0")) * 1000
+    duration = modified_duration(world_object, state, parse_duration(state.get("-duration", "0"))) * 1000
     if not duration:
         return 0
     if world_object.get("lastUpdated"):

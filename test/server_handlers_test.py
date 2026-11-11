@@ -623,3 +623,13 @@ def test_a_repel_answer_for_an_invader_already_gone_changes_nothing(server):
 
     assert [a["errorType"] for a in answers] == [0, 0]
     assert player(stored(server, sid))["cash"] == player(before)["cash"]
+
+
+def test_a_repel_challenge_of_a_neighbor_without_a_save_answers_none(server):
+    """PVPService.retrieveNeighborRepelChallenge(neighbor uid, invader uid): the allies/ neighbor islands (uid 131,
+    TheDevs-island.json) have no save, so there is no invasion of them to repel: data None, not a failed request."""
+    client, sid, _ = player_save(server)
+
+    answers = batch(client, ("PVPService.retrieveNeighborRepelChallenge", [131, 900000000001]))
+
+    assert answers[0]["errorType"] == 0 and answers[0]["data"] is None

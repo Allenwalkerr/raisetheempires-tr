@@ -1919,11 +1919,12 @@ def neighbor_invader_response(uid):
 
 
 def neighbor_repel_challenge_response(params):
-    [save] = [save for save in get_saves() if
-              str(save['user_object']["userInfo"]["player"]["uid"]) == str(params[0])]
+    save = next((save for save in get_saves() if
+                 str(save['user_object']["userInfo"]["player"]["uid"]) == str(params[0])), None)
+    invaders = save['user_object']["pvp"]["invaders"] if save else {}  # a neighbor island without a save: none
 
     neigbor_invader_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
-                        "data": next((invader_entry(k[1:] + "_" + str(params[0])) for k, v in save['user_object']["pvp"]["invaders"].items() if k == "u" + str(params[1])), None)}
+                        "data": next((invader_entry(k[1:] + "_" + str(params[0])) for k, v in invaders.items() if k == "u" + str(params[1])), None)}
     return neigbor_invader_response
 
 

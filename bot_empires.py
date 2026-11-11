@@ -27,6 +27,7 @@ grows with its level: the ally islands from the smallest to the largest town.
 Bots are not saves: they are not listed with the saves or the neighbors. What changes on them (who occupies
 them) is kept in mygames/bot_empires.json. find_save / store_save serve real saves and bots alike.
 """
+import copy
 import itertools
 import json
 import math
@@ -36,7 +37,7 @@ import time
 from flask import session
 
 from game_settings import allies, initial_island, game_settings, lookup_item_by_code
-from save_engine import get_saves, store_session, my_games_path
+from save_engine import get_saves, store_session, my_games_path, after_call
 
 STATE_PATH = os.path.join(my_games_path(), "bot_empires.json")
 FIRST_UID = 900_000_000_001
@@ -249,10 +250,14 @@ def find_save(uid):
 
 def store_save(save):
     if save.get("bot"):
-        state = _read_state()
         uid = str(save['user_object']["userInfo"]["player"]["uid"])
-        state.setdefault(uid, {})["invaders"] = save['user_object']["pvp"]["invaders"]
-        _write_state(state)
+        invaders = copy.deepcopy(save['user_object']["pvp"]["invaders"])
+
+        def write():
+            state = _read_state()
+            state.setdefault(uid, {})["invaders"] = invaders
+            _write_state(state)
+        after_call(write)  # a failed call's changes are undone, so this one is not written
     else:
         store_session(save)
 

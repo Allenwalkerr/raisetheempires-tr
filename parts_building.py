@@ -20,6 +20,7 @@ from game_settings import lookup_item_by_name, simple_list
 # PartsGather.onFinishClick removes the parts (MechLabPartsDialog: MechLabPartsGather.onFinish removes nothing).
 DIALOG_CLASSES = ("BuildingPartsDialog", "AMSBuildingPartsDialog", "BuildingPartsCyber", "BuildingPartsAmity",
                   "CapsuleHousingParts", "SurveillanceScanPartsDialog")
+NEIGHBORHOOD_CLASS = "NeighborhoodDialog"  # its states say partsFrom="NeighborhoodParts1" / "NeighborhoodParts2"
 NUM_SLOTS = 4  # PartsGather.<cinit>
 # ZGlobal.<cinit>: EXPERIMENT_BUILDING_BUILDABLE_PARTS_V2..V6 are 2..6, anything else reads countv1
 COUNT_VARIANTS = (2, 3, 4, 5, 6)
@@ -62,9 +63,12 @@ def part_count(item, part):
 
 def remove_parts(world_object, state):
     """The setState that leaves a parts dialog state: the client has just removed the parts it asked for."""
-    if state.get("-className") not in DIALOG_CLASSES:
+    if state.get("-className") == NEIGHBORHOOD_CLASS and state.get("-partsFrom"):
+        item = lookup_item_by_name(state["-partsFrom"])  # NeighborhoodDialogState.showPartDialog: the stage's parts item
+    elif state.get("-className") in DIALOG_CLASSES:
+        item = lookup_item_by_name(world_object["itemName"])
+    else:
         return
-    item = lookup_item_by_name(world_object["itemName"])
     items = session['user_object']["userInfo"]["player"]["inventory"]["items"]
     for part in simple_list(item.get("part", []))[:NUM_SLOTS]:
         count = part_count(item, part)

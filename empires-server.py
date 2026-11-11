@@ -58,6 +58,7 @@ import mayhem
 import world_games
 import le_factory
 import defense_tower
+import neighborhood
 import warehouses
 import bot_empires
 import megaseries
@@ -897,7 +898,10 @@ ASSET_STAND_INS = {"displays/dialogs/MechLabName.swf": "displays/dialogs/PU_Name
                    # the Parliament's rebuild crew popup: both are the background of a CrewResizablePopUp
                    "displays/dialogs/IslandMayhemCrew.swf": "displays/dialogs/PU_Crew_ZElement.swf",
                    # the World Games window of the last days: the same code runs with either swf (see world_games.py)
-                   "displays/dialogs/PU_WorldGamesFinalDialog.swf": "displays/dialogs/PU_WorldGamesMain.swf"}
+                   "displays/dialogs/PU_WorldGamesFinalDialog.swf": "displays/dialogs/PU_WorldGamesMain.swf",
+                   # the parts window of the Neighborhood (BB25/BB26 buildingPartsDialog): another building's art, the
+                   # same PartsGather dialog class (see neighborhood.py)
+                   "displays/dialogs/PU_NeighborhoodParts.swf": "displays/dialogs/WeaponCenter_PartsGather.swf"}
 
 
 @app.route('/nullassets/<path:path>')
@@ -1874,6 +1878,7 @@ def user_response():
     world_games.update_world_games(user, new_quests, meta)
     le_factory.update_le_factory(user)
     defense_tower.update_defense_tower(user, new_quests, meta)
+    neighborhood.update_neighborhood(user, new_quests, meta)
     warehouses.update_warehouses(user, new_quests, meta)
     handle_quest_progress(meta, progress_inventory_count())
     handle_quest_progress(meta, progress_neighbor_count())
@@ -2124,24 +2129,36 @@ def tutorial_response(step, sequence, endpoint):
 
 
 #def perform_world_response(step, supplied_id, position, item_name, reference_item, from_inventory, elapsed, cancel, req2):
+def first_param(params):
+    """The step's m_params: TWorldState.signedWorldAction(step, ...rest) sends the rest as a list
+    (addChecksumToParams walks it by .length), so an object m_params arrives as [m_params]; a missing one as [] or
+    [null]. An object as such is taken too."""
+    extra = params[2] if len(params) > 2 else None
+    if isinstance(extra, list):
+        return extra[0] if extra else None
+    return extra
+
+
 def perform_world_response(params):
 
     step=params[0]
     if step == "finishBuildable":  # TFinishBuildable sends no third parameter
         return finish_buildable_response(params[1].id)
-    if step == "visitorSpeedup":  # TVisitorHelpSpeedup: the third parameter is an object {neighborID, elapsed}
+    if step == "visitorSpeedup":  # TVisitorHelpSpeedup: [{neighborID, elapsed}], not read here
         meta = {"newPVE": 0}
         visitor_speedup(params[1].id, meta)
         return {"errorType": 0, "userId": 1, "metadata": meta, "data": {"id": params[1].id}}
-    if step in mayhem.STEPS:  # their third parameter is an object, not the list of the other steps
-        return mayhem.action_response(step, params[1].id, params[2] if isinstance(params[2], dict) else {},
+    if step in mayhem.STEPS:
+        return mayhem.action_response(step, params[1].id, first_param(params) or {},
                                       {"newPVE": 0})
-    if step in world_games.STEPS:  # their third parameter is an object ({code}) or null, not a list
-        return world_games.action_response(step, params[1].id, params[2], {"newPVE": 0})
-    if step in le_factory.STEPS:  # their third parameter is null (extendTime) or an object ({unitCode})
-        return le_factory.action_response(step, params[1].id, params[2], {"newPVE": 0})
-    if step == defense_tower.STEP:  # the third parameter is an object ({buy}), not a list
-        return defense_tower.action_response(step, params[1].id, params[2], {"newPVE": 0})
+    if step in world_games.STEPS:  # [{code}] or [null]
+        return world_games.action_response(step, params[1].id, first_param(params), {"newPVE": 0})
+    if step in le_factory.STEPS:  # [null] (extendTime) or [{unitCode}]
+        return le_factory.action_response(step, params[1].id, first_param(params), {"newPVE": 0})
+    if step == defense_tower.STEP:  # [{buy}]
+        return defense_tower.action_response(step, params[1].id, first_param(params), {"newPVE": 0})
+    if settings.neighborhood and step in neighborhood.STEPS:  # the Neighborhood's four steps (flag off: generic path)
+        return neighborhood.action_response(step, params[1].id, params[2], {"newPVE": 0})
     if warehouses.handles(step, params):  # "add" is also the market's step: told apart by the target's item
         return warehouses.action_response(step, params[1], params[2], {"newPVE": 0})
     supplied_id=params[1].id
@@ -2288,6 +2305,7 @@ def perform_world_response(params):
         current_crew = decoration.get("crewInfo", [])
         new_crew = current_crew + ["-1"]
         decoration["crewInfo"] = new_crew[:num_slots]
+        neighborhood.after_staff_position(decoration, current_crew, meta)  # takes the cash of a Neighborhood place
 
         print("staffing")
 
@@ -3198,7 +3216,7 @@ def crew_request_response(params):
         current_crew = building.get("crewInfo", [])
 
         crewTemplate = lookup_crew_template(building_name)
-        max_buyable_slots = int(crewTemplate["-numUnbuyableSlots"])
+        max_buyable_slots = int(crewTemplate.get("-numUnbuyableSlots", 0))  # the neighborhood template has none
         num_slots = len(crewTemplate["position"])
 
         # Empty slots are automatically filled.

@@ -102,9 +102,10 @@ def login(client):
 
 
 def action(step, params):
-    """TExchangeWorldGamesRewards / TGiftBuilding: [step, the stadium's save object, m_item]."""
+    """TExchangeWorldGamesRewards / TGiftBuilding: [step, the stadium's save object, [m_item]] (signedWorldAction takes
+    its parameters as ...rest: TWorldState.addChecksumToParams walks them by .length, so m_item arrives in a list)."""
     return ("WorldService.performAction",
-            [step, {"id": OBJECT_ID, "position": "30,30,0", "itemName": STADIUM.get("name")}, params])
+            [step, {"id": OBJECT_ID, "position": "30,30,0", "itemName": STADIUM.get("name")}, [params]])
 
 
 def inventory(server, sid):

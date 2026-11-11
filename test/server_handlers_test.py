@@ -670,3 +670,25 @@ def test_a_mana_item_gives_its_mana_below_the_cap(server, level, mana, gets):
     after = player(stored(server, sid))
     assert after["mana"]["value"] == mana + (int(ITEMS["MA2"].find("manaYield").text) if gets else 0)
     assert after["inventory"]["items"].get("MA2", 0) == 0
+
+
+@pytest.mark.parametrize("mana", [3, 10, 25])
+def test_a_mana_refill_fills_to_the_cap_for_twice_the_mana_in_cash(server, mana):
+    """BuyManaCard.refillamount = cap - value; ManaRefillItem.cash = ceil(amount * 1) * ManaItem.getCashMultiplier,
+    exp_su_mana_cost values[0] = 2 (no empires_support_units_mana_cost variant); PlayerMana.give fills it. Level 40:
+    cap 10 (see client_mana_cap): 3 -> 10 for 14 cash; at or above the cap nothing is bought."""
+    def edit(user_object):
+        user_object["userInfo"]["player"]["level"] = 40
+        user_object["userInfo"]["player"]["mana"] = {"value": mana}
+    client, sid, _ = player_save(server, edit)
+    before = player(stored(server, sid))
+    cap = client_mana_cap(40)
+    refill = max(0, cap - mana)
+    multiplier = int(MANA_VALUES.get("exp_su_mana_cost").split(",")[0])
+
+    batch(client, ("UserService.purchaseManaRefill", [{}]))
+
+    after = player(stored(server, sid))
+    assert after["mana"]["value"] == mana + refill
+    assert after["cash"] == before["cash"] - refill * multiplier
+    assert (refill * multiplier, mana + refill) == {3: (14, 10), 10: (0, 10), 25: (0, 25)}[mana]

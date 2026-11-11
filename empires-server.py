@@ -1279,7 +1279,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'UserService.purchaseEnergyRefill':
         resps.append(purchase_energy_refill_response(reqq.params[0]))
     elif reqq.functionName == 'UserService.purchaseManaRefill':
-        resps.append(dummy_response())
+        resps.append(purchase_mana_refill_response())
     elif reqq.functionName == 'UserService.purchaseUnlock':
         resps.append(purchase_unlock_response(reqq.params[0]))
     elif reqq.functionName == 'PVPService.globalPVPOptInOut':
@@ -2776,6 +2776,26 @@ def mana_cap(user_object):
     steps = int((level - start_level) / int(gamesettings['-manaCapLevelJump']))
     return min(value('-exp_su_mana_maxcap_max', 15),
                steps * int(gamesettings['-manaCapLevelIncrease']) + value('-exp_su_mana_maxcap_start', 5))
+
+
+def purchase_mana_refill_response():
+    """BuyManaCard: the refill (MRX, ManaRefillItem) is cap - value mana (refillamount); Player.buyItem takes its cash,
+    ManaRefillItem.cash = EnergyRefillItem.cash (ceil(amount * 1), no price tests) * ManaItem.getCashMultiplier
+    (exp_su_mana_cost at the variant of empires_support_units_mana_cost, values[0] = 2 without one); then
+    UI.tryUsePlayerEnergies gives the mana (PlayerMana.give, only below the cap) and, being a refill, sends no
+    TUseItem but this call."""
+    user = session['user_object']
+    player = user["userInfo"]["player"]
+    mana = player.setdefault("mana", {"value": 0})
+    refill = mana_cap(user) - mana.get("value", 0)
+    if refill > 0:
+        variant = int(user.get("experiments", {}).get("empires_support_units_mana_cost", 0) or 0)
+        costs = (game_settings['settings'].get('manaValues') or {}).get('-exp_su_mana_cost', "")
+        costs = costs.split(",") if costs else []
+        multiplier = float(costs[variant]) if variant < len(costs) else 1
+        player["cash"] -= int(math.ceil(refill) * multiplier)
+        mana["value"] = mana.get("value", 0) + refill
+    return {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0}, "data": []}
 
 
 # TODO

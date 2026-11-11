@@ -124,9 +124,10 @@ def login(client):
 
 
 def action(step, params):
-    """TLEUnitFactoryExtendTime / TLEUnitFactoryUnlockLevelGate: [step, the factory's save object, params]."""
+    """TLEUnitFactoryExtendTime / TLEUnitFactoryUnlockLevelGate: [step, the factory's save object, [m_params]]
+    (signedWorldAction takes its parameters as ...rest, so m_params arrives in a list)."""
     return ("WorldService.performAction",
-            [step, {"id": OBJECT_ID, "position": "30,30,0", "itemName": "LE Unit Factory 01"}, params])
+            [step, {"id": OBJECT_ID, "position": "30,30,0", "itemName": "LE Unit Factory 01"}, [params]])
 
 
 def player_of(server, sid):

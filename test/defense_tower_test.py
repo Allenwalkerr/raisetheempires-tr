@@ -90,9 +90,10 @@ def login(client):
 
 
 def extend(buy, object_id=TOWER_ID):
-    """TDefenseTowerTimeExtend: [step, the tower's save object, {buy}]."""
+    """TDefenseTowerTimeExtend: [step, the tower's save object, [{buy}]] (signedWorldAction takes its parameters as
+    ...rest, so m_params arrives in a list)."""
     return ("WorldService.performAction",
-            ["defenseTimeExtend", {"id": object_id, "position": "30,30,0", "itemName": "x"}, {"buy": buy}])
+            ["defenseTimeExtend", {"id": object_id, "position": "30,30,0", "itemName": "x"}, [{"buy": buy}]])
 
 
 def player_of(save):

@@ -1,20 +1,22 @@
 # Devir: son durum ve sıradaki işler
 
-## 00. Son durum (11 Kasım 2026, PR #24'e kadar) — önce bunu oku
+## 00. Son durum (11 Kasım 2026, PR #27'ye kadar) — önce bunu oku
 
 Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları günceller. Bir maddenin "açık" görünüp burada yapıldı
 denmesi, burada yazanın geçerli olduğu anlamına gelir.
 
 **Bu oturumda birleşenler:** yol bedeli (PR #20), Elçilik kalkanı (PR #21), ziyaretçi hızlandırması %20 (PR #22),
-işgale karşı mürettebat alımı (PR #23), pazara birim koyma (PR #24), üretim süresini kısaltan araştırmalar (PR #18).
+işgale karşı mürettebat alımı (PR #23), pazara birim koyma (PR #24), üretim süresini kısaltan araştırmalar (PR #18),
+belgeler (PR #25), geçiş yedeği ve dosya yazımları (PR #26), kayıt silme ve geri getirme (PR #27).
 
 **Gerçekten açık kalanlar:**
 - Kullanıcının bilgisayarında (bulutta yapılamaz): kaydı yedekle (`TurkceOyun\yedekle.py`), kurulumu son `main`'e
   güncelle, oyunda dene (yol bedeli, kalkan, ziyaretçi hızlandırması, pazar, `--mayhem` ile Kuzgun Saldırısı, etkinlikler),
   Natlies'e söz verilen kurulum paketi denemesi (`tur3/inceleme/OZET.md`).
-- Düşük önemli kod işleri (bkz. `DENETIM.md` §7): CEK-07 (silinen kaydın yedeği arayüzden geri getirilemiyor, silme GET),
-  CEK-12 (bot/etkinlik/görev ağacı dosya yazımları başarısız çağrıda geri alınmıyor), CEK-15 (geçiş yedeği değişiklikten
-  sonra alınıyor), YC-03 (başka kayda yazım o kaydın kilidini almıyor), Ödül Merkezi soğuma süresi sunucuda denetlenmiyor (istemci zaten engelliyor).
+- Yapıldı: CEK-07 (silme yalnızca onaylı POST, silinen kayıt kayıt düzenleyiciden geri getiriliyor; PR #27), CEK-12
+  (bot/etkinlik/mini seri dosyaları çağrı başarılı olunca yazılıyor; PR #26), CEK-15 (geçiş yedeği kayıt değişmeden
+  önce; PR #26).
+- Düşük önemli kod işleri (bkz. `DENETIM.md` §7): YC-03 (başka kayda yazım o kaydın kilidini almıyor), Ödül Merkezi soğuma süresi sunucuda denetlenmiyor (istemci zaten engelliyor).
 - Doğrulandı, değişiklik gerekmedi: Titan Laboratuvarı'nda kazanınca 3 parça istemcide yalnızca yerel ekleniyor
   (`BattleMechlab.showWonPopup`), sunucu da bir kez ekliyor.
 - Karar verildi: parası yetmeyen satın almada sunucu istemci gibi davranıyor (kontrol yok); olduğu gibi kalıyor.

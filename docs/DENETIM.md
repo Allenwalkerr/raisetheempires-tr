@@ -208,7 +208,7 @@ kendisinden geçiyor.
 | CEK-12 | Düzeltildi | Başka kayıtlara ve dosyalara (`bot_empires.py`, `event_buildings.py`, `quest_trees.py`) yazımlar çağrı başarılı olana kadar bekletiliyor (`save_engine.after_call`). |
 | CEK-13 | Kısmen | Geçersiz kayıtta initUser artık cevap alıyor. Kalan: oyunun `TInitUser` işleminde hata karşılığı yok, oyun yine yükleme ekranında kalıyor (bu oyunun tarafı). |
 | CEK-14 | Düzeltildi | Kayıt düzenleyici yazmadan önce denetliyor; eksik alan, bozuk JSON ya da sözlük olmayan kayıt 400 dönüyor, kayıt değişmiyor. |
-| CEK-15 | Kısmen | Yedek alınamazsa seviye atlama ve sürüm geçişi durmuyor; 0.02a geçişinden önce de yedek alınıyor; 0.08a kayıtların sürümü güncelleniyor. Geçiş yedeği artık kayıt yüklendiği haliyle alınıyor (`backup_snapshot`). |
+| CEK-15 | Düzeltildi | Yedek alınamazsa seviye atlama ve sürüm geçişi durmuyor; 0.02a geçişinden önce de yedek alınıyor; 0.08a kayıtların sürümü güncelleniyor. Geçiş yedeği artık kayıt yüklendiği haliyle alınıyor (`backup_snapshot`). |
 | CEK-16 | Düzeltildi | Dünya adı ve arkadaş listesi sayfa betiğine güvenli yazılıyor (`script_json`). |
 | SAV-01 | Düzeltildi | Titan'lar saldırı gücüyle vuruyor, seviye istemci gibi seçiliyor. 390 vuruşun hepsi istemciyle aynı. |
 | SAV-02 | Düzeltildi | Bütün birimler sersemletilmişken sunucu çökmüyor. |

@@ -56,6 +56,7 @@ import slot_machine
 import bounty_center
 import mayhem
 import world_games
+import defense_tower
 import bot_empires
 import megaseries
 import mod_engine
@@ -1869,6 +1870,7 @@ def user_response():
     bounty_center.update_bounty_center(user, new_quests, meta)
     mayhem.update_mayhem(user)
     world_games.update_world_games(user, new_quests, meta)
+    defense_tower.update_defense_tower(user, new_quests, meta)
     handle_quest_progress(meta, progress_inventory_count())
     handle_quest_progress(meta, progress_neighbor_count())
     handle_quest_progress(meta, progress_upgrades_count())
@@ -2132,6 +2134,8 @@ def perform_world_response(params):
                                       {"newPVE": 0})
     if step in world_games.STEPS:  # their third parameter is an object ({code}) or null, not a list
         return world_games.action_response(step, params[1].id, params[2], {"newPVE": 0})
+    if step == defense_tower.STEP:  # the third parameter is an object ({buy}), not a list
+        return defense_tower.action_response(step, params[1].id, params[2], {"newPVE": 0})
     supplied_id=params[1].id
     position=params[1].position
     item_name=params[1].itemName
@@ -2627,7 +2631,9 @@ def occupation_place_response(params):
     }
     bot_empires.store_save(save)
 
-    occupation_place_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
+    meta = {"newPVE": 0}
+    defense_tower.after_occupation(meta)
+    occupation_place_response = {"errorType": 0, "userId": 1, "metadata": meta,
                       "data": []}
     return occupation_place_response
 

@@ -599,3 +599,15 @@ def test_an_expansion_takes_no_keys_when_there_are_not_enough(server):
     after = stored(server, sid)
     assert inventory(after["user_object"])["xk01"] == 9
     assert resources(after)["coins"] == resources(before)["coins"] - int(ITEMS["x01"].find("cost").get("coins"))
+
+
+def test_a_bought_quest_task_costs_the_cash_the_client_took(server):
+    """QuestDetailsPopup.buyTask (and the other buyTask popups): cash -= cost (the task's getDynamicSkipCost), then
+    TBuyQuestTask sends {name, taskIndex, cost} with that same cost."""
+    client, sid, _ = player_save(server)
+    before = stored(server, sid)
+
+    answers = batch(client, ("UserService.buyQuestTask", [{"name": "Q0001", "taskIndex": 0, "cost": 7}]))
+
+    assert answers[0]["errorType"] == 0
+    assert player(stored(server, sid))["cash"] == player(before)["cash"] - 7

@@ -2776,6 +2776,9 @@ def buy_quest_task_response(param):
     # player = session['user_object']["userInfo"]["player"]
     # world = session['user_object']["userInfo"]["world"]
 
+    # QuestDetailsPopup.buyTask and the other buyTask popups take this cost (getDynamicSkipCost) from the cash
+    # before they send TBuyQuestTask(name, taskIndex, cost)
+    session['user_object']["userInfo"]["player"]["cash"] -= int(param.get("cost") or 0)
     meta = {"newPVE": 0}
     handle_quest_progress(meta, progress_quest_task(param["name"], param["taskIndex"]))
     buy_quest_task_response = {"errorType": 0, "userId": 1, "metadata": meta, "data": []}

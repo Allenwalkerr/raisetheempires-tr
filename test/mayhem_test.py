@@ -36,8 +36,8 @@ def quiet(monkeypatch):
     monkeypatch.setattr(empires_server.settings, "crash_log", False)
 
 
-def mayhem_save(server, quests=(), events=None, state=BUILT):
-    """A level 30 player with a Parliament, in its built state unless told otherwise."""
+def mayhem_save(server, quests=(), events=None, state=BUILT, objects=()):
+    """A level 30 player with a Parliament, in its built state unless told otherwise, and the given objects."""
     user_object = copy.deepcopy(INIT_USER)
     player = user_object["userInfo"]["player"]
     player["uid"], player["level"] = next(UIDS), 30
@@ -46,6 +46,7 @@ def mayhem_save(server, quests=(), events=None, state=BUILT):
     user_object["userInfo"]["world"]["objects"].append(
         {"id": OBJECT_ID, "itemName": PARLIAMENT.get("name"), "position": "30,30,0", "referenceItem": None,
          "state": state})
+    user_object["userInfo"]["world"]["objects"].extend(copy.deepcopy(list(objects)))
     client, sid = new_save(server, user_object=user_object, quests=list(quests), fleets={}, battle=None,
                            population=None)
     return client, sid
@@ -183,3 +184,28 @@ def test_an_expired_quest_makes_no_more_progress(server):
 
     quest = next(q for q in stored(server, sid)["quests"] if q["name"] == "QMLS1")
     assert quest["expired"] and quest["completedTasks"] == 0
+
+
+AMS = next(i for i in XML.find("items").findall("item") if i.get("code") == "AMS")
+
+
+def test_finishing_a_parts_building_for_cash_builds_it(server):
+    """Store.finishForCashConfirmed: the parts are bought first (TBuyItems), then TFinishBuildable (no third
+    parameter) and BuildingFSMComponent.setCurrentState(builtState). For the AMS (AntiMissileStateMachine builtState
+    from the XML) that also does QMLS1's task finishBuilding AMS (task 1)."""
+    machine = next(m for m in XML.iter("stateMachine")
+                   if m.get("name") == AMS.find("stateMachineValues").get("stateMachineName"))
+    built = int(machine.get("builtState"))
+    ams = {"id": OBJECT_ID + 1, "itemName": AMS.get("name"), "position": "40,30,0", "referenceItem": None, "state": 0}
+    client, sid = mayhem_save(server, quests=[quest_engine.new_quest(quest_engine.lookup_quest("QMLS1"))],
+                              objects=[ams])
+
+    answers = batch(client, ("WorldService.performAction",
+                             ["finishBuildable", {"id": OBJECT_ID + 1, "position": "40,30,0", "itemName": AMS.get("name")},
+                              None]))
+
+    assert answers[0]["errorType"] == 0
+    save = stored(server, sid)
+    ams = next(o for o in save["user_object"]["userInfo"]["world"]["objects"] if o["id"] == OBJECT_ID + 1)
+    assert ams["state"] == built
+    assert next(q for q in save["quests"] if q["name"] == "QMLS1")["completedTasks"] & (1 << 1)

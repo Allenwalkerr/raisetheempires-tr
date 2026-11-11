@@ -18,15 +18,11 @@ The client never writes "DramaStarted"; it is set here on the start so the attac
 
 Not tried in the game yet: it is off unless the server runs with --mayhem (init_settings.mayhem).
 """
-import time
-
 from flask import session
 
 import init_settings as settings
-from game_settings import lookup_item_by_name, lookup_state_machine
-from quest_engine import handle_quest_progress, handle_world_state_change, progress_action, \
-    progress_parameter_equals, all_lambda
-from state_machine import lookup_state
+from quest_engine import handle_quest_progress, progress_action, progress_parameter_equals, all_lambda
+from state_machine import lookup_state, object_state_machine, set_object_state
 
 EXPERIMENTS = {"empire_buildable_mayhem_master": 3}  # MayhemManager.init: getExperimentVariant(...) == 3
 SEEN_FLAG = "motd_RavenMayhem"
@@ -88,24 +84,6 @@ def reset_destroyed_response():
     return _response()
 
 
-def _state_machine(world_object):
-    item = lookup_item_by_name(world_object["itemName"])
-    values = item['stateMachineValues']
-    return lookup_state_machine(values['-stateMachineName'], values.get('define', [])), item
-
-
-def _set_state(world_object, state_id, step, meta):
-    """Like state_machine.click_next_state: the new state, its time, and the quests that count states (QAMS1 gives
-    the AMS once the Parliament is in one of its damaged states)."""
-    state_machine, item = _state_machine(world_object)
-    previous = lookup_state(state_machine, world_object.get("state", 0), world_object, False)
-    world_object["state"] = int(state_id)
-    world_object["lastUpdated"] = time.time() * 1000
-    new = lookup_state(state_machine, state_id, world_object, False)
-    reference = world_object.get("referenceItem")
-    handle_world_state_change(meta, new, state_machine, item, step, previous, reference, reference)
-
-
 def action_response(step, object_id, extra, meta):
     """performAction steps of the attack. The third parameter of these is an object ({} or {parliamentDestroyed}),
     not the list the other steps send."""
@@ -117,16 +95,16 @@ def action_response(step, object_id, extra, meta):
         return data
     if step in ("setBuildingStateGlancingBlow", "setBuildingStateDirectHit"):
         # AutoActionSetStateGlancingBlow / DirectHit: the state named by the current state's glancingBlow / directHit
-        state = lookup_state(_state_machine(world_object)[0], world_object.get("state", 0), world_object, False)
+        state = lookup_state(object_state_machine(world_object)[0], world_object.get("state", 0), world_object, False)
         key = "-glancingBlow" if step == "setBuildingStateGlancingBlow" else "-directHit"
         if key in state:
-            _set_state(world_object, state[key], step, meta)
+            set_object_state(world_object, state[key], step, meta)
         if step == "setBuildingStateDirectHit":
             events()[DESTROYED] = True
     elif step == "resetParliament":
         # MayhemManager.resetParliament: the state machine's builtState
         # (the destroyed flag is cleared by TResetParliamentDestroyed, RebuildCrewDialogState.performExitActions)
-        _set_state(world_object, _state_machine(world_object)[0]["-builtState"], step, meta)
+        set_object_state(world_object, object_state_machine(world_object)[0]["-builtState"], step, meta)
     elif step == "fixParliamentTimeWarpBug":
         events()[DESTROYED] = False
     print("Mayhem", step, "->", world_object.get("state"), repr(events()))

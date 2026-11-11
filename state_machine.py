@@ -307,3 +307,22 @@ def do_costs(costs):
                       ] if int(decrement.split('|')[0]) != 0])
     if log_costs:
         print("Costs:", log_costs)
+
+
+def object_state_machine(world_object):
+    """The state machine of a world object with its item's defines, and the item."""
+    item = lookup_item_by_name(world_object["itemName"])
+    values = item['stateMachineValues']
+    return lookup_state_machine(values['-stateMachineName'], values.get('define', [])), item
+
+
+def set_object_state(world_object, state_id, step, meta):
+    """A state the client set itself (not by a click): like click_next_state, the new state, its time, and the
+    quests that count or finish states."""
+    state_machine, item = object_state_machine(world_object)
+    previous = lookup_state(state_machine, world_object.get("state", 0), world_object, False)
+    world_object["state"] = int(state_id)
+    world_object["lastUpdated"] = datetime.now().timestamp() * 1000
+    new = lookup_state(state_machine, state_id, world_object, False)
+    reference = world_object.get("referenceItem")
+    handle_world_state_change(meta, new, state_machine, item, step, previous, reference, reference)

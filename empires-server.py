@@ -2242,6 +2242,53 @@ def perform_world_response(params):
     return perform_world_response
 
 
+UNIT_IN_MARKET = 2  # WorldUnitManager.<cinit>: UNIT_AVAILABLE 0, UNIT_IN_FLEET 1, UNIT_IN_MARKET 2
+
+
+def market_units(code, held):
+    """The island's world objects of a unit code, held by a market or not. After a reload the client sees a unit as
+    held from its saved data.unit (WorldUnitComponent.<init>: m_type = m_object.data.unit; onAdd holds it)."""
+    objects = []
+    for world_object in session['user_object']["userInfo"]["world"]["objects"]:
+        try:
+            item = lookup_item_by_name(world_object.get("itemName"))
+        except ValueError:
+            continue
+        if item.get("-code") == code and \
+                ((world_object.get("data") or {}).get("unit") == UNIT_IN_MARKET) == held and \
+                (held or not (world_object.get("data") or {}).get("unit")):
+            objects.append(world_object)
+    return objects
+
+
+def hold_market_units(code, units):
+    """MarketHost.removeInventoryItem: the island's free units of the code first (WorldUnitManager.holdUnit(code,
+    UNIT_IN_MARKET), stored here as data.unit), the rest from the inventory, only if it has that many."""
+    free = market_units(code, False)[:units]
+    for world_object in free:
+        world_object["data"] = dict(world_object.get("data") or {}, unit=UNIT_IN_MARKET)
+    rest = units - len(free)
+    items = session['user_object']["userInfo"]["player"]["inventory"]["items"]
+    if rest > 0 and items.get(code, 0) >= rest:
+        items[code] -= rest
+    print("Market: holding", code, len(free), "on the island,", rest, "from the inventory")
+
+
+def return_market_units(code, units):
+    """MarketHost.returnInventoryItem: back to the island's held units of the code first (releaseUnit), the rest
+    to the inventory."""
+    held = market_units(code, True)[:units]
+    for world_object in held:
+        world_object["data"].pop("unit")
+        if not world_object["data"]:
+            del world_object["data"]
+    rest = units - len(held)
+    if rest > 0:
+        items = session['user_object']["userInfo"]["player"]["inventory"]["items"]
+        items[code] = items.get(code, 0) + rest
+    print("Market: returning", code, len(held), "to the island,", rest, "to the inventory")
+
+
 def refund_market_order(market):
     world = session['user_object']["userInfo"]["world"]
     resources = world['resources']
@@ -2250,6 +2297,8 @@ def refund_market_order(market):
         resources[standard_resources[int(market["item"])]] += market["units"]
         print("Market: Refunded", standard_resources[int(market["item"])] + ":", str(market["units"]) +
               "(" + str(resources[standard_resources[int(market["item"])]]) + ")")
+    elif market.get("type") == "buildable":
+        return_market_units(market["item"], int(market["units"] or 0))
     else:
         print("TODO: Can't refund market type", market.get("type"), "yet")
     market["type"] = None
@@ -2266,6 +2315,8 @@ def place_market_order(market, order, meta):
         print("Market: Order placed & removed", standard_resources[int(order["item"])] + ":", str(order["units"])
               + "(" + str(resources[standard_resources[int(order["item"])]]) + ")")
         handle_quest_progress(meta, progress_market_added_count(order["units"]))
+    elif order["type"] == "buildable":
+        hold_market_units(order["item"], int(order["units"]))
     else:
         print("TODO: Can't reserve market type", order.get("type"), "yet")
     market["type"] = order["type"]

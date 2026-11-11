@@ -268,6 +268,105 @@ def test_taking_resources_off_the_market_gives_them_back(server):
     assert {k: stored_market(after)[k] for k in ("type", "item", "units")} == dict.fromkeys(("type", "item", "units"))
 
 
+INFANTRY = ITEMS["U01"]  # a unit: Buildable
+
+
+def unit_market_save(server, island=2, inventory_units=5, held=0):
+    """A Market and `island` infantry units on the island (`held` of them already in a market: data.unit 2)."""
+    def edit(user_object):
+        user_object["userInfo"]["world"]["objects"] = [e for e in world_objects(user_object)
+                                                       if e.get("itemName") != INFANTRY.get("name")]
+        world_objects(user_object).append({"id": MARKET_ID, "itemName": ITEMS["R00"].get("name"),
+                                           "position": "40,40,0", "referenceItem": None, "state": 0})
+        for i in range(island):
+            world_objects(user_object).append({"id": 980100 + i, "itemName": INFANTRY.get("name"),
+                                               "position": "%d,50,0" % (30 + i), "referenceItem": None, "state": 0,
+                                               **({"data": {"unit": 2}} if i < held else {})})
+        inventory(user_object)[INFANTRY.get("code")] = inventory_units
+    client, sid, _ = player_save(server, edit)
+    return client, sid
+
+
+def held_on_island(save):
+    return sorted(e["id"] for e in world_objects(save["user_object"])
+                  if e.get("itemName") == INFANTRY.get("name") and (e.get("data") or {}).get("unit") == 2)
+
+
+def test_units_for_the_market_come_from_the_island_first(server):
+    """MarketHost.removeInventoryItem: first the island's free units of the code (m_availableWorldUnits ->
+    m_unavailableWorldUnits; onSuccess: WorldUnitManager.holdUnit(code, UNIT_IN_MARKET 2)), the rest from the
+    inventory copy (only if it has that many), which onSuccess makes the player's inventory. After a reload the
+    client holds a unit from its saved data.unit (WorldUnitComponent.<init>), so that is what the server keeps."""
+    client, sid = unit_market_save(server)
+    code = INFANTRY.get("code")
+
+    answers = batch(client, market_action("add", {"item": code, "units": 4, "type": "buildable"}),
+                    market_action("list", {}))
+
+    assert [a["errorType"] for a in answers] == [0, 0]
+    after = stored(server, sid)
+    assert held_on_island(after) == [980100, 980101]
+    assert inventory(after["user_object"])[code] == 5 - 2
+    order = {"type": "buildable", "item": code, "units": 4}
+    assert {k: answers[1]["data"][0][k] for k in order} == order
+
+
+def test_units_taken_off_the_market_go_back_to_the_island_first(server):
+    """MarketHost.returnInventoryItem: back to the held island units first (releaseUnit), the rest to the inventory;
+    TMarketRemove answers ['success']."""
+    client, sid = unit_market_save(server)
+    code = INFANTRY.get("code")
+    before = stored(server, sid)
+
+    batch(client, market_action("add", {"item": code, "units": 4, "type": "buildable"}))
+    answers = batch(client, market_action("remove", {"item": code, "units": 4}))
+
+    assert answers[0]["data"] == ["success"]
+    after = stored(server, sid)
+    assert held_on_island(after) == []
+    assert inventory(after["user_object"])[code] == 5
+    def units(save):
+        return [e for e in world_objects(save["user_object"]) if e.get("itemName") == INFANTRY.get("name")]
+    assert units(after) == units(before)  # as they were, no data left behind
+
+
+def test_a_bigger_order_sends_the_new_total(server):
+    """Market.onList copies the order into m_proposedSale; onAdd increments it: an add sends the new total, so the
+    old order is given back before the new one is taken."""
+    client, sid = unit_market_save(server)
+    code = INFANTRY.get("code")
+
+    batch(client, market_action("add", {"item": code, "units": 1, "type": "buildable"}),
+          market_action("add", {"item": code, "units": 3, "type": "buildable"}))
+
+    after = stored(server, sid)
+    assert held_on_island(after) == [980100, 980101]
+    assert inventory(after["user_object"])[code] == 5 - 1
+
+
+def test_too_few_units_in_the_inventory_are_not_taken(server):
+    """MarketHost.removeInventoryItem subtracts the rest only when m_playerInventory[item] >= it."""
+    client, sid = unit_market_save(server, island=0, inventory_units=1)
+    code = INFANTRY.get("code")
+
+    batch(client, market_action("add", {"item": code, "units": 2, "type": "buildable"}))
+
+    assert inventory(stored(server, sid)["user_object"])[code] == 1
+
+
+def test_units_another_market_holds_are_not_free(server):
+    """getUnavailableUnits(UNIT_IN_MARKET) and availableUnits count over all of the island's units: one already held
+    by another market is not taken again."""
+    client, sid = unit_market_save(server, island=2, held=1)
+    code = INFANTRY.get("code")
+
+    batch(client, market_action("add", {"item": code, "units": 2, "type": "buildable"}))
+
+    after = stored(server, sid)
+    assert held_on_island(after) == [980100, 980101]
+    assert inventory(after["user_object"])[code] == 5 - 1
+
+
 # UserService.useItem
 
 

@@ -13,6 +13,7 @@ The client keeps all of this on its side, the server only has to remember it:
 """
 from flask import session
 
+import parts_building
 from game_settings import lookup_item_by_code
 from quest_engine import simple_list, lookup_quest
 from save_engine import lookup_object
@@ -30,9 +31,7 @@ def parts(code=LAB):
 
 def part_count(part, code=LAB):
     """How many of the part the client asks for: it depends on the parts experiment of the building."""
-    experiment = lookup_item_by_code(code).get("partsExperiment")
-    variant = int(session['user_object'].get("experiments", {}).get(experiment, 0) or 0) if experiment else 0
-    return int(part.get("-countv%d" % variant if 2 <= variant <= 6 else "-countv1", part.get("-count", 0)))
+    return parts_building.part_count(lookup_item_by_code(code), part)
 
 
 def _unlocks(obj):

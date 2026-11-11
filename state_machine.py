@@ -30,7 +30,7 @@ def click_next_state(do_click, id, meta, step, reference_item, speed_up=False, t
         print("cur state:", repr(state))
 
         while '-autoNext' in state and state['-stateName'] != state['-autoNext']:   # '-clientDuration': '2.0s', '-duration': '0' respect duration for harvest?
-            duration =  parse_duration(state.get('-duration', '0'))
+            duration = modified_duration(cur_object, state, parse_duration(state.get('-duration', '0')))
             if cur_object.get('lastUpdated', 0) / 1000 +  duration <= timestamp or speed_up or tend:
                 if cur_object.get('lastUpdated', 0) / 1000 + duration > timestamp:
                     speed_up = False  # consumes speed up
@@ -131,6 +131,30 @@ def check_state(state_machine, state, cur_object, tending):
             roll_reward_random_float() # prison xp
         if "-dooberType" in check_state and not tending:
             roll_reward_random_float() # for the platinum pipes
+
+
+def modified_duration(cur_object, state, duration):
+    """BehaviorState.startProgressTimer: in a state machine with a reference item (the unit a contract builds) and a
+    state without clientDuration, the duration is WorldUpgradeManager.getModifiedDuration(upgrades researched for that
+    code, duration): for each upgrade with modifier reduceBuildTime, d - d * value / 100 if percent="true", else
+    d - value (a time), never below 0. The research is world.research[code] (WorldUpgradeManager.getUpgradesByCode)."""
+    if '-clientDuration' in state:
+        return duration
+    reference = lookup_reference_item(cur_object)
+    if not reference:
+        return duration
+    research = session['user_object']["userInfo"]["world"].get("research") or {}
+    for code in research.get(reference["-code"], []):
+        modifier = lookup_item_by_code(code).get("modifier") or {}
+        value = modifier.get("-reduceBuildTime")
+        if not value:
+            continue
+        # every step of the client is an int (convert_i): 90s at 25% is 67, not 67.5
+        if modifier.get("-percent") == "true":
+            duration = max(0, int(duration - duration * int(value) / 100))
+        else:
+            duration = max(0, int(duration - parse_duration(value)))
+    return duration
 
 
 def parse_duration(duration):

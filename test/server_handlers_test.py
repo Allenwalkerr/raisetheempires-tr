@@ -354,6 +354,34 @@ def test_too_few_units_in_the_inventory_are_not_taken(server):
     assert inventory(stored(server, sid)["user_object"])[code] == 1
 
 
+def test_an_order_that_took_too_few_gives_back_only_what_it_took(server):
+    """The client offers no more than numAvailableItems; an order the server could not fill (nothing taken here)
+    gives nothing back, so no units are made from nothing."""
+    client, sid = unit_market_save(server, island=0, inventory_units=1)
+    code = INFANTRY.get("code")
+
+    batch(client, market_action("add", {"item": code, "units": 2, "type": "buildable"}),
+          market_action("remove", {"item": code, "units": 2}))
+
+    assert inventory(stored(server, sid)["user_object"])[code] == 1
+
+
+def test_an_order_saved_before_units_were_taken_gives_none_back(server):
+    """Before this, the server stored a buildable order without taking its units ("Can't reserve"): taking such an
+    order off must not add them to the inventory."""
+    code = INFANTRY.get("code")
+    client, sid, _ = player_save(server, lambda user_object: (
+        world_objects(user_object).append({"id": MARKET_ID, "itemName": ITEMS["R00"].get("name"),
+                                           "position": "40,40,0", "referenceItem": None, "state": 0,
+                                           "type": "buildable", "item": code, "units": 3}),
+        inventory(user_object).__setitem__(code, 5)))
+
+    answers = batch(client, market_action("remove", {"item": code, "units": 3}))
+
+    assert answers[0]["data"] == ["success"]
+    assert inventory(stored(server, sid)["user_object"])[code] == 5
+
+
 def test_units_another_market_holds_are_not_free(server):
     """getUnavailableUnits(UNIT_IN_MARKET) and availableUnits count over all of the island's units: one already held
     by another market is not taken again."""

@@ -153,3 +153,10 @@ def game_number(name):  # ZGlobal.gameSettings.getNumber: an attribute of <games
 
 def rewards(hit_type):  # <combatRewards><hit_type><reward .../>
     return settings()["rewards"][hit_type]
+
+
+def three_bit_value(data, index):
+    """ThreeBitArray.getValueAt: PlayerCampaign reads the mastery of a map from one int, BITS_PER_VALUE (2) bits per
+    island: (data & (ALL_BITS (3) << index * 2)) >> index * 2."""
+    shift = index * 2
+    return (data & (3 << shift)) >> shift

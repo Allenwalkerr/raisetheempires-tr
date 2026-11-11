@@ -1,0 +1,11 @@
+{
+ "G689": {
+  "file": "battle_engine.py",
+  "line": 484,
+  "original": "open_quests = [e[\"name\"] for e in session[\"quests\"] if e[\"complete\"] == False]",
+  "mutant": "open_quests = [e[\"name\"] for e in session[\"quests\"] if e[\"complete\"] == True]",
+  "now_line": 469,
+  "narrow": "killed",
+  "narrow_detail": "FAILED test/battle_turn_test.py::test_a_quest_fight_with_an_ally_power_has_the_units_of_the_quests_task"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "G354": {
+  "file": "battle_engine.py",
+  "line": 281,
+  "original": "elif params.get('name') == \"FleetName\":",
+  "mutant": "elif params.get('XXnameXX') == \"FleetName\":",
+  "now_line": 305,
+  "narrow": "killed",
+  "narrow_detail": "FAILED test/battle_turn_test.py::test_a_power_that_kills_the_last_invader_unit_ends_the_repel"
+ }
+}

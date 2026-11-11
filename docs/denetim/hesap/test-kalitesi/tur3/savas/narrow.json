@@ -1,0 +1,430 @@
+{
+ "A34": {
+  "file": "battle_engine.py",
+  "line": 124,
+  "original": "if damage > 0:",
+  "mutant": "if damage > 1:",
+  "now_line": 131,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A36": {
+  "file": "battle_engine.py",
+  "line": 136,
+  "original": "if damage > 0:",
+  "mutant": "if damage >= 0:",
+  "now_line": 131,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A37": {
+  "file": "battle_engine.py",
+  "line": 136,
+  "original": "if damage > 0:",
+  "mutant": "if damage > 1:",
+  "now_line": 131,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A45": {
+  "file": "battle_engine.py",
+  "line": 310,
+  "original": "print(\"No invasion of\", enemy_fleet_uid, \"to complete\")",
+  "mutant": "print(\"XXNo invasion ofXX\", enemy_fleet_uid, \"to complete\")",
+  "now_line": 334,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A46": {
+  "file": "battle_engine.py",
+  "line": 310,
+  "original": "print(\"No invasion of\", enemy_fleet_uid, \"to complete\")",
+  "mutant": "print(\"No invasion of\", enemy_fleet_uid, \"XXto completeXX\")",
+  "now_line": 334,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A71": {
+  "file": "battle_engine.py",
+  "line": 603,
+  "original": "elif defender_type in chain.get('-great', '').split(','):",
+  "mutant": "elif defender_type in chain.get('-great', 'XXXX').split(','):",
+  "narrow": "gone"
+ },
+ "A81": {
+  "file": "battle_engine.py",
+  "line": 942,
+  "original": "and (baddie_strengths[i] > 0 or \"controller\" in get_unit_types(b))",
+  "mutant": "and (baddie_strengths[i] > 1 or \"controller\" in get_unit_types(b))",
+  "now_line": 972,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A94": {
+  "file": "battle_engine.py",
+  "line": 945,
+  "original": "if tried >= len(casters):",
+  "mutant": "if tried > len(casters):",
+  "now_line": 975,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A95": {
+  "file": "battle_engine.py",
+  "line": 946,
+  "original": "print(\"ERROR: no secondary\", repr(casters), \"tried\", tried)",
+  "mutant": "print(\"XXERROR: no secondaryXX\", repr(casters), \"tried\", tried)",
+  "now_line": 976,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A96": {
+  "file": "battle_engine.py",
+  "line": 946,
+  "original": "print(\"ERROR: no secondary\", repr(casters), \"tried\", tried)",
+  "mutant": "print(\"ERROR: no secondary\", repr(casters), \"XXtriedXX\", tried)",
+  "now_line": 976,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A97": {
+  "file": "battle_engine.py",
+  "line": 947,
+  "original": "raise Exception(\"ERROR: no secondary\", repr(casters))",
+  "mutant": "raise Exception(\"XXERROR: no secondaryXX\", repr(casters))",
+  "now_line": 977,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A99": {
+  "file": "battle_engine.py",
+  "line": 950,
+  "original": "active_consumables.append(({\"consumable\": {}}, (\"AI tried\", None), -1))",
+  "mutant": "active_consumables.append(({\"XXconsumableXX\": {}}, (\"AI tried\", None), -1))",
+  "now_line": 980,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A101": {
+  "file": "battle_engine.py",
+  "line": 950,
+  "original": "active_consumables.append(({\"consumable\": {}}, (\"AI tried\", None), -1))",
+  "mutant": "active_consumables.append(({\"consumable\": {}}, (\"AI tried\", None), +1))",
+  "now_line": 980,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A102": {
+  "file": "battle_engine.py",
+  "line": 950,
+  "original": "active_consumables.append(({\"consumable\": {}}, (\"AI tried\", None), -1))",
+  "mutant": "active_consumables.append(({\"consumable\": {}}, (\"AI tried\", None), -2))",
+  "now_line": 980,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A124": {
+  "file": "battle_engine.py",
+  "line": 1126,
+  "original": "if collateral_unit_current_strength > 0:  # not the unit the power killed itself",
+  "mutant": "if collateral_unit_current_strength >= 0:  # not the unit the power killed itself",
+  "now_line": 1167,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A125": {
+  "file": "battle_engine.py",
+  "line": 1126,
+  "original": "if collateral_unit_current_strength > 0:  # not the unit the power killed itself",
+  "mutant": "if collateral_unit_current_strength > 1:  # not the unit the power killed itself",
+  "now_line": 1167,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A154": {
+  "file": "battle_engine.py",
+  "line": 1279,
+  "original": "return unit[\"unit\"].get(\"-type\", \"\").split(',')",
+  "mutant": "return unit[\"unit\"].get(\"-type\", \"XXXX\").split(',')",
+  "now_line": 1330,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A160": {
+  "file": "battle_engine.py",
+  "line": 1301,
+  "original": "strength = int(next((e for e in entries if level < int(e[\"-level\"])), entries[-1])[attribute])",
+  "mutant": "strength = int(next((e for e in entries if level < int(e[\"-level\"])), entries[+1])[attribute])",
+  "now_line": 1352,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A161": {
+  "file": "battle_engine.py",
+  "line": 1301,
+  "original": "strength = int(next((e for e in entries if level < int(e[\"-level\"])), entries[-1])[attribute])",
+  "mutant": "strength = int(next((e for e in entries if level < int(e[\"-level\"])), entries[-2])[attribute])",
+  "now_line": 1352,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A290": {
+  "file": "titan_lab.py",
+  "line": 68,
+  "original": "if player[\"cash\"] < int(part.get(\"-unlockCost\", 0)):  # the client does not ask without the cash either",
+  "mutant": "if player[\"cash\"] < int(part.get(\"-unlockCost\", 1)):  # the client does not ask without the cash either",
+  "now_line": 68,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A291": {
+  "file": "titan_lab.py",
+  "line": 69,
+  "original": "print(\"Titan lab: not enough cash to unlock\", part_code)",
+  "mutant": "print(\"XXTitan lab: not enough cash to unlockXX\", part_code)",
+  "now_line": 69,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "A296": {
+  "file": "titan_lab.py",
+  "line": 71,
+  "original": "player[\"cash\"] -= int(part.get(\"-unlockCost\", 0))",
+  "mutant": "player[\"cash\"] -= int(part.get(\"-unlockCost\", 1))",
+  "now_line": 71,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G3": {
+  "file": "battle_engine.py",
+  "line": 32,
+  "original": "meta = {\"newPVE\": 0}",
+  "mutant": "meta = {\"XXnewPVEXX\": 0}",
+  "now_line": 32,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G4": {
+  "file": "battle_engine.py",
+  "line": 32,
+  "original": "meta = {\"newPVE\": 0}",
+  "mutant": "meta = {\"newPVE\": 1}",
+  "now_line": 32,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G34": {
+  "file": "battle_engine.py",
+  "line": 61,
+  "original": "init_seed = [\"init seed\", get_seed_w(), get_seed_z()]",
+  "mutant": "init_seed = [\"XXinit seedXX\", get_seed_w(), get_seed_z()]",
+  "now_line": 61,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G129": {
+  "file": "battle_engine.py",
+  "line": 119,
+  "original": "print(\"Enemy unit\", enemy_unit_id, \"down\")",
+  "mutant": "print(\"XXEnemy unitXX\", enemy_unit_id, \"down\")",
+  "now_line": 126,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G142": {
+  "file": "battle_engine.py",
+  "line": 124,
+  "original": "if damage > 0:",
+  "mutant": "if damage > 1:",
+  "now_line": 131,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G144": {
+  "file": "battle_engine.py",
+  "line": 126,
+  "original": "handle_quest_progress(meta, progress_battle_damage_count(\"battleDamage\", damage, friendlies[player_unit_id], baddies[enemy_unit_id]))",
+  "mutant": "handle_quest_progress(meta, progress_battle_damage_count(\"XXbattleDamageXX\", damage, friendlies[player_unit_id], baddies[enemy_unit_id]))",
+  "now_line": 133,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G286": {
+  "file": "battle_engine.py",
+  "line": 245,
+  "original": "a * reward_multiplier if a <= combat_replay_reward_minimum else max(a * reward_multiplier,",
+  "mutant": "a * reward_multiplier if a < combat_replay_reward_minimum else max(a * reward_multiplier,",
+  "now_line": 269,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G292": {
+  "file": "battle_engine.py",
+  "line": 247,
+  "original": "item_modifier = (lambda a: 0) if replaying else lambda a: a",
+  "mutant": "item_modifier = (lambda a: None) if replaying else lambda a: a",
+  "now_line": 271,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G354": {
+  "file": "battle_engine.py",
+  "line": 281,
+  "original": "elif params.get('name') == \"FleetName\":",
+  "mutant": "elif params.get('XXnameXX') == \"FleetName\":",
+  "now_line": 305,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G553": {
+  "file": "battle_engine.py",
+  "line": 413,
+  "original": "print(\"Survival AI fleet\" if enemy_fleet[\"status\"] == 4096 else \"Invader AI fleet\")",
+  "mutant": "print(\"Survival AI fleet\" if enemy_fleet[\"status\"] == 4097 else \"Invader AI fleet\")",
+  "now_line": 437,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G689": {
+  "file": "battle_engine.py",
+  "line": 484,
+  "original": "open_quests = [e[\"name\"] for e in session[\"quests\"] if e[\"complete\"] == False]",
+  "mutant": "open_quests = [e[\"name\"] for e in session[\"quests\"] if e[\"complete\"] == True]",
+  "now_line": 469,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G691": {
+  "file": "battle_engine.py",
+  "line": 485,
+  "original": "task = None",
+  "mutant": "task = \"\"",
+  "now_line": 470,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G733": {
+  "file": "battle_engine.py",
+  "line": 508,
+  "original": "if not has_battle() or (session[\"battle\"][0] is None and session[\"battle\"][1] is None and session[\"battle\"][2] is None):",
+  "mutant": "if not has_battle() or (session[\"battle\"][0] is None and session[\"battle\"][2] is None and session[\"battle\"][2] is None):",
+  "now_line": 532,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G786": {
+  "file": "battle_engine.py",
+  "line": 546,
+  "original": "fleet_name = \"fleet1_\" + str(get_zid())",
+  "mutant": "fleet_name = \"XXfleet1_XX\" + str(get_zid())",
+  "now_line": 570,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G864": {
+  "file": "battle_engine.py",
+  "line": 605,
+  "original": "elif defender_type in chain.get('-poor', '').split(','):",
+  "mutant": "elif defender_type in chain.get('-poor', 'XXXX').split(','):",
+  "narrow": "gone"
+ },
+ "G1012": {
+  "file": "battle_engine.py",
+  "line": 744,
+  "original": "campaign[\"mastery\"][battle_context.map_name] = 0",
+  "mutant": "campaign[\"mastery\"][battle_context.map_name] = 1",
+  "now_line": 774,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G1050": {
+  "file": "battle_engine.py",
+  "line": 767,
+  "original": "if not has_battle_context() or not session[\"battle\"][3].replaying:",
+  "mutant": "if  has_battle_context() or not session[\"battle\"][3].replaying:",
+  "now_line": 781,
+  "narrow": "killed",
+  "narrow_detail": "FAILED test/battle_turn_test.py::test_hit_rewards_follow_the_client - TypeErr..."
+ },
+ "G1051": {
+  "file": "battle_engine.py",
+  "line": 767,
+  "original": "if not has_battle_context() or not session[\"battle\"][3].replaying:",
+  "mutant": "if not has_battle_context() or  session[\"battle\"][3].replaying:",
+  "now_line": 781,
+  "narrow": "killed",
+  "narrow_detail": "FAILED test/battle_turn_test.py::test_turns_follow_the_client - TypeError: un..."
+ },
+ "G1054": {
+  "file": "battle_engine.py",
+  "line": 767,
+  "original": "if not has_battle_context() or not session[\"battle\"][3].replaying:",
+  "mutant": "if not has_battle_context() and not session[\"battle\"][3].replaying:",
+  "now_line": 781,
+  "narrow": "killed",
+  "narrow_detail": "FAILED test/battle_turn_test.py::test_turns_follow_the_client - TypeError: un..."
+ },
+ "G1257": {
+  "file": "battle_engine.py",
+  "line": 902,
+  "original": "targeted = False",
+  "mutant": "targeted = None",
+  "now_line": 932,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G1298": {
+  "file": "battle_engine.py",
+  "line": 920,
+  "original": "valid_consumables = [c for c in consumables if \"-secondary\" not in c and \\",
+  "mutant": "valid_consumables = [c for c in consumables if \"XX-secondaryXX\" not in c and \\",
+  "now_line": 950,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G1310": {
+  "file": "battle_engine.py",
+  "line": 922,
+  "original": "(damaged or c[\"consumable\"].get(\"-target\") == 'enemy' or c[\"consumable\"].get(\"-target\") == 'enemy' or int(c[\"consumable\"].get(\"-di\",\"0\")) >= 0) and \\",
+  "mutant": "(damaged or c[\"consumable\"].get(\"-target\") == 'enemy' or c[\"consumable\"].get(\"-target\") == 'XXenemyXX' or int(c[\"consumable\"].get(\"-di\",\"0\")) >= 0) and \\",
+  "now_line": 952,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G1364": {
+  "file": "battle_engine.py",
+  "line": 950,
+  "original": "active_consumables.append(({\"consumable\": {}}, (\"AI tried\", None), -1))",
+  "mutant": "active_consumables.append(({\"XXconsumableXX\": {}}, (\"AI tried\", None), -1))",
+  "now_line": 980,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G1379": {
+  "file": "battle_engine.py",
+  "line": 956,
+  "original": "print((\"Not c\" if cast_chance >= cast_percent else \"C\") + \"asting secondary power\", cast_chance, \">=\", cast_percent)",
+  "mutant": "print((\"Not c\" if cast_chance >= cast_percent else \"C\") + \"asting secondary power\", cast_chance, \"XX>=XX\", cast_percent)",
+  "now_line": 986,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G1486": {
+  "file": "battle_engine.py",
+  "line": 1056,
+  "original": "assign_consumable_response = {\"errorType\": 0, \"userId\": 1, \"metadata\": meta,",
+  "mutant": "assign_consumable_response = {\"errorType\": 0, \"userId\": 1, \"XXmetadataXX\": meta,",
+  "now_line": 1096,
+  "narrow": "survived",
+  "narrow_detail": ""
+ },
+ "G1509": {
+  "file": "battle_engine.py",
+  "line": 1079,
+  "original": "if damage > 0 and is_shielded((\"ally\" if ally else \"enemy\",targeted_unit), active_consumables) == True:",
+  "mutant": "if damage > 1 and is_shielded((\"ally\" if ally else \"enemy\",targeted_unit), active_consumables) == True:",
+  "now_line": 1120,
+  "narrow": "survived",
+  "narrow_detail": ""
+ }
+}

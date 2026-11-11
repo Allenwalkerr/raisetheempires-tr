@@ -434,6 +434,32 @@ def test_a_building_that_is_not_a_unit_maker_gives_no_unit(server, on):
     assert obj(stored(server, sid), WH_ID).get("items", {}) == {}
 
 
+@pytest.mark.parametrize("reference_item", [None, AIR_UNIT])  # idle, or making another unit
+def test_a_barracks_gives_only_the_unit_it_has_made(server, on, reference_item):
+    """WarehouseHoverManager.objectValidForStorage: the drop is the unit the building has ready (its referenceItem).
+    An idle barracks or one with another unit gives none, and its state stays."""
+    barracks = {"id": BARRACKS_ID, "itemName": name("Z11"), "position": "20,20,0", "referenceItem": reference_item,
+                "state": "10", "lastUpdated": 0}
+    client, sid = make_save(server, objects=[warehouse(ARMY, WH_ID), barracks])
+
+    batch(client, add(ARMY_UNIT, ARMY, WH_ID, facid=BARRACKS_ID, source=SOURCE_BUILDING))
+
+    save = stored(server, sid)
+    assert obj(save, WH_ID).get("items", {}) == {}
+    assert (obj(save, BARRACKS_ID)["state"], obj(save, BARRACKS_ID)["referenceItem"]) == ("10", reference_item)
+
+
+def test_the_le_factory_without_the_parts_gives_no_unit(server, on):
+    """LEUnitPartsGather.canFinish: a factory unit needs all its parts; with none in the inventory there is no unit."""
+    assert ITEMS["LEF1"].get("name")
+    factory = {"id": BARRACKS_ID, "itemName": name("LEF1"), "position": "20,20,0", "referenceItem": None, "state": "0"}
+    client, sid = make_save(server, objects=[warehouse(ARMY, WH_ID), factory])
+
+    batch(client, add(ARMY_UNIT, ARMY, WH_ID, facid=BARRACKS_ID, source=SOURCE_BUILDING))
+
+    assert obj(stored(server, sid), WH_ID).get("items", {}) == {}
+
+
 def test_a_unit_moved_from_one_warehouse_to_another(server, on):
     """GMWarehouseObjectPlace sets the hover source to the warehouse it takes the unit from (facid), removeFromSource
     = WarehouseComponent.remove; the drop adds it to the other one."""

@@ -129,7 +129,8 @@ TASK_UNITS = "countUnitsPlacedInDepot"
 TASK_UPGRADED = "countDepotsUpgraded"
 LE_FACTORY = "LEF1"
 
-# the three gift quests are started by this module only (like defense_tower.GIFT_QUESTS)
+# the three gift quests are started by this module only (like defense_tower.GIFT_QUESTS). Also with the flag off: a
+# save that holds the depot experiments gets no warehouse it could not use (the steps need the flag)
 quest_engine.gated_quests.update(GIFT_QUESTS)
 
 
@@ -292,8 +293,11 @@ def _take_from_source(source, facid, itemid, code, unit, meta):
         if building_item is None:
             return False
         if building_item.get("-code") == LE_FACTORY:
-            le_factory.factory_build(unit["-name"])
+            if not le_factory.factory_build(unit["-name"]):  # the factory takes the parts, else there is no unit
+                return False
         elif building_item.get("-makesDepotStorableItems") == "true":
+            if building.get("referenceItem") not in (code, unit.get("-name")):  # the unit it has made, ready
+                return False
             # the collect click, whose setState the client did not send (see the docstring)
             click_next_state(True, building["id"], meta, "setState", None, cancel=None)
             building["referenceItem"] = None

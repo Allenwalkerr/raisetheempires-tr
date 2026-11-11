@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Coverage for state_machine.py: 75%</title>
+    <title>Coverage for state_machine.py: 76%</title>
     <link rel="icon" sizes="32x32" href="favicon_32_cb_c827f16f.png">
     <link rel="stylesheet" href="style_cb_4667309f.css" type="text/css">
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -12,7 +12,7 @@
     <div class="content">
         <h1>
             <span class="text">Coverage for </span><b>state_machine.py</b>:
-            <span class="pc_cov">75%</span>
+            <span class="pc_cov">76%</span>
         </h1>
         <aside id="help_panel_wrapper">
             <input id="help_panel_state" type="checkbox">
@@ -54,8 +54,8 @@
             </div>
         </aside>
         <h2>
-            <span class="text">210 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">157<span class="text"> run</span></button>
+            <span class="text">222 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">169<span class="text"> run</span></button>
             <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">53<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
         </h2>
@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="titan_lab_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.2">coverage.py v7.17.2</a>,
-            created at 2026-11-11 05:23 +0000
+            created at 2026-11-11 05:37 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -389,6 +389,25 @@
     <p class="run run2"><span class="n"><a id="t307" href="#t307">307</a></span><span class="t">                      <span class="op">]</span> <span class="key">if</span> <span class="nam">int</span><span class="op">(</span><span class="nam">decrement</span><span class="op">.</span><span class="nam">split</span><span class="op">(</span><span class="str">&#x27;|&#x27;</span><span class="op">)</span><span class="op">[</span><span class="num">0</span><span class="op">]</span><span class="op">)</span> <span class="op">!=</span> <span class="num">0</span><span class="op">]</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t308" href="#t308">308</a></span><span class="t">    <span class="key">if</span> <span class="nam">log_costs</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t309" href="#t309">309</a></span><span class="t">        <span class="nam">print</span><span class="op">(</span><span class="str">&quot;Costs:&quot;</span><span class="op">,</span> <span class="nam">log_costs</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t310" href="#t310">310</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t311" href="#t311">311</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t312" href="#t312">312</a></span><span class="t"><span class="key">def</span> <span class="nam">object_state_machine</span><span class="op">(</span><span class="nam">world_object</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t313" href="#t313">313</a></span><span class="t">    <span class="str">&quot;&quot;&quot;The state machine of a world object with its item&#x27;s defines, and the item.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t314" href="#t314">314</a></span><span class="t">    <span class="nam">item</span> <span class="op">=</span> <span class="nam">lookup_item_by_name</span><span class="op">(</span><span class="nam">world_object</span><span class="op">[</span><span class="str">&quot;itemName&quot;</span><span class="op">]</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t315" href="#t315">315</a></span><span class="t">    <span class="nam">values</span> <span class="op">=</span> <span class="nam">item</span><span class="op">[</span><span class="str">&#x27;stateMachineValues&#x27;</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t316" href="#t316">316</a></span><span class="t">    <span class="key">return</span> <span class="nam">lookup_state_machine</span><span class="op">(</span><span class="nam">values</span><span class="op">[</span><span class="str">&#x27;-stateMachineName&#x27;</span><span class="op">]</span><span class="op">,</span> <span class="nam">values</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&#x27;define&#x27;</span><span class="op">,</span> <span class="op">[</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">,</span> <span class="nam">item</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t317" href="#t317">317</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t318" href="#t318">318</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t319" href="#t319">319</a></span><span class="t"><span class="key">def</span> <span class="nam">set_object_state</span><span class="op">(</span><span class="nam">world_object</span><span class="op">,</span> <span class="nam">state_id</span><span class="op">,</span> <span class="nam">step</span><span class="op">,</span> <span class="nam">meta</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t320" href="#t320">320</a></span><span class="t">    <span class="str">&quot;&quot;&quot;A state the client set itself (not by a click): like click_next_state, the new state, its time, and the</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t321" href="#t321">321</a></span><span class="t"><span class="str">    quests that count or finish states.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t322" href="#t322">322</a></span><span class="t">    <span class="nam">state_machine</span><span class="op">,</span> <span class="nam">item</span> <span class="op">=</span> <span class="nam">object_state_machine</span><span class="op">(</span><span class="nam">world_object</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t323" href="#t323">323</a></span><span class="t">    <span class="nam">previous</span> <span class="op">=</span> <span class="nam">lookup_state</span><span class="op">(</span><span class="nam">state_machine</span><span class="op">,</span> <span class="nam">world_object</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;state&quot;</span><span class="op">,</span> <span class="num">0</span><span class="op">)</span><span class="op">,</span> <span class="nam">world_object</span><span class="op">,</span> <span class="key">False</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t324" href="#t324">324</a></span><span class="t">    <span class="nam">world_object</span><span class="op">[</span><span class="str">&quot;state&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="nam">int</span><span class="op">(</span><span class="nam">state_id</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t325" href="#t325">325</a></span><span class="t">    <span class="nam">world_object</span><span class="op">[</span><span class="str">&quot;lastUpdated&quot;</span><span class="op">]</span> <span class="op">=</span> <span class="nam">datetime</span><span class="op">.</span><span class="nam">now</span><span class="op">(</span><span class="op">)</span><span class="op">.</span><span class="nam">timestamp</span><span class="op">(</span><span class="op">)</span> <span class="op">*</span> <span class="num">1000</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t326" href="#t326">326</a></span><span class="t">    <span class="nam">new</span> <span class="op">=</span> <span class="nam">lookup_state</span><span class="op">(</span><span class="nam">state_machine</span><span class="op">,</span> <span class="nam">state_id</span><span class="op">,</span> <span class="nam">world_object</span><span class="op">,</span> <span class="key">False</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t327" href="#t327">327</a></span><span class="t">    <span class="nam">reference</span> <span class="op">=</span> <span class="nam">world_object</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;referenceItem&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t328" href="#t328">328</a></span><span class="t">    <span class="nam">handle_world_state_change</span><span class="op">(</span><span class="nam">meta</span><span class="op">,</span> <span class="nam">new</span><span class="op">,</span> <span class="nam">state_machine</span><span class="op">,</span> <span class="nam">item</span><span class="op">,</span> <span class="nam">step</span><span class="op">,</span> <span class="nam">previous</span><span class="op">,</span> <span class="nam">reference</span><span class="op">,</span> <span class="nam">reference</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
@@ -398,7 +417,7 @@
             <a class="nav" href="titan_lab_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.2">coverage.py v7.17.2</a>,
-            created at 2026-11-11 05:23 +0000
+            created at 2026-11-11 05:37 +0000
         </p>
     </div>
 </footer>

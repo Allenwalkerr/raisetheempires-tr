@@ -560,6 +560,80 @@ def test_accepted_help_clears_the_rock(server):
     assert player(after)["energy"] == player(before)["energy"]
 
 
+TOWN_HALL_ID = 990003
+TOWN_HALL_MACHINE = next(e for e in XML.find("stateMachines").findall("stateMachine")
+                         if e.get("name") == ITEMS["C01"].find("stateMachineValues").get("stateMachineName"))
+MATURING = next(e for e in TOWN_HALL_MACHINE.findall("state") if e.get("visitorHelpType") == "speedup")
+
+
+def town_hall_save(server, started, help_requests):
+    """A Town Hall (C01) in its maturing state (SimpleAuto, a BehaviorState with a timer), started that many ms ago."""
+    def edit(user_object):
+        world_objects(user_object).append({"id": TOWN_HALL_ID, "itemName": ITEMS["C01"].get("name"),
+                                           "position": "40,40,0", "referenceItem": None,
+                                           "state": int(MATURING.get("stateName")), "lastUpdated": started})
+        user_object["visitorHelpRequests"] = help_requests
+    return player_save(server, edit)
+
+
+def town_hall(save):
+    return next(e for e in save["user_object"]["userInfo"]["world"]["objects"] if e["id"] == TOWN_HALL_ID)
+
+
+def test_the_speedup_help_is_a_fifth_of_the_town_halls_day():
+    assert (MATURING.get("stateName"), MATURING.get("duration"), MATURING.get("autoNext")) == ("8", "1d", "9")
+    assert next(XML.iter("gamesettings")).get("friendVisitSpeedupAmountPercent") == "0.20"
+
+
+def test_accepted_speedup_help_leaves_the_timer_to_the_clients_speedup(server):
+    """BehaviorState.onVisitorHelpRedeemed: a visitorHelpType "speedup" state with a timer is not clicked; the
+    client speeds it up (performSpeedup) and sends TVisitorHelpSpeedup, which moves the timer's start back by
+    friendVisitSpeedupAmountPercent of the state's duration (ServerTimeProgressionHelper.setProgress)."""
+    started = (time.time() - 3600) * 1000  # one hour into the day
+    client, sid, _ = town_hall_save(server, started, {"12345": str(TOWN_HALL_ID)})
+
+    answers = batch(client, ("VisitorService.accept", ["12345"]),
+                    ("WorldService.performAction", ["visitorSpeedup", {"id": TOWN_HALL_ID, "position": "40,40,0",
+                                                                       "itemName": ITEMS["C01"].get("name")},
+                                                    {"neighborID": "12345", "elapsed": 3600000}]))
+
+    assert [a["errorType"] for a in answers] == [0, 0]
+    hall = town_hall(stored(server, sid))
+    assert hall["state"] == int(MATURING.get("stateName"))  # still maturing: 1 h + 20 % of 24 h < 24 h
+    assert hall["lastUpdated"] == pytest.approx(started - 0.20 * 24 * 3600 * 1000)
+
+
+def test_no_more_speedup_once_the_time_is_up(server):
+    """Started 20 h ago: the first 20 % of the day takes the timer past its end, so the client moves on to the mature
+    state (the server when the object is next used); a second speedup then finds no running timer."""
+    started = (time.time() - 20 * 3600) * 1000
+    client, sid, _ = town_hall_save(server, started, {})
+    speedup = ("WorldService.performAction", ["visitorSpeedup", {"id": TOWN_HALL_ID, "position": "40,40,0",
+                                                                 "itemName": ITEMS["C01"].get("name")},
+                                              {"neighborID": "12345", "elapsed": 0}])
+
+    answers = batch(client, speedup, speedup)
+
+    assert [a["errorType"] for a in answers] == [0, 0]
+    assert town_hall(stored(server, sid))["lastUpdated"] == pytest.approx(started - 0.20 * 24 * 3600 * 1000)
+
+
+def test_accepted_help_on_a_finished_timer_is_a_click(server):
+    """The maturing day is over: the client is in the mature state (visitorHelpType tax, a SimpleClickState), so
+    accepting the help collects it like the owner's click: 10 harvesting, then 8 maturing again."""
+    client, sid, _ = town_hall_save(server, (time.time() - 25 * 3600) * 1000, {"12345": str(TOWN_HALL_ID)})
+    harvesting = next(e for e in TOWN_HALL_MACHINE.findall("state") if e.get("label") == "harvesting")
+    before = stored(server, sid)
+
+    answers = batch(client, ("VisitorService.accept", ["12345"]))
+
+    assert answers[0]["errorType"] == 0
+    after = stored(server, sid)
+    assert resources(after)["coins"] == resources(before)["coins"] + int(harvesting.get("coins")) == \
+        resources(before)["coins"] + 1000
+    assert str(town_hall(stored(server, sid))["state"]) == MATURING.get("stateName")  # 9 -> 10 -> 8, a new day
+
+
 def test_declined_help_changes_only_the_requests(server):
     client, sid, _ = rock_save(server, {"12345": str(ROCK_ID), "678": str(ROCK_ID)})
     before = stored(server, sid)

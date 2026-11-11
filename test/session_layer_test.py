@@ -621,3 +621,70 @@ def test_one_crash_log_editor_at_a_time(monkeypatch):
     [log_file] = [handler.baseFilename for handler in logging.getLogger().handlers
                   if isinstance(handler, logging.handlers.WatchedFileHandler)]
     assert [os.path.abspath(kwargs["filename"]) for kwargs in opened] == [log_file, log_file]
+
+
+def test_the_migration_backup_holds_the_save_as_it_was_loaded(server, monkeypatch, tmp_path):
+    """initUser changes the save before it migrates (it empties the fleets, refills the upgrade blueprints B01 to 20),
+    the backup of the migration is the save as the player left it: fleet F1 and 3 blueprints."""
+    monkeypatch.setattr(empires_server, "get_saves", lambda: [])
+    monkeypatch.setattr(empires_server.quest_trees, "_spots_file", lambda: str(tmp_path / "quest_tree_spots.json"))
+    user_object = copy.deepcopy(INIT_USER)
+    user_object["userInfo"]["player"]["inventory"]["items"]["B01"] = 3
+    del user_object["experiments"]["empire_mech_lab_master"]  # a 0.08a preview save: migrated
+    client, sid = new_save(server, user_object=user_object, quests=[], save_version="0.08a", fleets={"F1": []})
+    answers = batch(client, ("UserService.initUser", ["", 0]))
+
+    assert answers[0]["errorType"] == 0
+    [(backup_id, info)] = save_engine.list_backups({"session_id": sid})
+    assert info["message"] == "Update to 0.08a full"
+    backup = save_engine.load_backup({"session_id": sid}, backup_id)
+    assert backup["fleets"] == {"F1": []}
+    assert backup["user_object"]["userInfo"]["player"]["inventory"]["items"]["B01"] == 3
+    assert stored(server, sid)["user_object"]["userInfo"]["player"]["inventory"]["items"]["B01"] == 20
+
+
+def write_files_in_a_call(server, monkeypatch, tmp_path, fail):
+    """One addFleet call that writes the three files of bot_empires, event_buildings and quest_trees, and then fails or
+    not. Returns the answer and what is in the files afterwards (None for a file that isn't there)."""
+    paths = {"bots": tmp_path / "bot_empires.json", "event": tmp_path / "event_buildings.json",
+             "spots": tmp_path / "quest_tree_spots.json"}
+    monkeypatch.setattr(empires_server.bot_empires, "STATE_PATH", str(paths["bots"]))
+    monkeypatch.setattr(empires_server.event_buildings, "_state_file", lambda: str(paths["event"]))
+    monkeypatch.setattr(empires_server.quest_trees, "_spots_file", lambda: str(paths["spots"]))
+    monkeypatch.setattr(empires_server.quest_trees, "hook_spots", lambda world: [(3, 4)])
+    uid = empires_server.bot_empires.bots()[0]["uid"]
+
+    def write_and_maybe_fail(param):
+        bot = empires_server.bot_empires.find_save(uid)
+        bot["user_object"]["pvp"]["invaders"]["u1"] = {"status": 1}
+        empires_server.bot_empires.store_save(bot)
+        empires_server.event_buildings._write_file("volcano", "2026-01-02")
+        empires_server.quest_trees.remember_hook_spots({})
+        if fail:
+            raise RuntimeError("call fails")
+        return {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0}, "data": []}
+
+    monkeypatch.setattr(empires_server, "add_fleet_response", write_and_maybe_fail)
+    client, sid = new_save(server, user_object=copy.deepcopy(INIT_USER), quests=[], fleets={})
+    answers = batch(client, ("WorldService.addFleet", [fleet("first")]))
+    files = {name: json.loads(path.read_text()) if path.exists() else None for name, path in paths.items()}
+    return uid, answers, files
+
+
+def test_files_written_by_a_call_that_fails_are_not_written(server, monkeypatch, tmp_path):
+    """The call's changes to the save are undone when it fails, so must be the bot state (invaders), the running
+    event and the mini series spots, which are kept in files."""
+    uid, answers, files = write_files_in_a_call(server, monkeypatch, tmp_path, fail=True)
+
+    assert [answer["errorType"] for answer in answers] == [empires_server.CALL_FAILED]
+    assert files == {"bots": None, "event": None, "spots": None}
+
+
+def test_files_written_by_a_call_that_works_are_written(server, monkeypatch, tmp_path):
+    """The same call without the error: the three files are written when the call ends."""
+    uid, answers, files = write_files_in_a_call(server, monkeypatch, tmp_path, fail=False)
+
+    assert [answer["errorType"] for answer in answers] == [0]
+    assert files == {"bots": {str(uid): {"invaders": {"u1": {"status": 1}}}},
+                     "event": {"event": "volcano", "start": "2026-01-02"},
+                     "spots": [[3, 4]]}

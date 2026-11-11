@@ -1,5 +1,25 @@
 # Devir: son durum ve sıradaki işler
 
+## 00. Son durum (11 Kasım 2026, PR #24'e kadar) — önce bunu oku
+
+Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları günceller. Bir maddenin "açık" görünüp burada yapıldı
+denmesi, burada yazanın geçerli olduğu anlamına gelir.
+
+**Bu oturumda birleşenler:** yol bedeli (PR #20), Elçilik kalkanı (PR #21), ziyaretçi hızlandırması %20 (PR #22),
+işgale karşı mürettebat alımı (PR #23), pazara birim koyma (PR #24), üretim süresini kısaltan araştırmalar (PR #18).
+
+**Gerçekten açık kalanlar:**
+- Kullanıcının bilgisayarında (bulutta yapılamaz): kaydı yedekle (`TurkceOyun\yedekle.py`), kurulumu son `main`'e
+  güncelle, oyunda dene (yol bedeli, kalkan, ziyaretçi hızlandırması, pazar, `--mayhem` ile Kuzgun Saldırısı, etkinlikler),
+  Natlies'e söz verilen kurulum paketi denemesi (`tur3/inceleme/OZET.md`).
+- Düşük önemli kod işleri (bkz. `DENETIM.md` §7): CEK-07 (silinen kaydın yedeği arayüzden geri getirilemiyor, silme GET),
+  CEK-12 (bot/etkinlik/görev ağacı dosya yazımları başarısız çağrıda geri alınmıyor), CEK-15 (geçiş yedeği değişiklikten
+  sonra alınıyor), YC-03 (başka kayda yazım o kaydın kilidini almıyor), Ödül Merkezi soğuma süresi sunucuda denetlenmiyor (istemci zaten engelliyor).
+- Doğrulandı, değişiklik gerekmedi: Titan Laboratuvarı'nda kazanınca 3 parça istemcide yalnızca yerel ekleniyor
+  (`BattleMechlab.showWonPopup`), sunucu da bir kez ekliyor.
+- Karar verildi: parası yetmeyen satın almada sunucu istemci gibi davranıyor (kontrol yok); olduğu gibi kalıyor.
+- Yapılacak bir şey yok: CEK-13 (istemcinin kendi eksiği), `/wipe_session` POST ve 500 sayfası (dayanak yok).
+
 ## 0. Güncel durum (10 Kasım 2026) — önce bunu oku
 
 Aşağıdaki §1-§6, 6 Kasım'daki durumdur; bu bölüm onu günceller.
@@ -21,14 +41,14 @@ Aşağıdaki §1-§6, 6 Kasım'daki durumdur; bu bölüm onu günceller.
 - **§3.3 genişleme bedeli: yapıldı** (PR #3 ve PR #4).
 - **Açık:**
   - §3.3'teki diğer maddeler:
-    - **Pazara birim koyma:** bilerek yapılmadı. Ayrıntı:
+    - **Pazara birim koyma:** yapıldı (PR #24). Ayrıntı:
       - İstemcide iki tür var: `resource` ve `buildable`.
       - Bir `buildable` sipariş, önce adadaki boştaki birimleri dünya nesnesinin `unit` alanında 2 (`UNIT_IN_MARKET`) olarak kilitliyor, kalanı envanterden alıyor (`MarketHost.removeInventoryItem` / `updateWorldUnits`).
       - Filodaki birimler de istemcide kilitli sayılıyor, ama bu kayıttan değil filo listesinden birim koduna göre kuruluyor (`Fleet.modifyUnitInventory`). Sunucu yanlış birimi seçerse F5'ten sonra karışabilir.
       - Çevrimdışı satış yok (`TMarketBuy` yalnızca ziyaretçinin akışı). Pazar yalnızca park yeri; fayda düşük, risk yüksek.
-      - **`pazar-birim` dalında yapıldı:** `add` önce adadaki boştaki birimleri (`data.unit` yok) `data.unit = 2` yapıyor, kalanı envanterden düşüyor (yalnızca yetiyorsa, istemci gibi); `remove` önce pazarda tutulan ada birimlerini bırakıyor, kalanı envantere ekliyor. İstemci F5'ten sonra kilidi yalnızca `data.unit`'ten kuruyor (`WorldUnitComponent.<init>` / `onAdd`).
+      - **Yapıldı (PR #24):** `add` önce adadaki boştaki birimleri (`data.unit` yok) `data.unit = 2` yapıyor, kalanı envanterden düşüyor (yalnızca yetiyorsa, istemci gibi); `remove` önce pazarda tutulan ada birimlerini bırakıyor, kalanı envantere ekliyor. İstemci F5'ten sonra kilidi yalnızca `data.unit`'ten kuruyor (`WorldUnitComponent.<init>` / `onAdd`).
       - Bilinen sınır: aynı oturumda filoya adadan birim alınıp (`Fleet.modifyUnitInventory`, kaydedilmiyor) sonra pazara birim konursa, envanter/ada bölüşümü istemcidekinden biraz farklı olabilir; toplam aynı. Oyunda denenmeli.
-    - **Parası yetmeyen satın alma:** kullanıcının kararı.
+    - **Parası yetmeyen satın alma:** olduğu gibi kalıyor (istemci de kontrol etmiyor).
   - Mega dizilerin `maxPlays`'i: istemci uygulamıyor (yalnızca mini dizilerde `QuestTree.validForRestarting`), yapılacak bir şey yok.
   - Etkinliklerin çoğu oyunda bir kez denenmeli (`tur3/etkinlik/OZET.md`).
   - §3.4 (kullanıcının bilgisayarında).
@@ -39,14 +59,14 @@ Aşağıdaki §1-§6, 6 Kasım'daki durumdur; bu bölüm onu günceller.
   - kayıt: 148 bozma yeniden ölçüldü, 3 test (PR #9).
 - **Etkinlik günü:** sunucu artık UTC'ye göre sayıyor, istemci gibi (PR #7).
 - **Para işleyicileri denetimi** (13 çağrı + yollar, istemciyle karşılaştırıldı):
-  - `yol-bedeli` dalı: yeni yol parçası 20 altın düşüyor (`RoadTileSetManager.addSegmentHelper` -> `TRoadBuy(liste, adet > 0)` + `Player.buyItem(Road)`, adet 1). Temizleme (`adet 0`), taşıma ve satış bedava. Önceden yol bedavaydı, F5'te altın geri geliyordu.
+  - PR #20: yeni yol parçası 20 altın düşüyor (`RoadTileSetManager.addSegmentHelper` -> `TRoadBuy(liste, adet > 0)` + `Player.buyItem(Road)`, adet 1). Temizleme (`adet 0`), taşıma ve satış bedava. Önceden yol bedavaydı, F5'te altın geri geliyordu.
   - Uyuşanlar: buyFullHeal, multiHarvest, unitUnlock, purchaseUnlock, unlockResource, spend, buyQuestRestartTask, removeExpiredInventory, purchaseContractUnlock, purchaseEnergyRefill.
   - Kapalı deneylerle gelmeyenler: buyRewardItem (`empire_quest_reward_buy`), upgradeResearchBuilding (çağıranı yok), reviveUnits, buyBack, buyUnlimitedEnergy.
   - Savaşta kendi gücünü kullanmak (N83 dahil) envanterden 1 düşüyor: istemcide `Fleet.useConsumable` -> `Player.removeInventoryItem`, sunucuda `quest_engine.progress_useGeneral_consumable` (zaten vardı; ikinci kez düşürmeyin).
-  - `kalkan-kaydi` dalı: Elçilik kalkanı (`pvp_immunity.py`). `immunityStart` kalkanı kaydediyor (`pvp.immunity = {expTS: şimdi + 18s, hIDs: [uid]}`), `immunityExtend` 3 nakit düşüp `"-1"` ekliyor (`PVPManager.startImmunity` / `extendImmunity`). Önceden ikisi de boştu: F5'te kalkan kayboluyor, nakit geri geliyordu. Bina Q1093 (7. seviye) ile geliyor. Süresi dolunca sıradakine geçişi (`updateImmunity`) istemci yapıyor; sunucu bunu taklit etmiyor (çevrimdışıyken dolarsa yeni süre girişten sayılır, oyuncu lehine küçük fark).
-  - Boş cevap alan diğer 7 satın alma (energizerSetup, purchaseAmmoRefill, buyMOTDItem, reviveAllies, unitDropSwitchUnit, bookmarksDailySpin) sunucunun açmadığı deneylere ya da göndermediği verilere bağlı, oyunda gelmiyor. `buyCrewRepelPosition` yalnızca başka bir yerel kayıt adanı işgal ederse gelir; `mursettebat-alimi` dalında yapıldı: 1 nakit (`PVPFriendAssist` için `crewCostTemplate` yok, `getCrewTemplateCost` varsayılanı) ve `pvp.invaders["u"+uid].hIDs` içindeki ilk boş yuvaya `"-1"`. İstemci tıklanan yuvayı gönderiyor ama sunucuya sırası gelmiyor; sayı aynı, yalnızca yuvanın yeri farklı olabilir.
+  - PR #21: Elçilik kalkanı (`pvp_immunity.py`). `immunityStart` kalkanı kaydediyor (`pvp.immunity = {expTS: şimdi + 18s, hIDs: [uid]}`), `immunityExtend` 3 nakit düşüp `"-1"` ekliyor (`PVPManager.startImmunity` / `extendImmunity`). Önceden ikisi de boştu: F5'te kalkan kayboluyor, nakit geri geliyordu. Bina Q1093 (7. seviye) ile geliyor. Süresi dolunca sıradakine geçişi (`updateImmunity`) istemci yapıyor; sunucu bunu taklit etmiyor (çevrimdışıyken dolarsa yeni süre girişten sayılır, oyuncu lehine küçük fark).
+  - Boş cevap alan diğer 7 satın alma (energizerSetup, purchaseAmmoRefill, buyMOTDItem, reviveAllies, unitDropSwitchUnit, bookmarksDailySpin) sunucunun açmadığı deneylere ya da göndermediği verilere bağlı, oyunda gelmiyor. `buyCrewRepelPosition` yalnızca başka bir yerel kayıt adanı işgal ederse gelir; PR #23 ile yapıldı: 1 nakit (`PVPFriendAssist` için `crewCostTemplate` yok, `getCrewTemplateCost` varsayılanı) ve `pvp.invaders["u"+uid].hIDs` içindeki ilk boş yuvaya `"-1"`. İstemci tıklanan yuvayı gönderiyor ama sunucuya sırası gelmiyor; sayı aynı, yalnızca yuvanın yeri farklı olabilir.
 - **13 Kasım:**
-  - PR #16: bina satışı altın veriyor (`GameItem.sellPrice`), hızlandırma nakit alıyor (`SpeedupItem.cash`: işin `speedUp` eşyası varsa geçen süre payına göre, yoksa `<speedups>` tablosundan kalan süreye göre). Açık: süre kısaltan araştırmalar (`WorldUpgradeManager.getModifiedDuration`) sunucuda hesaba katılmıyor.
+  - PR #16: bina satışı altın veriyor (`GameItem.sellPrice`), hızlandırma nakit alıyor (`SpeedupItem.cash`: işin `speedUp` eşyası varsa geçen süre payına göre, yoksa `<speedups>` tablosundan kalan süreye göre). Süre kısaltan araştırmalar (`WorldUpgradeManager.getModifiedDuration`) PR #18 ile hesaba katılıyor.
   - Sunucudaki eski "TODO" notları tarandı: savaşta güç satın alma, enerji doldurmada envanter ve mürettebat vergisi gerçek bir eksik değil (ayrıntı commit mesajında).
   - PR #13: CI'da sürüm işi dal başına sırayla çalışıyor. Art arda birleştirilen PR'ların derlemeleri aynı nightly sürümünü silip yeniden oluşturuyordu; biri diğerinin yüklediğini silince HTTP 404 oluyordu.
   - PR #14: parçalı bina nakitle bitirilince (`finishBuildable`) bitmiş kalıyor.
@@ -54,7 +74,7 @@ Aşağıdaki §1-§6, 6 Kasım'daki durumdur; bu bölüm onu günceller.
   - Sunucunun tanımadığı 20 dünya adımı incelendi.
     - 18'i sunucunun açmadığı deneylere bağlı, oyunda gelmiyor: çekiliş, Dünya Oyunları, savunma kulesi, depolar, sınırlı birim fabrikası, çiftlik kampı, mahalle, dalış alanı, zamanlı binalar, VR6.
     - `buy` başka oyuncunun pazarı için.
-    - `visitorSpeedup` (`ziyaretci-hizlandirma` dalı): yardım kabulünde `visitorHelpType="speedup"` olan ve süresi dolmamış işler (ev, tarla, sözleşme, araştırma, belediye…) artık bitirilmiyor; istemcinin ardından gönderdiği `visitorSpeedup` başlangıcı sürenin %20'si kadar geri çekiyor (`BehaviorState.performSpeedup`, `ServerTimeProgressionHelper.setProgress`). Önceden adım üçüncü parametre nesne olduğu için hataya düşüyordu. Yalnızca iki yerel kayıt arasında ziyaretle gelir.
+    - `visitorSpeedup` (PR #22): yardım kabulünde `visitorHelpType="speedup"` olan ve süresi dolmamış işler (ev, tarla, sözleşme, araştırma, belediye…) artık bitirilmiyor; istemcinin ardından gönderdiği `visitorSpeedup` başlangıcı sürenin %20'si kadar geri çekiyor (`BehaviorState.performSpeedup`, `ServerTimeProgressionHelper.setProgress`). Önceden adım üçüncü parametre nesne olduğu için hataya düşüyordu. Yalnızca iki yerel kayıt arasında ziyaretle gelir.
     - Not: `click_next_state(False, …)` (tıklamasız) süresi dolmamış işte `lastUpdated`'ı şimdiye çekiyor; zamanlayıcıyı sıfırlar. Yalnızca `speedUp` yolunda kullanılıyor (orada doğru), başka yerde kullanmayın.
     - Bir deney açılırsa kaydedilmesi gereken alanlar: savunma kulesi `defenseTowerExpTS`, LE fabrikası `lufEndDate` / `lufCodesLevelUnlocked`.
   - `upgradeBycyber` (Cyber/Amity süs yapıları): hava deposu (WHA1) deneyle kapalı, gelmiyor.
@@ -145,13 +165,13 @@ Natlies'in 3 yorumu (`save_engine.py`):
 > **Number of backups** (b9ccafe): `--max-backups=N` (default 20, `0` keeps all, documented in SERVERS.md). Backups now record whether they were made automatically (level ups) or on purpose (save editor, cheats, quest commands, seed, deprogress, patches, restores), and only automatic ones are pruned, so the level-85 XP cheat no longer pushes out a backup made before it. Backups from older backups.db files count as made on purpose.
 
 ### 3.3 Açık oyun hataları ve kararlar
-- **Genişleme satın alınınca bedel alınmıyor** (`buy_expansion_response`). İstemcinin yaptığı:
+- **Genişleme satın alınınca bedel alınmıyor:** yapıldı (PR #3, PR #4). Eski not:
   - `GMExpansion.buyExpansion`, önce `Player.buyItem(x01, useCash=false)` çağırıyor.
   - Bedel `ExpansionItem.getAmount(cost, scalar) = cost × scalar^n` (n = açık genişleme sayısı − başlangıç genişlemeleri): 5000 × 1,2^n altın ve 10 × 1,005^n xk01.
   - İşin içinde ayrıca `multiRequirementItemInfo` ve `m_discountInfo` (indirim) var; yuvarlama ve indirim doğrulanmadı.
   - Önerilen kod: `tur2/isleyici/try_fixes.py` → `pay_expansion`. Hata testleri: `tur2/isleyici/zz_server_bugs_test.py`.
-- **Parası yetmeyen satın alma.** Sunucu nakdi eksiye düşürebiliyor. İstemcinin `Player.buyItem`'ı da kontrol etmiyor; pazar arayüzü zaten ödenebilecek olanı gösteriyor. Değiştirmek istemciden farklı davranmak olur. Karar kullanıcının.
-- **Pazara birim koymak** `pazar-birim` dalında yapıldı (yukarıda).
+- **Parası yetmeyen satın alma (karar: olduğu gibi kalıyor).** Sunucu nakdi eksiye düşürebiliyor. İstemcinin `Player.buyItem`'ı da kontrol etmiyor; pazar arayüzü zaten ödenebilecek olanı gösteriyor. Değiştirmek istemciden farklı davranmak olur. Karar kullanıcının.
+- **Pazara birim koymak:** yapıldı (PR #24).
 - **`/wipe_session` POST** (denetim mutantı #113): dayanak bulunamadı, açık.
 - **500 sayfası** `It went wrong` metnini HTTP 200 ile döndürüyor. İstemcinin hangi durumu beklediği belli değil, değiştirilmedi.
 - **Sunucu dosyasında** hiç çalışmayan ~25 fonksiyon var: `tur2/isleyici/cov_with_uncovered.txt`.

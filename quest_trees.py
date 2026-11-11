@@ -26,7 +26,7 @@ from flask import session
 import mod_engine
 from game_settings import game_settings, lookup_item_by_code
 from quest_engine import lookup_quest, new_quest_with_sequels
-from save_engine import install_path, my_games_path
+from save_engine import install_path, my_games_path, after_call
 
 ASSET_ROOT = "assets/sol_assets_octdict/assets"
 MAX_ACTIVE_TREES = 1
@@ -329,11 +329,13 @@ def remember_hook_spots(world):
     """The client fetches gameSettings.xml before it logs in and without the session cookie, so the free spots of
     the island played last are kept in a file for the next time the settings are served."""
     spots = hook_spots(world)
-    try:
-        with open(_spots_file(), "w") as f:
-            json.dump(spots, f)
-    except OSError as error:
-        print("Could not store mini series spots", error)
+    def write():
+        try:
+            with open(_spots_file(), "w") as f:
+                json.dump(spots, f)
+        except OSError as error:
+            print("Could not store mini series spots", error)
+    after_call(write)  # in a call of the game: when it succeeds, like the rest of the call's changes
     return spots
 
 

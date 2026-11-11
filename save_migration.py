@@ -5,16 +5,29 @@ from quest_engine import handle_quest_progress
 from save_engine import create_backup
 
 
-def backup(message):
+def _backup(message, snapshot=None):
     """A backup before a migration step, if it can be made: a backups.db that can't be written (locked, disk full) must
     not stop the save game from loading."""
     try:
-        create_backup(message)
+        if snapshot is None:
+            create_backup(message)
+        else:
+            create_backup(message, snapshot)
     except Exception as error:
         print("WARNING: no backup", repr(message), error)
 
 
-def migrate(meta, version, target_version):
+def migrate(meta, version, target_version, original=None):
+    """`original` (save_engine.backup_snapshot, taken before anything changed the save game in this request) is what
+    the first backup holds; without it the first backup holds the save as it is when migrate starts."""
+    first_backup = [original]
+
+    def backup(message):
+        # the first backup is the save as it was before the request changed anything, the later ones the save after
+        # the steps before; a failed first backup is not tried again with the changed save
+        snapshot, first_backup[0] = first_backup[0], None
+        _backup(message, snapshot)
+
     if version == "0.02a" and version != target_version:
         backup("Update to 0.03a")  # quests and expansions are reset below
         for q in session["quests"]:

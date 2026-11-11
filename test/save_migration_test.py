@@ -238,3 +238,23 @@ def test_a_save_of_the_target_version_is_left_alone():
             save_migration.migrate({}, version, version)
             assert dict(session) == before, version
             assert backup_messages() == [], version
+
+
+def test_the_first_backup_holds_the_save_as_it_was_before_the_request_changed_it():
+    """migrate(..., original): the request changes the save before it migrates (initUser empties the fleets...), the
+    backup of the first step is the save as it was loaded (`original`), not the changed one. Hand-made: a fleet that
+    the request is going to remove, and the first backup must still have it."""
+    with app.test_request_context():
+        old_save("0.03a")
+        session["fleets"] = {"F1": ["U01,10,0,0,0"]}
+        original = save_engine.backup_snapshot()
+        session["fleets"] = {}  # what initUser does to the save before it migrates
+
+        save_migration.migrate({}, "0.03a", "0.05a", original)
+
+        [(newest_id, _), (first_id, _)] = save_engine.list_backups(session)
+        assert save_engine.load_backup(session, first_id)["fleets"] == {"F1": ["U01,10,0,0,0"]}
+        assert save_engine.load_backup(session, first_id)["save_version"] == "0.03a"
+        # the second step's backup is the save after the first step, as before
+        assert save_engine.load_backup(session, newest_id)["fleets"] == {}
+        assert save_engine.load_backup(session, newest_id)["save_version"] == "0.04a"

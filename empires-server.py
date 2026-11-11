@@ -30,7 +30,7 @@ if os.name == 'nt':
 
 from save_engine import db, save_database_uri, log_path, lookup_objects_save_by_position, get_all_sessions, \
     store_session, validate_save, InvalidSaveException, set_crash_log, my_games_path, install_path, base_path, \
-    move_nested_backups, list_backups, load_backup, convert_pickled_saves, defer_save_writes, \
+    move_nested_backups, list_backups, load_backup, convert_pickled_saves, defer_save_writes, backup_snapshot, \
     list_deleted_backups, load_deleted_backup, drop_backup, DELETE_BACKUP_MESSAGE
 from save_migration import migrate, is_0_08a_preview
 from builtins import print
@@ -1750,6 +1750,9 @@ def user_response():
         if move_nested_backups(session):
             session.modified = True
             print("Moved save game backups to the backup database")
+        # the save game as it was loaded: the migration backup holds this, not what the lines below have changed
+        needs_migration = session.get('save_version') != version or is_0_08a_preview(session.get('save_version'))
+        original = backup_snapshot() if needs_migration else None
         user = session['user_object']
         user["userInfo"]["player"]["uid"] = get_zid()
         if session.get('save_version') != version:
@@ -1763,6 +1766,7 @@ def user_response():
         meta = {"newPVE": 0, "QuestComponent": [e for e in session['quests'] if e["complete"] == False]}
 
     else:
+        original = None
         user = copy.deepcopy(init_user())
         print("initialized new")
         session['user_object'] = user
@@ -1868,7 +1872,7 @@ def user_response():
 
     if session.get('save_version') != version or is_0_08a_preview(session.get('save_version')):
         print("Trying migration")
-        migrate(meta, session.get('save_version'), version)
+        migrate(meta, session.get('save_version'), version, original)
 
     sleep(0.05)  # bugfix required delay for loading entire screen
 

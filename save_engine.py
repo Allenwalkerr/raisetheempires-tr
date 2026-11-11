@@ -148,9 +148,15 @@ def move_nested_backups(save):
     return True
 
 
-def create_backup(message):
+def backup_snapshot():
+    """A copy of the parts of the save game that a backup holds, as they are now."""
+    return copy.deepcopy({k: v for k, v in session.items() if k in BACKUP_KEYS})
+
+
+def create_backup(message, snapshot=None):
+    """Backs the save game up; `snapshot` (see backup_snapshot) backs up the save as it was when that was taken."""
     timestamp = datetime.now().timestamp()
-    backup = copy.deepcopy({k: v for k, v in session.items() if k in BACKUP_KEYS})
+    backup = copy.deepcopy(snapshot) if snapshot is not None else backup_snapshot()
     backup['replaced_on'] = timestamp
     backup['message'] = message
     store_backup(_save_id(session), backup)
@@ -271,17 +277,32 @@ def store_session(save):
         write_session(save)
 
 
+def after_call(action):
+    """Runs `action()` (a write to a file outside the save game) when the call of the game that is running succeeds,
+    and not at all if it fails; outside a call it runs at once."""
+    pending = g.get("pending_actions") if has_request_context() else None
+    if pending is not None:
+        pending.append(action)
+    else:
+        action()
+
+
 @contextmanager
 def defer_save_writes():
-    """Other save games written in this block are written when it ends without an error, and not at all if it fails:
-    a failed call's own changes are undone, so must be its changes to the other saves."""
+    """Other save games and files written in this block are written when it ends without an error, and not at all if
+    it fails: a failed call's own changes are undone, so must be its changes to the other saves (store_session) and to
+    the files (after_call)."""
     g.pending_saves = []
+    g.pending_actions = []
     try:
         yield
         for save in g.pending_saves:
             write_session(save)
+        for action in g.pending_actions:
+            action()
     finally:
         g.pop("pending_saves", None)
+        g.pop("pending_actions", None)
 
 
 def write_session(save):

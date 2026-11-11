@@ -39,7 +39,7 @@ from game_settings import lookup_item_by_code
 from quest_engine import handle_quest_progress, new_quest_with_sequels, progress_inventory_count, get_tasks, \
     lookup_quest, do_quest_rewards, merge_quest_progress
 from quest_trees import ITEMS_BY_NAME
-from save_engine import my_games_path
+from save_engine import my_games_path, after_call
 from megaseries import water_spot
 
 MIN_LEVEL = 15
@@ -148,11 +148,13 @@ def _read_file():
 
 
 def _write_file(event_key, start):
-    try:
-        with open(_state_file(), "w") as f:
-            json.dump({"event": event_key, "start": start}, f)
-    except OSError as error:
-        print("Could not store the running event", error)
+    def write():
+        try:
+            with open(_state_file(), "w") as f:
+                json.dump({"event": event_key, "start": start}, f)
+        except OSError as error:
+            print("Could not store the running event", error)
+    after_call(write)  # in a call of the game: when it succeeds, its changes to the save are undone if it fails
 
 
 def served_event():

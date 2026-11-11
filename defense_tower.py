@@ -3,7 +3,7 @@
 Everything here is off unless the server runs with --defensetower (init_settings.defensetower). With the flag off
 a login and the occupation answer are the same as without this module (tested). The one thing that does not look at
 the flag is the performAction step defenseTimeExtend itself: only a tower sends it, and before this module the
-server crashed on it (its third parameter is an object, the generic path indexes it like a list).
+server crashed on it (the generic path reads its parameter as a referenceItem/isGift list entry).
 
 What the client does (ZGame.109338.swf; the server only stores what the client did):
 - DT1 and DT2 are not buyable. Quest Q130D (experiment empire_defense_tower_feature == 2, level 10) rewards DT1,
@@ -155,7 +155,7 @@ def after_occupation(meta):
 
 
 def action_response(step, object_id, params, meta):
-    """performAction defenseTimeExtend; the third parameter is an object {buy: 1 | 0}."""
+    """performAction defenseTimeExtend; its parameter (empires-server.first_param) is {buy: 1 | 0}."""
     data = {"id": object_id}
     response = {"errorType": 0, "userId": 1, "metadata": meta, "data": data}
     user = session['user_object']

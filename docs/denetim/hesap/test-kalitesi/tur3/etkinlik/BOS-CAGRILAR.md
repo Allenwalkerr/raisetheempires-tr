@@ -8,7 +8,7 @@ Sunucu bu çağrılara `dummy_response()` ile cevap veriyor. İstemci tarafı ba
 | `UserService.buyMOTDItem` | MOTD satışı: `empire_motd2` / `empire_motd_scrolling` (eşleme kuralı doğrulanmadı) | Açılmıyor. Açılırsa `buy_item_response` ile aynı iş. |
 | `UserService.buyUnlimitedEnergy` | `PromoManager.meetsCriteriaUnlimitedEnergy`: `empire_unlimited_energy == 2` | Açılmıyor. Açılırsa nakit, `unlimitedEnergyTS`, `unlimitedEnergyIndex` saklanmalı. |
 | `UserService.purchaseAmmoRefill` | `PlayerAmmo.variantAmmoMasterOn` (deney adı doğrulanmadı) | Açılmıyor |
-| `UserService.purchaseManaRefill` | Doğrulanmadı | Sunucu manayı hiç saklamıyor (yalnızca başlangıçta `{"value": 100}`). Bedel istemcinin bildiği mana tavanına bağlı. Düşük öncelik, açık. |
+| `UserService.purchaseManaRefill` | Açık | Yapıldı (PR #10): mana eşyası ve mana satın alma kaydediliyor, tavan `PlayerMana.updateCap` ile aynı. |
 | `WorldService.reviveUnits` | `CombatBarUIItem.initMessageTab`: `empire_combat_revive_unit > 2` | Açılmıyor |
 | `PVPService.reviveAllies` | `empire_revive_allies == 2` | Açılmıyor |
 | `UserService.superOreOrder` | Süper cevher madeni yerleşince | Para ya da eşya değişmiyor. Sunucu sabit bir sıra veriyor; F5'te bir şey kaybolmuyor. |

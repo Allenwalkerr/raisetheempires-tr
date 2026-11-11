@@ -32,6 +32,7 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   - parçalı binalarda kullanılan parçalar;
   - nakitle bitirilen binanın durumu;
   - komşulara karşı kazanılan Özgürlük Tahvilleri.
+  - yol yapımının altın bedeli (parça başına 20 altın).
 - **Savaş:**
   - hasar hesabı oyunun kendi koduyla aynı (yan hasar, araştırma, kalkan, vuruş türü);
   - zamana yayılan hasarı da kalkan alıyor;

@@ -348,6 +348,43 @@ def test_the_new_world_name_is_saved(server):
     assert stored(server, sid)["user_object"]["userInfo"]["worldName"] == "Yeni Ülke"
 
 
+ROAD = next(item for item in XML.find("items").findall("item") if item.get("name") == "Road")  # getRoadItem
+
+
+def test_the_buy_xp_of_items_is_zero():
+    """Player.buyItem: xp += getBuyXp(...) = max(floor(x * buyXpGainRatio), buyXpGainMin), both 0 here."""
+    gamesettings = next(XML.iter("gamesettings"))
+    assert (gamesettings.get("buyXpGainRatio"), gamesettings.get("buyXpGainMin")) == ("0", "0")
+
+
+def test_a_new_road_segment_is_paid_once(server):
+    """RoadTileSetManager.addSegmentHelper: TRoadBuy(roadList, count > 0) -> updateRoads, then
+    Player.buyItem(Road, false): its coins once (quantity defaults to 1), however many tiles the segment covers."""
+    client, sid, _ = player_save(server)
+    coins = resources(stored(server, sid))["coins"]
+
+    answers = batch(client, ("WorldService.updateRoads", [["5,5|5,9"], 5]))
+
+    assert answers[0]["errorType"] == 0
+    save = stored(server, sid)
+    assert save["user_object"]["userInfo"]["world"]["roadData"] == ["5,5|5,9"]
+    assert resources(save)["coins"] == coins - int(ROAD.find("cost").get("coins")) == coins - 20
+
+
+def test_clearing_moving_and_selling_roads_costs_nothing(server):
+    """RoadTileSetManager.clearAllRoads sends TRoadBuy([], 0) and buys nothing; moveSegment calls addSegmentHelper
+    with true (no TRoadBuy, no buyItem; TRoadMove instead); TRoadSell has no resource effect in the client."""
+    client, sid, _ = player_save(server)
+    coins = resources(stored(server, sid))["coins"]
+
+    batch(client, ("WorldService.moveRoad", [["6,6|6,9"]]), ("WorldService.sellRoad", [["6,6|6,8"]]),
+          ("WorldService.updateRoads", [[], 0]))
+
+    save = stored(server, sid)
+    assert save["user_object"]["userInfo"]["world"]["roadData"] == []
+    assert resources(save)["coins"] == coins
+
+
 # PVPService.pillage
 
 

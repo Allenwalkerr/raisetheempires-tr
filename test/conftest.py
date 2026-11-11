@@ -75,6 +75,18 @@ def no_text_editor():
     save_engine.set_crash_log(False)
 
 
+@pytest.fixture(autouse=True)
+def neighbor_levels():
+    """A login sets the level of the two admin neighbours to the player's level + 5 on the shared ally dicts
+    (empires-server.py, init_user); put the levels back after every test so test_init_user does not depend on which
+    test logged in at a high level before it."""
+    infos = [ally["info"] for ally in importlib.import_module("empires-server").allies.values() if ally["info"]]
+    levels = [(info, info.get("level")) for info in infos]
+    yield
+    for info, level in levels:
+        info["level"] = level
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _server_setup(tmp_path_factory):
     """empires-server's app set up once for the whole run with configure_app, the setup the server itself runs before

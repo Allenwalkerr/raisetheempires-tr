@@ -43,17 +43,6 @@ UIDS = itertools.count(891_000_000_001)
 
 
 @pytest.fixture(autouse=True)
-def neighbor_levels():
-    """A login sets the level of the two admin neighbours to the player's level + 5 on the shared ally dicts
-    (empires-server.py, init_user); put the levels back so test_init_user does not depend on the order of the files."""
-    infos = [ally["info"] for ally in empires_server.allies.values() if ally["info"]]
-    levels = [(info, info.get("level")) for info in infos]
-    yield
-    for info, level in levels:
-        info["level"] = level
-
-
-@pytest.fixture(autouse=True)
 def quiet(monkeypatch):
     monkeypatch.setattr(logger.socketio, "emit", lambda *args, **kwargs: None)
     monkeypatch.setattr(empires_server.settings, "crash_log", False)

@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_25ace4044b5cefe8_conftest_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.2">coverage.py v7.17.2</a>,
-            created at 2026-11-11 15:40 +0000
+            created at 2026-11-11 17:33 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -85,7 +85,7 @@
     <p class="pln"><span class="n"><a id="t3" href="#t3">3</a></span><span class="t"><span class="str">Everything here is off unless the server runs with --defensetower (init_settings.defensetower). With the flag off</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t4" href="#t4">4</a></span><span class="t"><span class="str">a login and the occupation answer are the same as without this module (tested). The one thing that does not look at</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t5" href="#t5">5</a></span><span class="t"><span class="str">the flag is the performAction step defenseTimeExtend itself: only a tower sends it, and before this module the</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t6" href="#t6">6</a></span><span class="t"><span class="str">server crashed on it (its third parameter is an object, the generic path indexes it like a list).</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t6" href="#t6">6</a></span><span class="t"><span class="str">server crashed on it (the generic path reads its parameter as a referenceItem/isGift list entry).</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t"><span class="str">What the client does (ZGame.109338.swf; the server only stores what the client did):</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t"><span class="str">- DT1 and DT2 are not buyable. Quest Q130D (experiment empire_defense_tower_feature == 2, level 10) rewards DT1,</span>&nbsp;</span><span class="r"></span></p>
@@ -237,7 +237,7 @@
     <p class="pln"><span class="n"><a id="t155" href="#t155">155</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t156" href="#t156">156</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t157" href="#t157">157</a></span><span class="t"><span class="key">def</span> <span class="nam">action_response</span><span class="op">(</span><span class="nam">step</span><span class="op">,</span> <span class="nam">object_id</span><span class="op">,</span> <span class="nam">params</span><span class="op">,</span> <span class="nam">meta</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t158" href="#t158">158</a></span><span class="t">    <span class="str">&quot;&quot;&quot;performAction defenseTimeExtend; the third parameter is an object {buy: 1 | 0}.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t158" href="#t158">158</a></span><span class="t">    <span class="str">&quot;&quot;&quot;performAction defenseTimeExtend; its parameter (empires-server.first_param) is {buy: 1 | 0}.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t159" href="#t159">159</a></span><span class="t">    <span class="nam">data</span> <span class="op">=</span> <span class="op">{</span><span class="str">&quot;id&quot;</span><span class="op">:</span> <span class="nam">object_id</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t160" href="#t160">160</a></span><span class="t">    <span class="nam">response</span> <span class="op">=</span> <span class="op">{</span><span class="str">&quot;errorType&quot;</span><span class="op">:</span> <span class="num">0</span><span class="op">,</span> <span class="str">&quot;userId&quot;</span><span class="op">:</span> <span class="num">1</span><span class="op">,</span> <span class="str">&quot;metadata&quot;</span><span class="op">:</span> <span class="nam">meta</span><span class="op">,</span> <span class="str">&quot;data&quot;</span><span class="op">:</span> <span class="nam">data</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t161" href="#t161">161</a></span><span class="t">    <span class="nam">user</span> <span class="op">=</span> <span class="nam">session</span><span class="op">[</span><span class="str">&#x27;user_object&#x27;</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
@@ -279,7 +279,7 @@
             <a class="nav" href="z_25ace4044b5cefe8_conftest_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.2">coverage.py v7.17.2</a>,
-            created at 2026-11-11 15:40 +0000
+            created at 2026-11-11 17:33 +0000
         </p>
     </div>
 </footer>

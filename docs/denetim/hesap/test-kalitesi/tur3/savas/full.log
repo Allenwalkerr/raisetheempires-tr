@@ -1,0 +1,43 @@
+A34 131 full killed FAILED test/battle_reward_test.py::test_a_glancing_hit_of_1_damage_pays_and_counts
+A36 131 full survived 
+A37 131 full killed FAILED test/battle_reward_test.py::test_a_glancing_hit_of_1_damage_pays_and_counts
+A45 334 full survived 
+A46 334 full survived 
+A81 972 full survived 
+A94 975 full survived 
+A95 976 full survived 
+A96 976 full survived 
+A97 977 full survived 
+A99 980 full survived 
+A101 980 full survived 
+A102 980 full survived 
+A124 1167 full survived 
+A125 1167 full survived 
+A154 1330 full survived 
+A160 1352 full survived 
+A161 1352 full survived 
+A290 68 full survived 
+A291 69 full survived 
+A296 71 full survived 
+G3 32 full survived 
+G4 32 full killed FAILED test/battle_reward_test.py::test_a_glancing_hit_of_1_damage_pays_and_counts
+G34 61 full survived 
+G129 126 full survived 
+G142 131 full killed FAILED test/battle_reward_test.py::test_a_glancing_hit_of_1_damage_pays_and_counts
+G144 133 full killed FAILED test/battle_reward_test.py::test_a_glancing_hit_of_1_damage_pays_and_counts
+G286 269 full killed FAILED test/battle_reward_test.py::test_replaying_an_island_pays_its_rewards_times_the_replay_multiplier
+G292 271 full killed FAILED test/battle_reward_test.py::test_replaying_an_island_gives_no_items - ...
+G354 305 full survived 
+G553 437 full survived 
+G689 469 full survived 
+G691 470 full survived 
+G733 532 full survived 
+G786 570 full survived 
+G1012 774 full survived 
+G1257 932 full survived 
+G1298 950 full survived 
+G1310 952 full survived 
+G1364 980 full survived 
+G1379 986 full survived 
+G1486 1096 full survived 
+G1509 1120 full survived 

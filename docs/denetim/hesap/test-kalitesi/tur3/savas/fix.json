@@ -1,0 +1,24 @@
+{
+ "A36": {
+  "file": "battle_engine.py",
+  "line": 136,
+  "original": "if damage > 0:",
+  "mutant": "if damage >= 0:",
+  "now_line": 143,
+  "narrow": "survived",
+  "narrow_detail": "",
+  "full": "survived",
+  "full_detail": ""
+ },
+ "A37": {
+  "file": "battle_engine.py",
+  "line": 136,
+  "original": "if damage > 0:",
+  "mutant": "if damage > 1:",
+  "now_line": 143,
+  "narrow": "survived",
+  "narrow_detail": "",
+  "full": "killed",
+  "full_detail": "FAILED test/battle_reward_test.py::test_an_enemy_hit_of_1_damage_that_destroys_a_unit_pays_the_loss_loot"
+ }
+}

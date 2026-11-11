@@ -1161,3 +1161,62 @@ def test_a_glancing_hit_with_damage_research_glances_the_research_too(monkeypatc
         count_reward_rolls(monkeypatch)
         r = battle_engine.battle_complete_response(dict(PARAMS, id=[0, 0]))["data"]
         assert r["es"] == 30 - 2 == 30 - client_damage("U01", "U01", 30, 0.1, attacker_research=["XD01"])
+
+
+# --- stored mastery, the metadata of an answer, wins by a power, quest powers (tur3 savas) --------------------------
+
+def test_the_first_win_of_a_new_map_starts_its_mastery_at_zero(monkeypatch):
+    """PlayerCampaign reads the mastery of a map from one int with ThreeBitArray (2 bits per island,
+    client.three_bit_value). A map that has no entry yet starts at 0, so one win of island 2 stores 1 in island 2's
+    two bits and nothing in the others (an entry starting at 1 would also give island 0 a win); the 4th win of the
+    island stays at the 3 the two bits hold."""
+    with app.test_request_context():
+        user = setup(monkeypatch, ["U05"], ["U05"])
+        mastery = user["userInfo"]["world"]["campaign"]["mastery"]
+        assert mastery == {}
+        session["battle"] = ([100], [100], [], battle_engine.BattleContext(map_name="C037", island=2))
+        for win in (1, 2, 3, 4):
+            battle_engine.increment_mastery()
+            assert [client.three_bit_value(mastery["C037"], i) for i in range(5)] == [0, 0, min(win, 3), 0, 0]
+
+
+def test_every_answer_to_a_power_carries_its_metadata(monkeypatch):
+    """The client reads rawResult.metadata.newPVE of every answer (PVPManager.onTransactionComplete, getproperty
+    metadata, getproperty newPVE: without the metadata object it throws): the power answer has it, 0 is falsy."""
+    with app.test_request_context():
+        user = setup(monkeypatch, ["U05"], ["U05", "U05"])
+        user["userInfo"]["player"]["inventory"]["items"]["N04"] = 1
+        response = battle_engine.assign_consumable_response({"id": 0, "level": 0, "name": "fleet3_1", "fleet": None,
+                                                             "map": None, "code": "N04"})
+        assert response["metadata"]["newPVE"] == 0 and response["errorType"] == 0
+
+
+def test_a_power_that_kills_the_last_invader_unit_ends_the_repel(monkeypatch):
+    """A power kill (N04: 30, twice on land = 60 on a U05 with 5 left) of the last unit of an invader wins the repel
+    like a hit would (battle_complete_response, params target FleetName): the battle is over and the invader leaves
+    pvp.invaders, so it does not attack again."""
+    with app.test_request_context():
+        setup_invader(monkeypatch, ["U05"], strengths=[5])
+        user = session["user_object"]
+        session["fleets"]["FleetName"]["invader"] = True
+        user["pvp"]["invaders"]["u6709797546928099"] = {"status": 1}
+        user["userInfo"]["player"]["inventory"]["items"]["N04"] = 1
+        battle_engine.assign_consumable_response({"id": 0, "level": 0, "name": "FleetName", "fleet": None,
+                                                  "map": None, "code": "N04"})
+        assert session["battle"] is None
+        assert "u6709797546928099" not in user["pvp"]["invaders"] and "pve" in user["pvp"]["invaders"]
+
+
+def test_a_quest_fight_with_an_ally_power_has_the_units_of_the_quests_task(monkeypatch):
+    """No fleet of the session is the quest's: the open quest QW250 has <task action="fight" item="Q250"
+    fleetname="BD_QW250_01_3">, enemy fleet Q250 of gameSettings (baddies U94 UA19 AU02 UA19 U94); the player's units
+    are the fleet the ally (neighbour 123) belongs to. A quest that is already complete does not count."""
+    with app.test_request_context():
+        setup(monkeypatch, ["U05"], [])
+        session["quests"] = [{"name": "QW252", "complete": True}, {"name": "QW250", "complete": False}]
+        session["fleets"]["ally_fleet2_1"] = ["123"]
+        params = {"id": 0, "level": 0, "name": "123", "fleet": "BD_QW250_01_3", "map": None, "code": "A0A"}
+        friendlies, friendly_strengths, baddies, baddie_strengths, _ = battle_engine.init_battle(params)
+        assert [b["-code"] for b in baddies] == ["U94", "UA19", "AU02", "UA19", "U94"]  # Q250's <baddie item>s
+        assert baddie_strengths == [client.strength(c) for c in ["U94", "UA19", "AU02", "UA19", "U94"]]
+        assert [f["-code"] for f in friendlies] == ["U05"] and friendly_strengths == [client.strength("U05")]

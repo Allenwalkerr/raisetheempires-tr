@@ -1,0 +1,11 @@
+{
+ "G1486": {
+  "file": "battle_engine.py",
+  "line": 1056,
+  "original": "assign_consumable_response = {\"errorType\": 0, \"userId\": 1, \"metadata\": meta,",
+  "mutant": "assign_consumable_response = {\"errorType\": 0, \"userId\": 1, \"XXmetadataXX\": meta,",
+  "now_line": 1096,
+  "narrow": "killed",
+  "narrow_detail": "FAILED test/battle_turn_test.py::test_every_answer_to_a_power_carries_its_metadata"
+ }
+}

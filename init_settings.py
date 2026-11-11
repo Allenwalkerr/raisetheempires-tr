@@ -16,11 +16,12 @@ mayhem = False  # Raven Mayhem on the Parliament (mayhem.py): not tried in the g
 worldgames = False  # World Games (world_games.py): not tried in the game yet, so --worldgames turns it on
 lefactory = False  # Limited Edition Unit Factory (le_factory.py): not tried in the game yet, so --lefactory turns it on
 defensetower = False  # Defense Tower (defense_tower.py): not tried in the game yet, so --defensetower turns it on
+neighborhood = False  # Neighborhood (neighborhood.py): not tried in the game yet, so --neighborhood turns it on
 
 def read_ops():
-    global host, port, http_host, http_path, debug, open_browser, crash_log, compression, caching, app_mode, mayhem, worldgames, lefactory, defensetower
+    global host, port, http_host, http_path, debug, open_browser, crash_log, compression, caching, app_mode, mayhem, worldgames, lefactory, defensetower, neighborhood
     try:
-        opts, args = getopt.getopt(sys.argv[1:], "", ["debug", "host=", "port=", "http-host=", "http-path=", "no-popup", "no-crash-log", "no-compression", "no-caching", "no-app_mode", "mayhem", "worldgames", "lefactory", "defensetower"])
+        opts, args = getopt.getopt(sys.argv[1:], "", ["debug", "host=", "port=", "http-host=", "http-path=", "no-popup", "no-crash-log", "no-compression", "no-caching", "no-app_mode", "mayhem", "worldgames", "lefactory", "defensetower", "neighborhood"])
     except getopt.GetoptError as e:
         print("Error:", e.msg)
         exit(1)
@@ -54,3 +55,5 @@ def read_ops():
             lefactory = True
         elif o == '--defensetower':
             defensetower = True
+        elif o == '--neighborhood':
+            neighborhood = True

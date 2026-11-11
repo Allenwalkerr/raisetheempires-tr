@@ -77,6 +77,11 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   Kulesi 1, 25. seviyede Kule 2 gelir; kule enerji içeceği (B48) kullanılarak ya da 5 nakitle 8'er saat çalıştırılır
   (`defense_tower.py`). Gerçek parayla satılan Kule 3 gelmez. Bu sunucuda kimse adana saldırmadığı için kulenin
   koruması oyunda bir şey değiştirmez; sayaç ve görevler çalışır. Oyunda henüz denenmedi.
+- **Mahalle (Neighborhood)** (deneysel, varsayılan kapalı): sunucu `--neighborhood` ile açılınca 18. seviyede görevle
+  Mahalle binası gelir (75000 altın); içine evler taşınır (3 blok, blok başına 5 yer, 5. yer mürettebatla açılır),
+  evler tek tıkla toplanır, dolu bloğa %5 / %7 / %10 altın bonusu verilir (`neighborhood.py`). 2. ve 3. blok için
+  gereken parça penceresi (`PU_NeighborhoodParts.swf`) dosyalarda yok; yerine başka binanın parça penceresi
+  gönderilir (aynı alanlar, farklı resim). Oyunda henüz denenmedi.
 
 ## Kurulum
 

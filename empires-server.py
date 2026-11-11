@@ -58,6 +58,7 @@ import mayhem
 import world_games
 import le_factory
 import defense_tower
+import neighborhood
 import bot_empires
 import megaseries
 import mod_engine
@@ -896,7 +897,10 @@ ASSET_STAND_INS = {"displays/dialogs/MechLabName.swf": "displays/dialogs/PU_Name
                    # the Parliament's rebuild crew popup: both are the background of a CrewResizablePopUp
                    "displays/dialogs/IslandMayhemCrew.swf": "displays/dialogs/PU_Crew_ZElement.swf",
                    # the World Games window of the last days: the same code runs with either swf (see world_games.py)
-                   "displays/dialogs/PU_WorldGamesFinalDialog.swf": "displays/dialogs/PU_WorldGamesMain.swf"}
+                   "displays/dialogs/PU_WorldGamesFinalDialog.swf": "displays/dialogs/PU_WorldGamesMain.swf",
+                   # the parts window of the Neighborhood (BB25/BB26 buildingPartsDialog): another building's art, the
+                   # same PartsGather dialog class (see neighborhood.py)
+                   "displays/dialogs/PU_NeighborhoodParts.swf": "displays/dialogs/WeaponCenter_PartsGather.swf"}
 
 
 @app.route('/nullassets/<path:path>')
@@ -1873,6 +1877,7 @@ def user_response():
     world_games.update_world_games(user, new_quests, meta)
     le_factory.update_le_factory(user)
     defense_tower.update_defense_tower(user, new_quests, meta)
+    neighborhood.update_neighborhood(user, new_quests, meta)
     handle_quest_progress(meta, progress_inventory_count())
     handle_quest_progress(meta, progress_neighbor_count())
     handle_quest_progress(meta, progress_upgrades_count())
@@ -2150,6 +2155,8 @@ def perform_world_response(params):
         return le_factory.action_response(step, params[1].id, first_param(params), {"newPVE": 0})
     if step == defense_tower.STEP:  # [{buy}]
         return defense_tower.action_response(step, params[1].id, first_param(params), {"newPVE": 0})
+    if settings.neighborhood and step in neighborhood.STEPS:  # the Neighborhood's four steps (flag off: generic path)
+        return neighborhood.action_response(step, params[1].id, params[2], {"newPVE": 0})
     supplied_id=params[1].id
     position=params[1].position
     item_name=params[1].itemName
@@ -2292,6 +2299,7 @@ def perform_world_response(params):
         current_crew = decoration.get("crewInfo", [])
         new_crew = current_crew + ["-1"]
         decoration["crewInfo"] = new_crew[:num_slots]
+        neighborhood.after_staff_position(decoration, current_crew, meta)  # takes the cash of a Neighborhood place
 
         print("staffing")
 
@@ -3202,7 +3210,7 @@ def crew_request_response(params):
         current_crew = building.get("crewInfo", [])
 
         crewTemplate = lookup_crew_template(building_name)
-        max_buyable_slots = int(crewTemplate["-numUnbuyableSlots"])
+        max_buyable_slots = int(crewTemplate.get("-numUnbuyableSlots", 0))  # the neighborhood template has none
         num_slots = len(crewTemplate["position"])
 
         # Empty slots are automatically filled.

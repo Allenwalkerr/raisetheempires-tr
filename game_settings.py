@@ -99,7 +99,10 @@ def lookup_energy_cap(level):
 
 def lookup_yield():  #TODO buildstate
     yields = {e['-name']: int(e['yield']['-workers']) for e in lookup_items_with_workers_yield()}
-    return sum([yields[e['itemName']] for e in session['user_object']["userInfo"]["world"]["objects"] if e['itemName'] in yields.keys()])
+    objects = session['user_object']["userInfo"]["world"]["objects"]
+    # the houses inside a Neighborhood still house people (NeighborhoodDialogState.enter adds their workers)
+    inside = [h for e in objects if isinstance(e.get("blocks"), dict) for houses in e["blocks"].values() for h in houses]
+    return sum([yields[e['itemName']] for e in objects + inside if e['itemName'] in yields.keys()])
 
 
 def lookup_visitor_reward(reward_name):

@@ -2290,6 +2290,63 @@ def perform_world_response(params):
     return perform_world_response
 
 
+UNIT_IN_MARKET = 2  # WorldUnitManager.<cinit>: UNIT_AVAILABLE 0, UNIT_IN_FLEET 1, UNIT_IN_MARKET 2
+
+
+def unit_data(world_object):
+    data = world_object.get("data")
+    return data if isinstance(data, dict) else {}
+
+
+def market_units(code, held):
+    """The island's world objects of a unit code, held by a market or free. After a reload the client sees a unit as
+    held from its saved data.unit (WorldUnitComponent.<init>: m_type = m_object.data.unit; onAdd holds it)."""
+    names = {item['-name'] for item in game_settings['settings']['items']['item'] if item.get('-code') == code}
+    return [world_object for world_object in session['user_object']["userInfo"]["world"]["objects"]
+            if world_object.get("itemName") in names and
+            (unit_data(world_object).get("unit") == UNIT_IN_MARKET if held else not unit_data(world_object).get("unit"))]
+
+
+def hold_market_units(code, units):
+    """MarketHost.removeInventoryItem: the island's free units of the code first (WorldUnitManager.holdUnit(code,
+    UNIT_IN_MARKET), stored here as data.unit), the rest from the inventory, only if it has that many. Returns how
+    many were taken."""
+    free = market_units(code, False)[:units]
+    for world_object in free:
+        world_object["data"] = dict(unit_data(world_object), unit=UNIT_IN_MARKET)
+    rest = units - len(free)
+    items = session['user_object']["userInfo"]["player"]["inventory"]["items"]
+    taken = len(free)
+    if rest > 0 and items.get(code, 0) >= rest:
+        items[code] -= rest
+        taken += rest
+    print("Market: holding", code, len(free), "on the island,", taken - len(free), "from the inventory")
+    return taken
+
+
+def return_market_units(code, units):
+    """MarketHost.returnInventoryItem: back to the island's held units of the code first (releaseUnit), the rest
+    to the inventory."""
+    held = market_units(code, True)[:units]
+    for world_object in held:
+        world_object["data"].pop("unit")
+        if not world_object["data"]:
+            del world_object["data"]
+    rest = units - len(held)
+    if rest > 0:
+        items = session['user_object']["userInfo"]["player"]["inventory"]["items"]
+        items[code] = items.get(code, 0) + rest
+    print("Market: returning", code, len(held), "to the island,", rest, "to the inventory")
+
+
+def market_order_units(units):
+    """A count of units as the client sends it (an int); anything else counts as none."""
+    try:
+        return max(0, int(units))
+    except (TypeError, ValueError):
+        return 0
+
+
 def refund_market_order(market):
     world = session['user_object']["userInfo"]["world"]
     resources = world['resources']
@@ -2298,11 +2355,15 @@ def refund_market_order(market):
         resources[standard_resources[int(market["item"])]] += market["units"]
         print("Market: Refunded", standard_resources[int(market["item"])] + ":", str(market["units"]) +
               "(" + str(resources[standard_resources[int(market["item"])]]) + ")")
+    elif market.get("type") == "buildable":
+        # only what this server took: orders saved before it took units ("Can't reserve") hold none
+        return_market_units(market["item"], market_order_units(market.get("reserved")))
     else:
         print("TODO: Can't refund market type", market.get("type"), "yet")
     market["type"] = None
     market["item"] = None
     market["units"] = None
+    market.pop("reserved", None)
 
 
 def place_market_order(market, order, meta):
@@ -2314,6 +2375,8 @@ def place_market_order(market, order, meta):
         print("Market: Order placed & removed", standard_resources[int(order["item"])] + ":", str(order["units"])
               + "(" + str(resources[standard_resources[int(order["item"])]]) + ")")
         handle_quest_progress(meta, progress_market_added_count(order["units"]))
+    elif order["type"] == "buildable":
+        market["reserved"] = hold_market_units(order["item"], market_order_units(order["units"]))
     else:
         print("TODO: Can't reserve market type", order.get("type"), "yet")
     market["type"] = order["type"]

@@ -36,6 +36,7 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   - Elçilik kalkanı (PvP dokunulmazlığı): başlatılan kalkan ve 3 nakitlik uzatmalar.
   - Arkadaş ziyaretinde hızlandırma yardımı: işi bitirmiyor, oyundaki gibi %20 hızlandırıyor.
   - İşgale karşı satın alınan savunma mürettebatı (yuva başına 1 nakit).
+  - Pazara konan birimler (önce adadaki boştaki birimler, kalanı envanterden).
 - **Savaş:**
   - hasar hesabı oyunun kendi koduyla aynı (yan hasar, araştırma, kalkan, vuruş türü);
   - zamana yayılan hasarı da kalkan alıyor;

@@ -55,8 +55,8 @@
         </aside>
         <h2>
             <span class="text">937 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">825<span class="text"> run</span></button>
-            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">112<span class="text"> missing</span></button>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">827<span class="text"> run</span></button>
+            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">110<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
         </h2>
         <p class="text">
@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="bot_empires_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.2">coverage.py v7.17.2</a>,
-            created at 2026-11-11 14:27 +0000
+            created at 2026-11-11 15:19 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -443,8 +443,8 @@
     <p class="pln"><span class="n"><a id="t361" href="#t361">361</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t362" href="#t362">362</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t363" href="#t363">363</a></span><span class="t"><span class="key">def</span> <span class="nam">cancel_unstarted_invasions</span><span class="op">(</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t364" href="#t364">364</a></span><span class="t">    <span class="key">for</span> <span class="nam">save</span> <span class="key">in</span> <span class="nam">bot_empires</span><span class="op">.</span><span class="nam">all_saves</span><span class="op">(</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t365" href="#t365">365</a></span><span class="t">        <span class="key">if</span> <span class="nam">save</span><span class="op">[</span><span class="str">&#x27;user_object&#x27;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;pvp&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;invaders&quot;</span><span class="op">]</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;u&quot;</span> <span class="op">+</span> <span class="nam">str</span><span class="op">(</span><span class="nam">get_zid</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">,</span> <span class="op">{</span><span class="op">}</span><span class="op">)</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;status&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="num">1</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t364" href="#t364">364</a></span><span class="t">    <span class="key">for</span> <span class="nam">save</span> <span class="key">in</span> <span class="nam">bot_empires</span><span class="op">.</span><span class="nam">all_saves</span><span class="op">(</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t365" href="#t365">365</a></span><span class="t">        <span class="key">if</span> <span class="nam">save</span><span class="op">[</span><span class="str">&#x27;user_object&#x27;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;pvp&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;invaders&quot;</span><span class="op">]</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;u&quot;</span> <span class="op">+</span> <span class="nam">str</span><span class="op">(</span><span class="nam">get_zid</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">,</span> <span class="op">{</span><span class="op">}</span><span class="op">)</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;status&quot;</span><span class="op">)</span> <span class="op">==</span> <span class="num">1</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t366" href="#t366">366</a></span><span class="t">            <span class="key">del</span> <span class="nam">save</span><span class="op">[</span><span class="str">&#x27;user_object&#x27;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;pvp&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;invaders&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;u&quot;</span> <span class="op">+</span> <span class="nam">str</span><span class="op">(</span><span class="nam">get_zid</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
     <p class="mis show_mis"><span class="n"><a id="t367" href="#t367">367</a></span><span class="t">            <span class="nam">bot_empires</span><span class="op">.</span><span class="nam">store_save</span><span class="op">(</span><span class="nam">save</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t368" href="#t368">368</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -1666,7 +1666,7 @@
             <a class="nav" href="bot_empires_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.2">coverage.py v7.17.2</a>,
-            created at 2026-11-11 14:27 +0000
+            created at 2026-11-11 15:19 +0000
         </p>
     </div>
 </footer>

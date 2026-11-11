@@ -33,6 +33,7 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   - nakitle bitirilen binanın durumu;
   - komşulara karşı kazanılan Özgürlük Tahvilleri.
   - yol yapımının altın bedeli (parça başına 20 altın).
+  - Elçilik kalkanı (PvP dokunulmazlığı): başlatılan kalkan ve 3 nakitlik uzatmalar.
 - **Savaş:**
   - hasar hesabı oyunun kendi koduyla aynı (yan hasar, araştırma, kalkan, vuruş türü);
   - zamana yayılan hasarı da kalkan alıyor;

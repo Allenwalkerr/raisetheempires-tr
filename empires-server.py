@@ -48,6 +48,7 @@ import pyamf
 
 import client_patches
 import event_buildings
+import pvp_immunity
 import titan_lab
 import treasure_vault
 import slot_machine
@@ -1292,9 +1293,9 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'PVPService.slotMachineSpinBuy':
         resps.append(dummy_response())
     elif reqq.functionName == 'PVPService.immunityExtend':
-        resps.append(dummy_response())
+        resps.append(pvp_immunity.extend_response())
     elif reqq.functionName == 'PVPService.immunityStart':
-        resps.append(dummy_response())
+        resps.append(pvp_immunity.start_response())
     elif reqq.functionName == 'PVPService.occupationPlace':
         resps.append(occupation_place_response(reqq.params))
     elif reqq.functionName == 'PVPService.pillage':

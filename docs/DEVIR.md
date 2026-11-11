@@ -100,10 +100,8 @@ Her iddia istemci bayt kodundan: ayrıntı `neighborhood.py` başındaki açıkl
 - Oyunda denenecekler (hiçbiri denenmedi): mağazada Mahalle çıkıyor mu (18. seviye, deney 3), yerleştirip bitince
   tıklayınca `PU_Neighborhood.swf` açılıyor mu, ev ekle/çıkar, "Harvest" ve enerji, 3 mürettebat yeri alınca 5. yer,
   F5'ten sonra evler ve nüfus aynı mı. Çıkışta enerji/altın aynı mı.
-- **Başka modüllerde bulunan hata (bu işte düzeltilmedi):** `signedWorldAction(adım, ...rest)` olduğu için istemcinin
-  üçüncü parametresi hep liste (`[{...}]`); `defense_tower`, `world_games` ve `le_factory` bunu bir nesne sanıyor
-  (`params.get(...)`; testleri nesne gönderiyor). Gerçek istemci biçimiyle `defenseTimeExtend` çalıştırıldı: `errorType
-  100`. `world_games` ve `le_factory` için yalnızca koddan okundu, çalıştırılmadı.
+- Bu iş sırasında bulunan parametre hatası (`defense_tower`, `world_games`, `le_factory`, `mayhem` üçüncü
+  parametreyi nesne sanıyordu) PR #37 ile düzeltildi (`first_param`).
 
 **Gerçekten açık kalanlar:**
 - Kullanıcının bilgisayarında (bulutta yapılamaz): kaydı yedekle (`TurkceOyun\yedekle.py`), kurulumu son `main`'e

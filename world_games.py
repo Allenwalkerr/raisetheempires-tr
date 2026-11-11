@@ -210,7 +210,7 @@ def update_world_games(user, new_quests, meta):
 
 
 def action_response(step, object_id, params, meta):
-    """performAction steps of the games; the third parameter is an object ({code}), or null for the daily sync."""
+    """performAction steps of the games; its parameter (empires-server.first_param) is {code}, or null for the daily sync."""
     data = {"id": object_id}
     response = {"errorType": 0, "userId": 1, "metadata": meta, "data": data}
     user = session['user_object']

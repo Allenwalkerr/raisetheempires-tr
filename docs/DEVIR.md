@@ -129,6 +129,13 @@ değişmez (testle sabit). Her kanıt `warehouses.py` başındaki açıklamada (
 - Bilinen sınırlar: depo satışını sunucu kontrol etmiyor (istemci içinde birim olan depoyu satmaya izin vermiyor,
   `GMSell.canSellHighlightedObject`); mağazadan nakitsiz birimde istemci kaynak ve deneyim keser, sunucu (`place` gibi)
   kesmez; depoya giden birim `place` adımı göndermediği için "birim yerleştir" görevleri o birimi saymaz.
+- Bağımsız incelemeden sonra: binadan (kaynak 3) birim yalnızca binanın `referenceItem`'ı o birimse gelir (boş ya da
+  başka birim yapan kışla birim vermez); LE fabrikasından yalnızca parçalar envanterdeyse. Kışlanın "hazır" durumda
+  olduğunu ayrıca kontrol etmiyor (istemci yalnızca hazır birimi sürükletiyor).
+- Bayrak kapalıyken de Q120J/K/L kendiliğinden başlamaz (modül yüklenince kilitlenir, savunma kulesi ve dünya
+  oyunları gibi): kayıtta depo deneyi olsa bile bayraksız işe yaramayacak bir depo verilmez. Bayrakla oynanıp sonra
+  bayrak kapatılırsa depolar mağazada kalır, içlerindeki birimlere ulaşılamaz (`add` pazar koduna düşer, istek geri
+  alınır, kayıt bozulmaz).
 - Oyunda denenecek: depo mağazada çıkıyor mu, kurulunca depo penceresi (`PU_AirDepot_Popup.swf`) açılıyor mu, adadaki
   birimi sürükleyince giriyor mu, F5'te içeride mi, çıkarınca adaya geliyor mu, kışladan bitmiş birim doğrudan depoya
   gidiyor mu (kışla boşalıyor mu), parçayla yükseltme (kapasite büyüyor mu), filo kurunca depodaki birim seçiliyor mu.

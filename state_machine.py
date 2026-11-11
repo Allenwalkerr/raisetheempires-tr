@@ -336,6 +336,46 @@ def do_costs(costs):
         print("Costs:", log_costs)
 
 
+def current_state(cur_object):
+    """The state an object is in, with its item's and its reference item's defines (as click_next_state uses)."""
+    game_item = lookup_item_by_name(cur_object['itemName'])
+    if 'stateMachineValues' not in game_item:
+        return None
+    state_machine = lookup_state_machine(game_item['stateMachineValues']['-stateMachineName'],
+                                         game_item['stateMachineValues'].get('define', []),
+                                         (lookup_reference_item(cur_object) or {}).get('referenceValues', {}).get('define'))
+    return lookup_state(state_machine, cur_object.get('state', 0), cur_object, True)
+
+
+def is_visitor_speedup(cur_object):
+    """BehaviorState.onVisitorHelpRedeemed: a state of visitorHelpType "speedup" with a running timer (updateHelper)
+    is sped up by a visitor's help; every other help is a click (SimpleClickState.onVisitorHelpRedeemed). A timer
+    whose time is up has moved the client on to the next state already."""
+    state = current_state(cur_object)
+    if state is None or state.get('-visitorHelpType') != 'speedup' or '-autoNext' not in state:
+        return False
+    duration = modified_duration(cur_object, state, parse_duration(state.get('-duration', '0')))
+    return cur_object.get('lastUpdated', 0) / 1000 + duration > datetime.now().timestamp()
+
+
+def visitor_speedup(object_id, meta):
+    """TVisitorHelpSpeedup (performAction visitorSpeedup, {neighborID, elapsed}), after BehaviorState.performSpeedup:
+    setProgress(currentProgress + friendVisitSpeedupAmountPercent) moves the start of the timer back by that part of
+    the state's duration (ServerTimeProgressionHelper.setProgress: start = now - progress * duration)."""
+    if not any(o['id'] == object_id for o in session['user_object']["userInfo"]["world"]["objects"]):
+        print("WARNING: Object", object_id, "not found for visitorSpeedup. Ignoring.")
+        return
+    cur_object = lookup_object(object_id)
+    if not is_visitor_speedup(cur_object):
+        print("WARNING: visitorSpeedup on", object_id, "in a state that is not a timed speedup state. Ignoring.")
+        return
+    state = current_state(cur_object)
+    duration = modified_duration(cur_object, state, parse_duration(state.get('-duration', '0')))
+    percent = float(game_settings['settings']['gamesettings'].get('-friendVisitSpeedupAmountPercent', 0.15))
+    cur_object['lastUpdated'] = cur_object.get('lastUpdated', 0) - percent * duration * 1000
+    print("Visitor speedup", object_id, "by", percent * duration, "s")
+
+
 def object_state_machine(world_object):
     """The state machine of a world object with its item's defines, and the item."""
     item = lookup_item_by_name(world_object["itemName"])

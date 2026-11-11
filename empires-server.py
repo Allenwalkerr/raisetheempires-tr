@@ -119,6 +119,13 @@ class AssetSkippingSessionInterface(SessionInterface):
     def __getattr__(self, name):
         return getattr(self.inner, name)
 
+    def save_lock(self, session_id):
+        """The lock of a save by its id in save.db: the lock of the requests that have its cookie."""
+        prefix = getattr(self.inner, "key_prefix", "session:")
+        key = session_id[len(prefix):] if session_id.startswith(prefix) else session_id
+        with self.locks_lock:
+            return self.locks.setdefault(key, threading.Lock())
+
     @staticmethod
     def is_asset(path):
         return path.startswith(ASSET_PATH_PREFIXES) and not path.endswith("gateway.php")  # Ruffle's gateway

@@ -228,8 +228,8 @@ kendisinden geçiyor.
 | Kimlik | Önem | Durum | Ne yapıldı |
 |---|---|---|---|
 | YC-01 | Düşük | Düzeltildi | Socket.IO bağlantıları da Host denetiminden geçiyor (`KnownHostsOnly`); yabancı adla 403. |
-| YC-02 | Düşük | Büyük ölçüde | Çağrıdan sonra kayıt bir kez deneme olarak kodlanıyor; kodlanamıyorsa yalnız o çağrı geri alınıyor. Kayıt düzenleyici bozuk girişte 400 dönüyor. Not Defteri aynı anda yalnız bir kez açılıyor. Kalan: çağrıların dışındaki seyrek hatalarda (ör. veritabanı yazılamazsa) paket yine düşüyor. |
-| YC-03 | Düşük | Açık | Başka bir kayda yazım o kaydın kilidini almıyor. O kayıt aynı anda başka bir tarayıcıda açıksa komşuya yapılan yardım kaybolabilir. İki tarayıcıda iki kayıtla oynamayı gerektiriyor. |
+| YC-02 | Düşük | Büyük ölçüde | Çağrıdan sonra kayıt bir kez deneme olarak kodlanıyor; kodlanamıyorsa yalnız o çağrı geri alınıyor. Kayıt düzenleyici bozuk girişte 400 dönüyor. Not Defteri aynı anda yalnız bir kez açılıyor. Kalan: veritabanı yazılamazsa paket yine AMF olmayan cevapla düşüyor, ama bilerek dokunulmadı: kayıt yazılamadığı için sunucudaki durum paketten önceki gibi kalıyor ve istemci AMF olmayan cevabı `onAmfBatchFault` ile ağ hatası sayıp aynı paketi yeniden gönderiyor (kayıp yok). AMF hata zarfı dönmek daha kötü olurdu: istemcinin `onAmfBatchComplete`'inde üst düzey `errorType` (28 dahil) NO_ERROR, AUTH ve OUTDATED_GAME_VERSION dışındaysa paket yeniden gönderilmeden bırakılıyor ve çağrılara hata bildirilmiyor (bytecode'dan okundu, Flash'ta denenmedi). |
+| YC-03 | Düşük | Düzeltildi | Başka bir kayda yazım (`write_session`) artık o kaydın kilidini alıyor; o kayıt başka bir tarayıcıda açıksa o isteğin bitmesini bekliyor. Kayıt okunduğu andan beri başkasınca değişmişse kaydın şimdiki hâline yalnız bu isteğin yaptığı değişiklikler ekleniyor (`merge_changes`). Kilitlenme: iki kayıt birbirine yazarsa her biri kendi kilidini tutarak ötekinin kilidini beklerdi; bekleme 3 sn ile sınırlı, süre dolunca kilitsiz (ama yine birleştirerek) yazılıyor. |
 | YS-01 | Orta | Düzeltildi | Güç (hava saldırısı vb.) yalnız birimi öldürünce ödül ve zar alıyor, istemci gibi. Son puanla öldürme de istemci gibi sayılıyor. |
 | YS-02 | Düşük | Düzeltildi | Rastgele meydan okuma filoları oyuncunun seviyesiyle gidiyor; Titan iki tarafta aynı seviyede. |
 
@@ -242,7 +242,7 @@ sanılmıştı, oysa istemci yalnız öldürmede veriyor. Düzeltme oyunun kodun
   birkaç çağrı olduğu için oyuncu fark etmez.
 - **Bilerek dokunulmayanlar:** `SESSION_REFRESH_EACH_REQUEST` olduğu gibi kaldı (değiştirmek oturum süresini etkiler).
 - **Hâlâ denenmeyenler:** gerçek Flash istemcisi otomatik olarak çalıştırılmadı; istemcinin tepkileri bytecode'dan
-  okundu. DNS rebinding tarayıcıda denenmedi. Açık kalan beş nokta (CEK-07, CEK-12, CEK-13, CEK-15, YC-03) düşük ya da
+  okundu. DNS rebinding tarayıcıda denenmedi. Açık kalan dört nokta (CEK-07, CEK-12, CEK-13, CEK-15) düşük ya da
   orta önemde ve oyunu bozmuyor; sonraki bir turda ele alınabilir.
 
 ## 8. Sonraki tur (5-6 Kasım 2026): test kalitesi

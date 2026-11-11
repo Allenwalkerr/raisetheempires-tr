@@ -1931,7 +1931,7 @@ def accept_friend_repel_response(invader_uid):
     accept_friend_repel_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
                         "data": []}
 
-    del session['user_object']["pvp"]["invaders"]["u" + invader_uid]
+    session['user_object']["pvp"]["invaders"].pop("u" + str(invader_uid), None)  # already gone: nothing to do
     return accept_friend_repel_response
 
 
@@ -1939,7 +1939,7 @@ def reject_friend_repel_response(invader_uid):
     reject_friend_repel_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
                         "data": []}
 
-    del session['user_object']["pvp"]["invaders"]["u" + str(invader_uid)]["dID"]
+    session['user_object']["pvp"]["invaders"].get("u" + str(invader_uid), {}).pop("dID", None)
     return reject_friend_repel_response
 
 

@@ -611,3 +611,15 @@ def test_a_bought_quest_task_costs_the_cash_the_client_took(server):
 
     assert answers[0]["errorType"] == 0
     assert player(stored(server, sid))["cash"] == player(before)["cash"] - 7
+
+
+def test_a_repel_answer_for_an_invader_already_gone_changes_nothing(server):
+    """TAcceptFriendRepel / TRejectFriendRepel send the invader id (String). An answer that comes after the invasion
+    is already gone (a second click, an old popup) must not fail the whole request of the client."""
+    client, sid, _ = player_save(server)
+    before = stored(server, sid)
+
+    answers = batch(client, ("PVPService.acceptFriendRepel", ["424242"]), ("PVPService.rejectFriendRepel", ["424242"]))
+
+    assert [a["errorType"] for a in answers] == [0, 0]
+    assert player(stored(server, sid))["cash"] == player(before)["cash"]

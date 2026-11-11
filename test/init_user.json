@@ -63,7 +63,7 @@
                 "seenFlags": {},
                 "motdsViewed": [],
                 "motdsAccepted": [],
-                "m_mayhemEvents": null,
+                "mayhemEvents": {},
                 "bountyCenter": {"lastActivated": 0, "bountyBonds": 0},
                 "energizerRefill": 1000,
                 "energiserEventFinished": false,

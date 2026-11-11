@@ -12,11 +12,12 @@ crash_log = True
 compression = True
 caching = True
 app_mode = True
+mayhem = False  # Raven Mayhem on the Parliament (mayhem.py): not tried in the game yet, so --mayhem turns it on
 
 def read_ops():
-    global host, port, http_host, http_path, debug, open_browser, crash_log, compression, caching, app_mode
+    global host, port, http_host, http_path, debug, open_browser, crash_log, compression, caching, app_mode, mayhem
     try:
-        opts, args = getopt.getopt(sys.argv[1:], "", ["debug", "host=", "port=", "http-host=", "http-path=", "no-popup", "no-crash-log", "no-compression", "no-caching", "no-app_mode"])
+        opts, args = getopt.getopt(sys.argv[1:], "", ["debug", "host=", "port=", "http-host=", "http-path=", "no-popup", "no-crash-log", "no-compression", "no-caching", "no-app_mode", "mayhem"])
     except getopt.GetoptError as e:
         print("Error:", e.msg)
         exit(1)
@@ -42,3 +43,5 @@ def read_ops():
             caching = False
         elif o == '--no-app_mode':
             app_mode = False
+        elif o == '--mayhem':
+            mayhem = True

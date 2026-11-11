@@ -31,6 +31,7 @@ python empires-server.py --host <host_IP> --port <port_number>
 |``--no-compression``       | Disables compression                                           | Default: compression is used<br /> Not recommended for servers |
 |``--no-caching``           | Disables caching of modded files                               | Default: caching is used<br /> Not recommended for servers |
 |``--no-app_mode``          | Disables app mode in chromium and hides UI elements            | Default: app mode is used<br /> App mode prevents using outdated browsers for other purposes|
+|``--mayhem``               | Turns on the Raven Mayhem attack on the Parliament (`mayhem.py`) | Default: off<br /> Not tried in game yet |
 
 
 :fax: Setup your router and firewall configuration

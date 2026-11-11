@@ -692,3 +692,103 @@ def test_a_mana_refill_fills_to_the_cap_for_twice_the_mana_in_cash(server, mana)
     assert after["mana"]["value"] == mana + refill
     assert after["cash"] == before["cash"] - refill * multiplier
     assert (refill * multiplier, mana + refill) == {3: (14, 10), 10: (0, 10), 25: (0, 25)}[mana]
+
+
+@pytest.mark.parametrize("code", ["H22", "BB07"])
+def test_selling_a_building_pays_its_sell_price_in_coins(server, code):
+    """GMSell.sellOrClearObject (sell, not clear): executeSell(GameItem.sellPrice) -> player.coins += it, then TSell.
+    GameItem.sellPrice: floor(cost coins * sellBackRatio) if it costs coins, else floor(cash * cashCoinsBackRatio).
+    H22 Small Stilt House: 200 coins * 0.05 = 10; BB07 Small Library: 20 cash * 1.5 = 30 coins."""
+    settings = XML.find("gamesettings")
+    cost = ITEMS[code].find("cost")
+    price = int(int(cost.get("coins")) * float(settings.get("sellBackRatio"))) if cost.get("coins") else \
+        int(int(cost.get("cash")) * float(settings.get("cashCoinsBackRatio")))
+    assert price == {"H22": 10, "BB07": 30}[code]
+    client, sid, _ = player_save(server, lambda user_object: world_objects(user_object).append(
+        {"id": 990101, "itemName": ITEMS[code].get("name"), "position": "44,44,0", "referenceItem": None, "state": 0}))
+    before = stored(server, sid)
+
+    answers = batch(client, ("WorldService.performAction",
+                             ["sell", {"id": 990101, "position": "44,44,0", "itemName": ITEMS[code].get("name")}, []]))
+
+    assert answers[0]["errorType"] == 0
+    after = stored(server, sid)
+    assert resources(after)["coins"] == resources(before)["coins"] + price
+    assert not any(o["id"] == 990101 for o in world_objects(after["user_object"]))
+
+
+@pytest.mark.parametrize("done, cost", [(0.1, 10), (0.3, 8), (0.6, 5), (0.9, 3)])
+def test_a_speedup_costs_the_share_of_its_speedup_item_by_the_time_left(server, done, cost):
+    """AutoDialogState.onFinish: player.buyItem(speedup item, useCash true), then TSpeedup. SpeedupScreen takes the
+    item from the reference item's speedUp: XD01 (research Damage01) -> SP1, <cost cash="10"/>. SpeedupItem.cash with
+    f = elapsed / duration: ceil(10) below 0.25, ceil(10 * 0.75) = 8 below 0.5, ceil(10 * 0.5) = 5 below 0.75,
+    ceil(10 * 0.25) = 3 below 1. Z22 (Army Research Lab) waits 1h in state 9 for XD01 ($MaturingDuration 1h)."""
+    assert ITEMS["XD01"].get("speedUp") == "SP1" and ITEMS["SP1"].find("cost").get("cash") == "10"
+    hour = 3600 * 1000
+
+    def edit(user_object):
+        world_objects(user_object).append({"id": 990201, "itemName": ITEMS["Z22"].get("name"), "position": "46,46,0",
+                                           "referenceItem": "XD01", "state": 9,
+                                           "lastUpdated": time.time() * 1000 - done * hour})
+    client, sid, _ = player_save(server, edit)
+    before = stored(server, sid)
+
+    batch(client, ("WorldService.performAction",
+                   ["speedUp", {"id": 990201, "position": "46,46,0", "itemName": ITEMS["Z22"].get("name")},
+                    [{"elapsed": done * hour}]]))
+
+    assert player(stored(server, sid))["cash"] == player(before)["cash"] - cost
+
+
+SPEEDUPS = [(row.get("minDuration"), row.get("maxDuration"), int(row.get("cash")))
+            for row in XML.find("speedups").findall("speedup")]
+
+
+@pytest.mark.parametrize("done_minutes, cost", [(30, 12), (110, 3), (119.5, 1)])
+def test_a_speedup_without_a_speedup_item_costs_by_the_time_left(server, done_minutes, cost):
+    """SpeedupScreen.onLoadComplete: a reference item without speedUp (SK5, a 2h unit contract here) gets
+    new SpeedupItem(null), whose cash is ceil(getCashAmountFromDurationMilliseconds(duration - elapsed)): the cash
+    of the <speedups> row with minDuration <= time left < maxDuration. 90m left: 60m-240m -> 12; 10m: 5m-15m -> 3;
+    30s: 0s-5m -> 1."""
+    assert not ITEMS["SK5"].get("speedUp")
+    assert ("60m", "240m", 12) in SPEEDUPS and ("5m", "15m", 3) in SPEEDUPS and ("0s", "5m", 1) in SPEEDUPS
+    minute = 60 * 1000
+
+    def edit(user_object):
+        world_objects(user_object).append({"id": 990301, "itemName": ITEMS["R01"].get("name"), "position": "48,48,0",
+                                           "referenceItem": "SK5", "state": 9,
+                                           "lastUpdated": time.time() * 1000 - done_minutes * minute})
+    client, sid, _ = player_save(server, edit)
+    before = stored(server, sid)
+
+    batch(client, ("WorldService.performAction",
+                   ["speedUp", {"id": 990301, "position": "48,48,0", "itemName": ITEMS["R01"].get("name")},
+                    [{"elapsed": done_minutes * minute}]]))
+
+    assert player(stored(server, sid))["cash"] == player(before)["cash"] - cost
+
+
+def test_a_speedup_with_exactly_five_minutes_left_is_in_the_five_minute_row(server, monkeypatch):
+    """getCashAmountFromDurationMilliseconds takes the row with minDuration <= time left < maxDuration: exactly 5m
+    left is the 5m-15m row (3 cash), not 0s-5m (1). The server's clock is pinned so that 115 of the 120 minutes
+    have gone."""
+    now = 1_800_000_000.0
+
+    class Clock(empires_server.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return empires_server.datetime.fromtimestamp(now, tz)
+    monkeypatch.setattr(empires_server, "datetime", Clock)
+
+    def edit(user_object):
+        world_objects(user_object).append({"id": 990302, "itemName": ITEMS["R01"].get("name"), "position": "48,50,0",
+                                           "referenceItem": "SK5", "state": 9,
+                                           "lastUpdated": (now - 115 * 60) * 1000})
+    client, sid, _ = player_save(server, edit)
+    before = stored(server, sid)
+
+    batch(client, ("WorldService.performAction",
+                   ["speedUp", {"id": 990302, "position": "48,50,0", "itemName": ITEMS["R01"].get("name")},
+                    [{"elapsed": 115 * 60 * 1000}]]))
+
+    assert player(stored(server, sid))["cash"] == player(before)["cash"] - 3

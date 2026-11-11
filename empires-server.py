@@ -2162,9 +2162,9 @@ def perform_world_response(params):
                       "from inventory but not in inventory. Ignoring for now.")
 
     if step == "speedUp":
-        # lookup_object(id)['lastUpdated'] = lookup_object(id).get('lastUpdated', 0) - elapsed * 1000
+        # AutoDialogState.onFinish: player.buyItem(the speedup item, useCash true), then TSpeedup
+        session['user_object']["userInfo"]["player"]["cash"] -= speedup_cost(lookup_object(id), elapsed)
         click_next_state(False, id, meta, step, reference_item, speed_up=True)
-    # TODO: cost of speedup?
 
     if step == "add":
         market = lookup_object(id)
@@ -2187,9 +2187,11 @@ def perform_world_response(params):
     if step == "sell":
         for i in range(len(session['user_object']["userInfo"]["world"]["objects"])):
             if session['user_object']["userInfo"]["world"]["objects"][i]['position'] == position:
+                sold = session['user_object']["userInfo"]["world"]["objects"][i]
+                session['user_object']["userInfo"]["world"]["resources"]["coins"] += sell_price(
+                    lookup_item_by_name(sold["itemName"]))  # GMSell.executeSell: player.coins += sellPrice
                 del session['user_object']["userInfo"]["world"]["objects"][i]
                 break
-        #TODO cost for selling
         # list1 = session['user_object']["userInfo"]["world"]["objects"]
         # session['user_object']["userInfo"]["world"]["objects"] = list(filter(lambda i: i['position'] != position), list1)
 
@@ -2922,6 +2924,57 @@ def purchase_contact_unlock(param):
     purchase_contact_unlock = {"errorType": 0, "userId": 1, "metadata": meta,
                               "data": []}
     return purchase_contact_unlock
+
+
+def speedup_cost(world_object, client_elapsed=None):
+    """SpeedupScreen: the speedup item is the speedUp code (SP1..SP4) of the state machine's reference item (the
+    research or contract that runs in the building); without one it is new SpeedupItem(null), priced by the time
+    left from the <speedups> table. With a speedup item SpeedupItem.cash: with f = elapsedTime /
+    actionDuration of the current state (ServerTimeProgressionHelper), ceil(cash) below 0.25, ceil(cash * 0.75)
+    below 0.5, ceil(cash * 0.5) below 0.75, ceil(cash * 0.25) below 1, else 0 (no price tests). The time in the state
+    is counted here from the state's lastUpdated (ms), the client's elapsed (ms) only when there is none."""
+    reference = lookup_reference_item(world_object) or {}
+    item = lookup_item_by_name(world_object["itemName"])
+    values = item['stateMachineValues']
+    state_machine = lookup_state_machine(values['-stateMachineName'], values.get('define', []),
+                                         reference.get('referenceValues', {}).get('define'))
+    state = lookup_state(state_machine, world_object.get("state", 0), world_object, False)
+    duration = parse_duration(state.get("-duration", "0")) * 1000
+    if not duration:
+        return 0
+    if world_object.get("lastUpdated"):
+        elapsed = datetime.now().timestamp() * 1000 - world_object["lastUpdated"]
+    else:
+        elapsed = float(client_elapsed or 0)
+    elapsed = max(0, elapsed)
+    if not reference.get("-speedUp"):
+        # new SpeedupItem(null): ceil(GameSettingsInit.getCashAmountFromDurationMilliseconds(duration - elapsed)),
+        # the cash of the <speedups> row with minDuration <= time left < maxDuration, 0 if none
+        left = max(0, duration - elapsed)
+        for row in simple_list(game_settings['settings']['speedups']['speedup']):
+            if parse_duration(row['-minDuration']) * 1000 <= left < parse_duration(row['-maxDuration']) * 1000:
+                return math.ceil(int(row['-cash']))
+        return 0
+    cash = int((lookup_item_by_code(reference["-speedUp"]).get("cost") or {}).get("-cash", 0) or 0)
+    f = elapsed / duration
+    for limit, share in ((0.25, 1), (0.5, 0.75), (0.75, 0.5), (1, 0.25)):
+        if f < limit:
+            return math.ceil(cash * share)
+    return 0
+
+
+def sell_price(item):
+    """GameItem.sellPrice: floor(cost coins * sellBackRatio) for an item that costs coins, else
+    floor(cash * cashCoinsBackRatio) for one that costs cash (GameItem.cash = getModifiedCash(1)), else 0; always
+    paid in coins."""
+    gamesettings = game_settings['settings']['gamesettings']
+    coins = int(str((item.get("cost") or {}).get("-coins", 0) or 0).split("|")[0])
+    if coins > 0:
+        return math.floor(coins * float(gamesettings['-sellBackRatio']))
+    cash = get_cash_cost(item, 1) if (item.get("cost") or {}).get("-cash") else 0
+    if cash > 0:
+        return math.floor(cash * float(gamesettings['-cashCoinsBackRatio']))
+    return 0
 
 
 def get_cash_cost(item, amount):

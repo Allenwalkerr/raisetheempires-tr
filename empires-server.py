@@ -2061,6 +2061,8 @@ def tutorial_response(step, sequence, endpoint):
 def perform_world_response(params):
 
     step=params[0]
+    if step == "finishBuildable":  # TFinishBuildable sends no third parameter
+        return finish_buildable_response(params[1].id)
     if step in mayhem.STEPS:  # their third parameter is an object, not the list of the other steps
         return mayhem.action_response(step, params[1].id, params[2] if isinstance(params[2], dict) else {},
                                       {"newPVE": 0})
@@ -2557,6 +2559,21 @@ def stream_publish_response(params):
     stream_publish_response = {"errorType": 0, "userId": 1, "metadata": meta,
                                "data": []}
     return stream_publish_response
+
+
+def finish_buildable_response(object_id):
+    """Store.finishForCashConfirmed / onFinishClick: the remaining parts are bought first (PartsGather.buyAllParts ->
+    TBuyItems, buy_items_response), then TFinishBuildable and the building goes to its state machine's builtState
+    (BuildingFSMComponent: setCurrentState(builtState))."""
+    meta = {"newPVE": 0}
+    world_object = next((o for o in session['user_object']["userInfo"]["world"]["objects"] if o["id"] == object_id),
+                        None)
+    if world_object is None:
+        print("WARNING: Object", object_id, "not found for finishBuildable. Ignoring.")
+    else:
+        set_object_state(world_object, object_state_machine(world_object)[0]["-builtState"], "finishBuildable", meta)
+        print("Finished", world_object["itemName"], world_object["id"], "-> state", world_object["state"])
+    return {"errorType": 0, "userId": 1, "metadata": meta, "data": {"id": object_id}}
 
 
 def expire_quest_response(quest_name):

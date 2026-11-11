@@ -4,14 +4,12 @@ name: claude-inceleme
 # sonunda tek bir özet yorumu olarak yazar.
 # Gerekli: depo ayarlarında CLAUDE_CODE_OAUTH_TOKEN adlı bir Actions secret'ı
 # (`claude setup-token` ile alınır; aboneliğin kullanım hakkından düşer). Secret yoksa iş kendini atlar.
+# API anahtarı kullanılmaz: eyleme anthropic_api_key verilmez, depoda öyle bir secret olsa da okunmaz.
 
+# Kural: her PR incelenir (belge değişenler de).
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
-    # Yalnızca belge değişen PR'lar incelenmez (kullanım hakkı boşa gitmesin).
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
 
 # Aynı PR'a yeni commit gelirse eski inceleme iptal edilir (kullanım hakkı boşa gitmesin).
 concurrency:

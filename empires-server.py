@@ -1163,7 +1163,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'MiniGameService.buyMiniGameFuel':
         resps.append(dummy_response())
     elif reqq.functionName == 'PVPService.buyCrewRepelPosition':
-        resps.append(dummy_response())
+        resps.append(buy_crew_repel_position_response(reqq.params[0]))
     elif reqq.functionName == 'UserService.buyExpansion':
         resps.append(buy_expansion_response(reqq.params[0]))
     elif reqq.functionName == 'UserService.buyFullHeal':
@@ -1931,6 +1931,33 @@ def neighbor_repel_challenge_response(params):
     neigbor_invader_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
                         "data": next((invader_entry(k[1:] + "_" + str(params[0])) for k, v in invaders.items() if k == "u" + str(params[1])), None)}
     return neigbor_invader_response
+
+
+def buy_crew_repel_position_response(invader_uid):
+    """TBuyCrewRepelPosition(m_invaderID): PVPRepelGather.buyStaff(cost, index) takes the cash of the slot and puts
+    Player.FAKE_PLAYER_ID "-1" in the invasion's helpers, PVPManager.getSocialHelpersForInvasion: pvp.invaders
+    ["u" + uid].hIDs, filled up with null to the PVPFriendAssist crew's numPositions. The cost is
+    getCrewTemplateCost("PVPFriendAssist"): no crewCostTemplate for that crew, so 1. Every slot can be bought
+    (CrewManager.gateByUnbuyableSlots only with empire_crew_slot_no_purchase 2, which the server does not set). The
+    index of the slot is not sent: the first free one is taken."""
+    meta = {"newPVE": 0}
+    invasion = session['user_object']["pvp"]["invaders"].get("u" + str(invader_uid))
+    template = next(t for t in game_settings['settings']['crewTemplates']['crewTemplate']
+                    if t['-crew'] == "PVPFriendAssist" and '-experiment' not in t)
+    positions = len(template["position"])
+    if invasion is None:
+        print("WARNING: no invasion of", invader_uid, "for buyCrewRepelPosition. Ignoring.")
+    else:
+        helpers = list(invasion.get("hIDs") or [])
+        helpers += [None] * (positions - len(helpers))
+        if None in helpers:
+            helpers[helpers.index(None)] = "-1"
+            invasion["hIDs"] = helpers
+            costs = [int(c['-slotcost']) for c in simple_list(game_settings['settings']['crewCostTemplates']
+                                                                ['crewCostTemplate'])
+                     if c['-crew'] == "PVPFriendAssist" and '-experiment' not in c]
+            session['user_object']["userInfo"]["player"]["cash"] -= costs[0] if costs else 1
+    return {"errorType": 0, "userId": 1, "metadata": meta, "data": []}
 
 
 def accept_friend_repel_response(invader_uid):

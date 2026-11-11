@@ -72,7 +72,11 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
 - **Sınırlı Sürüm Birim Fabrikası** (deneysel, varsayılan kapalı): sunucu `--lefactory` ile açılınca mağazada
   "LE Unit Factory 01" (LEF1) görünür; fabrika her hafta dört eski sınırlı sürüm birimi, her biri için 4 farklı
   parçayla sunar. **Haftalık liste Zynga'nın asıl listesi değil**, bizim kuralımızdır (`le_factory.py`). Oyunda
-  henüz denenmedi; birimi yerleştirince parçalar sunucuda düşmez (F5'te geri gelir).
+  henüz denenmedi.
+- **Savunma Kulesi** (deneysel, varsayılan kapalı): sunucu `--defensetower` ile açılınca 10. seviyede görevle Savunma
+  Kulesi 1, 25. seviyede Kule 2 gelir; kule enerji içeceği (B48) kullanılarak ya da 5 nakitle 8'er saat çalıştırılır
+  (`defense_tower.py`). Gerçek parayla satılan Kule 3 gelmez. Bu sunucuda kimse adana saldırmadığı için kulenin
+  koruması oyunda bir şey değiştirmez; sayaç ve görevler çalışır. Oyunda henüz denenmedi.
 
 ## Kurulum
 

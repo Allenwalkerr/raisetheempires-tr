@@ -57,6 +57,7 @@ import bounty_center
 import mayhem
 import world_games
 import le_factory
+import defense_tower
 import bot_empires
 import megaseries
 import mod_engine
@@ -1871,6 +1872,7 @@ def user_response():
     mayhem.update_mayhem(user)
     world_games.update_world_games(user, new_quests, meta)
     le_factory.update_le_factory(user)
+    defense_tower.update_defense_tower(user, new_quests, meta)
     handle_quest_progress(meta, progress_inventory_count())
     handle_quest_progress(meta, progress_neighbor_count())
     handle_quest_progress(meta, progress_upgrades_count())
@@ -2136,6 +2138,8 @@ def perform_world_response(params):
         return world_games.action_response(step, params[1].id, params[2], {"newPVE": 0})
     if step in le_factory.STEPS:  # their third parameter is null (extendTime) or an object ({unitCode})
         return le_factory.action_response(step, params[1].id, params[2], {"newPVE": 0})
+    if step == defense_tower.STEP:  # the third parameter is an object ({buy}), not a list
+        return defense_tower.action_response(step, params[1].id, params[2], {"newPVE": 0})
     supplied_id=params[1].id
     position=params[1].position
     item_name=params[1].itemName
@@ -2633,7 +2637,9 @@ def occupation_place_response(params):
     }
     bot_empires.store_save(save)
 
-    occupation_place_response = {"errorType": 0, "userId": 1, "metadata": {"newPVE": 0},
+    meta = {"newPVE": 0}
+    defense_tower.after_occupation(meta)
+    occupation_place_response = {"errorType": 0, "userId": 1, "metadata": meta,
                       "data": []}
     return occupation_place_response
 

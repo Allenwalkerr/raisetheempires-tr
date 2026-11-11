@@ -11,6 +11,28 @@ belgeler (PR #25), geçiş yedeği ve dosya yazımları (PR #26), kayıt silme v
 başka kayda yazımda kilit (YC-03, PR #29), savaş testlerinin kalan boşlukları (SAV-08, PR #30), komando bonusu ve
 Ödül Merkezi soğuması (PR #31).
 
+**Yeni, dalda (`dunya-oyunlari`), henüz birleşmedi: Dünya Oyunları, varsayılan kapalı.** `world_games.py`,
+`--worldgames` ile açılır (`python empires-server.py --worldgames`); bayrak kapalıyken kayıtlar değişmez (testle
+sabit). Açıkken, 15. seviyeden bir oyuncu girince: deney `empire_battlegames_master`=3 verilir, adaya stadyum (WGS1)
+konur (suyun üstüne, istemci kendisi koymuyor), girişteki cevaba `DATE_RANGE_OVERRIDES` ile oyuncuya özel 19 günlük tarih
+aralığı eklenir (istemci günün görevini buradan hesaplıyor: 1. gün QWG001 ... 17. gün QWG017), yalnızca günün görevi
+başlatılır, eski günlerin bitmemiş görevleri kapanır. Madalya (WGM) görev ödülü. Pencerede 5 madalya = 1 birim
+(`ExchangeWorldGamesRewards`); 19. günden sonra stadyuma tıklayınca `GiftBuilding`: istemci kendi başına 5'er madalyayı
+sırayla Bull Tank, Varun, Horten'e çeviriyor, sunucu da aynısını yapıyor; en az bir madalya kazanana kupa (WGS2)
+envantere girer, stadyum kalkar. Oyuncu yokken bittiyse giriş bunu kendisi yapar.
+Oyunda denenecekler (hiçbiri denenmedi):
+- İlk giriş: stadyum suyun üstünde belirdi mi (su yeri bulunamazsa konmaz, konsolda "No water spot" yazar), tıklayınca
+  pencere açılıyor mu, görev günü doğru mu.
+- `PU_WorldGamesPopup.swf` (değişim sonrası "Tebrikler" penceresi) dosyası yok ve yerine koyacak uygun dosya yok.
+  Bu yüzden değişimde sunucu birimi ve madalyayı kaydediyor ama cevaba `item` koymuyor: oyunda madalya 5 azalır,
+  birim **F5'ten sonra** görünür. (Dosya olsaydı istemci kendisi ekleyip pencereyi açardı; dosya eklenince sunucu
+  otomatik `item` gönderir.) Pencere donarsa F5 yeter, kayıt doğru.
+- `PU_WorldGamesFinalDialog.swf` (son 2 gün ve 17. görev bitince açılan pencere) yok; yerine ana pencere
+  (`PU_WorldGamesMain.swf`) gönderiliyor (`ASSET_STAND_INS`). İstemcinin o durumdaki kodu ana pencerenin alanlarını
+  kullanıyor; yine de denenmeli. Son penceredeki "Tamam" düğmesi yok: kupa için bitiş gününden sonra stadyuma tıkla.
+- Gün değişimi yalnızca girişte olur: gece yarısından sonra yeni günün görevi için sayfayı yenile.
+- Kupanın kuralı (en az bir madalya kazanma) istemcide görünmüyor, tahmin; 5'ten az artan madalyalar envanterde kalır.
+
 **Gerçekten açık kalanlar:**
 - Kullanıcının bilgisayarında (bulutta yapılamaz): kaydı yedekle (`TurkceOyun\yedekle.py`), kurulumu son `main`'e
   güncelle, oyunda dene (yol bedeli, kalkan, ziyaretçi hızlandırması, pazar, `--mayhem` ile Kuzgun Saldırısı, etkinlikler),

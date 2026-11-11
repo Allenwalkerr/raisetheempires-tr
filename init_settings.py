@@ -13,11 +13,12 @@ compression = True
 caching = True
 app_mode = True
 mayhem = False  # Raven Mayhem on the Parliament (mayhem.py): not tried in the game yet, so --mayhem turns it on
+worldgames = False  # World Games (world_games.py): not tried in the game yet, so --worldgames turns it on
 
 def read_ops():
-    global host, port, http_host, http_path, debug, open_browser, crash_log, compression, caching, app_mode, mayhem
+    global host, port, http_host, http_path, debug, open_browser, crash_log, compression, caching, app_mode, mayhem, worldgames
     try:
-        opts, args = getopt.getopt(sys.argv[1:], "", ["debug", "host=", "port=", "http-host=", "http-path=", "no-popup", "no-crash-log", "no-compression", "no-caching", "no-app_mode", "mayhem"])
+        opts, args = getopt.getopt(sys.argv[1:], "", ["debug", "host=", "port=", "http-host=", "http-path=", "no-popup", "no-crash-log", "no-compression", "no-caching", "no-app_mode", "mayhem", "worldgames"])
     except getopt.GetoptError as e:
         print("Error:", e.msg)
         exit(1)
@@ -45,3 +46,5 @@ def read_ops():
             app_mode = False
         elif o == '--mayhem':
             mayhem = True
+        elif o == '--worldgames':
+            worldgames = True

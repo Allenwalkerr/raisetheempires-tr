@@ -2928,14 +2928,12 @@ def purchase_contact_unlock(param):
 
 def speedup_cost(world_object, client_elapsed=None):
     """SpeedupScreen: the speedup item is the speedUp code (SP1..SP4) of the state machine's reference item (the
-    research or contract that runs in the building), none without one. SpeedupItem.cash: with f = elapsedTime /
+    research or contract that runs in the building); without one it is new SpeedupItem(null), priced by the time
+    left from the <speedups> table. With a speedup item SpeedupItem.cash: with f = elapsedTime /
     actionDuration of the current state (ServerTimeProgressionHelper), ceil(cash) below 0.25, ceil(cash * 0.75)
     below 0.5, ceil(cash * 0.5) below 0.75, ceil(cash * 0.25) below 1, else 0 (no price tests). The time in the state
     is counted here from the state's lastUpdated (ms), the client's elapsed (ms) only when there is none."""
-    reference = lookup_reference_item(world_object)
-    if not reference or not reference.get("-speedUp"):
-        return 0
-    cash = int((lookup_item_by_code(reference["-speedUp"]).get("cost") or {}).get("-cash", 0) or 0)
+    reference = lookup_reference_item(world_object) or {}
     item = lookup_item_by_name(world_object["itemName"])
     values = item['stateMachineValues']
     state_machine = lookup_state_machine(values['-stateMachineName'], values.get('define', []),
@@ -2948,7 +2946,17 @@ def speedup_cost(world_object, client_elapsed=None):
         elapsed = datetime.now().timestamp() * 1000 - world_object["lastUpdated"]
     else:
         elapsed = float(client_elapsed or 0)
-    f = max(0, elapsed) / duration
+    elapsed = max(0, elapsed)
+    if not reference.get("-speedUp"):
+        # new SpeedupItem(null): ceil(GameSettingsInit.getCashAmountFromDurationMilliseconds(duration - elapsed)),
+        # the cash of the <speedups> row with minDuration <= time left < maxDuration, 0 if none
+        left = max(0, duration - elapsed)
+        for row in simple_list(game_settings['settings']['speedups']['speedup']):
+            if parse_duration(row['-minDuration']) * 1000 <= left < parse_duration(row['-maxDuration']) * 1000:
+                return math.ceil(int(row['-cash']))
+        return 0
+    cash = int((lookup_item_by_code(reference["-speedUp"]).get("cost") or {}).get("-cash", 0) or 0)
+    f = elapsed / duration
     for limit, share in ((0.25, 1), (0.5, 0.75), (0.75, 0.5), (1, 0.25)):
         if f < limit:
             return math.ceil(cash * share)

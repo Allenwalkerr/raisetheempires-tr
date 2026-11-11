@@ -1,0 +1,1524 @@
+{
+ "mutants": {
+  "save_engine": {
+   "0": {
+    "line_now": 28,
+    "original": "crash_log = True",
+    "mutant": "crash_log = False",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "gap (closed by a new test)",
+    "why": "crash_log default True; test_the_crash_log_is_on_until_the_server_is_set_up (fresh import in a subprocess)"
+   },
+   "1": {
+    "line_now": 28,
+    "original": "crash_log = True",
+    "mutant": "crash_log = None",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "gap (closed by a new test)",
+    "why": "same test"
+   },
+   "22": {
+    "line_now": 43,
+    "original": "return [e for e in session['user_object'][\"userInfo\"][\"world\"][\"objects\"] if e['itemName'] == id]",
+    "mutant": "return [e for e in session['user_object'][\"userInfo\"][\"world\"][\"objects\"] if e['itemName'] != id]",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "gap (closed by a new test)",
+    "why": "lookup_objects_by_item_name: test_objects_are_looked_up_by_their_item_name; quest_engine counts built objects with it"
+   },
+   "40": {
+    "line_now": 55,
+    "original": "MAX_BACKUPS = 20",
+    "mutant": "MAX_BACKUPS = 21",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "43": {
+    "line_now": 56,
+    "original": "BACKUP_KEYS = ['user_object', 'quests', 'battle', 'fleets', 'population', 'saved', 'saved_on', 'save_version',",
+    "mutant": "BACKUP_KEYS = ['user_object', 'XXquestsXX', 'battle', 'fleets', 'population', 'saved', 'saved_on', 'save_version',",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "44": {
+    "line_now": 56,
+    "original": "BACKUP_KEYS = ['user_object', 'quests', 'battle', 'fleets', 'population', 'saved', 'saved_on', 'save_version',",
+    "mutant": "BACKUP_KEYS = ['user_object', 'quests', 'XXbattleXX', 'fleets', 'population', 'saved', 'saved_on', 'save_version',",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "45": {
+    "line_now": 56,
+    "original": "BACKUP_KEYS = ['user_object', 'quests', 'battle', 'fleets', 'population', 'saved', 'saved_on', 'save_version',",
+    "mutant": "BACKUP_KEYS = ['user_object', 'quests', 'battle', 'XXfleetsXX', 'population', 'saved', 'saved_on', 'save_version',",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "46": {
+    "line_now": 56,
+    "original": "BACKUP_KEYS = ['user_object', 'quests', 'battle', 'fleets', 'population', 'saved', 'saved_on', 'save_version',",
+    "mutant": "BACKUP_KEYS = ['user_object', 'quests', 'battle', 'fleets', 'XXpopulationXX', 'saved', 'saved_on', 'save_version',",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "47": {
+    "line_now": 56,
+    "original": "BACKUP_KEYS = ['user_object', 'quests', 'battle', 'fleets', 'population', 'saved', 'saved_on', 'save_version',",
+    "mutant": "BACKUP_KEYS = ['user_object', 'quests', 'battle', 'fleets', 'population', 'XXsavedXX', 'saved_on', 'save_version',",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "48": {
+    "line_now": 56,
+    "original": "BACKUP_KEYS = ['user_object', 'quests', 'battle', 'fleets', 'population', 'saved', 'saved_on', 'save_version',",
+    "mutant": "BACKUP_KEYS = ['user_object', 'quests', 'battle', 'fleets', 'population', 'saved', 'XXsaved_onXX', 'save_version',",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "50": {
+    "line_now": 57,
+    "original": "'original_save_version']",
+    "mutant": "'XXoriginal_save_versionXX']",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "58": {
+    "line_now": 74,
+    "original": "sid = str(getattr(save, \"sid\", None) or save.get(\"session_id\") or \"local\")",
+    "mutant": "sid = str(getattr(save, \"sid\", None) or save.get(\"XXsession_idXX\") or \"local\")",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "59": {
+    "line_now": 74,
+    "original": "sid = str(getattr(save, \"sid\", None) or save.get(\"session_id\") or \"local\")",
+    "mutant": "sid = str(getattr(save, \"sid\", None) or save.get(\"session_id\") or \"XXlocalXX\")",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "62": {
+    "line_now": 75,
+    "original": "return sid[len(\"session:\"):] if sid.startswith(\"session:\") else sid",
+    "mutant": "return sid[len(\"XXsession:XX\"):] if sid.startswith(\"session:\") else sid",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "63": {
+    "line_now": 75,
+    "original": "return sid[len(\"session:\"):] if sid.startswith(\"session:\") else sid",
+    "mutant": "return sid[len(\"session:\"):] if sid.startswith(\"XXsession:XX\") else sid",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "66": {
+    "line_now": 82,
+    "original": "(save_id, backup.get('saved_on'), backup.get('replaced_on'), str(backup.get('save_version')),",
+    "mutant": "(save_id, backup.get('XXsaved_onXX'), backup.get('replaced_on'), str(backup.get('save_version')),",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "67": {
+    "line_now": 82,
+    "original": "(save_id, backup.get('saved_on'), backup.get('replaced_on'), str(backup.get('save_version')),",
+    "mutant": "(save_id, backup.get('saved_on'), backup.get('XXreplaced_onXX'), str(backup.get('save_version')),",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "70": {
+    "line_now": 83,
+    "original": "str(backup.get('message', '')), zlib.compress(pickle.dumps(backup, pickle.HIGHEST_PROTOCOL))))",
+    "mutant": "str(backup.get('message', 'XXXX')), zlib.compress(pickle.dumps(backup, pickle.HIGHEST_PROTOCOL))))",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "78": {
+    "line_now": 96,
+    "original": "return [(r[0], {'saved_on': r[1], 'replaced_on': r[2], 'save_version': r[3], 'message': r[4]}) for r in rows]",
+    "mutant": "return [(r[0], {'XXsaved_onXX': r[1], 'replaced_on': r[2], 'save_version': r[3], 'message': r[4]}) for r in rows]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "79": {
+    "line_now": 96,
+    "original": "return [(r[0], {'saved_on': r[1], 'replaced_on': r[2], 'save_version': r[3], 'message': r[4]}) for r in rows]",
+    "mutant": "return [(r[0], {'saved_on': r[2], 'replaced_on': r[2], 'save_version': r[3], 'message': r[4]}) for r in rows]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "80": {
+    "line_now": 96,
+    "original": "return [(r[0], {'saved_on': r[1], 'replaced_on': r[2], 'save_version': r[3], 'message': r[4]}) for r in rows]",
+    "mutant": "return [(r[0], {'saved_on': r[1], 'XXreplaced_onXX': r[2], 'save_version': r[3], 'message': r[4]}) for r in rows]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "81": {
+    "line_now": 96,
+    "original": "return [(r[0], {'saved_on': r[1], 'replaced_on': r[2], 'save_version': r[3], 'message': r[4]}) for r in rows]",
+    "mutant": "return [(r[0], {'saved_on': r[1], 'replaced_on': r[3], 'save_version': r[3], 'message': r[4]}) for r in rows]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "82": {
+    "line_now": 96,
+    "original": "return [(r[0], {'saved_on': r[1], 'replaced_on': r[2], 'save_version': r[3], 'message': r[4]}) for r in rows]",
+    "mutant": "return [(r[0], {'saved_on': r[1], 'replaced_on': r[2], 'XXsave_versionXX': r[3], 'message': r[4]}) for r in rows]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "83": {
+    "line_now": 96,
+    "original": "return [(r[0], {'saved_on': r[1], 'replaced_on': r[2], 'save_version': r[3], 'message': r[4]}) for r in rows]",
+    "mutant": "return [(r[0], {'saved_on': r[1], 'replaced_on': r[2], 'save_version': r[4], 'message': r[4]}) for r in rows]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "95": {
+    "line_now": 112,
+    "original": "chain.append({k: v for k, v in node.items() if k != \"backup\"})",
+    "mutant": "chain.append({k: v for k, v in node.items() if k != \"XXbackupXX\"})",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "101": {
+    "line_now": 122,
+    "original": "timestamp = datetime.now().timestamp()",
+    "mutant": "timestamp = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "102": {
+    "line_now": 123,
+    "original": "backup = copy.deepcopy({k: v for k, v in session.items() if k in BACKUP_KEYS})",
+    "mutant": "backup = copy.copy({k: v for k, v in session.items() if k in BACKUP_KEYS})",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "equivalent",
+    "why": "store_backup pickles the dict at once (zlib.compress(pickle.dumps(backup))) inside create_backup, before anything can change the shared inner objects; the copy only protects the top-level dict, which copy.copy also does"
+   },
+   "105": {
+    "line_now": 124,
+    "original": "backup['replaced_on'] = timestamp",
+    "mutant": "backup['XXreplaced_onXX'] = timestamp",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "106": {
+    "line_now": 124,
+    "original": "backup['replaced_on'] = timestamp",
+    "mutant": "backup['replaced_on'] = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "109": {
+    "line_now": 127,
+    "original": "session['saved_on'] = timestamp",
+    "mutant": "session['XXsaved_onXX'] = timestamp",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "110": {
+    "line_now": 127,
+    "original": "session['saved_on'] = timestamp",
+    "mutant": "session['saved_on'] = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "111": {
+    "line_now": 130,
+    "original": "save_db_path = os.path.join(my_games_path(), \"save.db\")",
+    "mutant": "save_db_path = os.path.join(my_games_path(), \"XXsave.dbXX\")",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "113": {
+    "line_now": 133,
+    "original": "new_save_db_path = os.path.join(instance_path, \"save.db\")",
+    "mutant": "new_save_db_path = os.path.join(instance_path, \"XXsave.dbXX\")",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "114": {
+    "line_now": 133,
+    "original": "new_save_db_path = os.path.join(instance_path, \"save.db\")",
+    "mutant": "new_save_db_path = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "124": {
+    "line_now": 147,
+    "original": "save_db_path = new_save_db_path",
+    "mutant": "save_db_path = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "125": {
+    "line_now": 149,
+    "original": "print(\"SQLITE\", f\"sqlite:///{save_db_path}\")",
+    "mutant": "print(\"XXSQLITEXX\", f\"sqlite:///{save_db_path}\")",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print of the database path"
+   },
+   "126": {
+    "line_now": 149,
+    "original": "print(\"SQLITE\", f\"sqlite:///{save_db_path}\")",
+    "mutant": "print(\"SQLITE\", f\"XXsqlite:///{save_db_path}XX\")",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print of the database path"
+   },
+   "127": {
+    "line_now": 151,
+    "original": "return f\"sqlite:///{save_db_path}\"",
+    "mutant": "return f\"XXsqlite:///{save_db_path}XX\"",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "132": {
+    "line_now": 163,
+    "original": "return Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).parent",
+    "mutant": "return Path(sys.executable).parent if getattr(sys, 'XXfrozenXX', False) else Path(__file__).parent",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "136": {
+    "line_now": 177,
+    "original": "crash_log = toggle",
+    "mutant": "crash_log = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "142": {
+    "line_now": 199,
+    "original": "daiquiri.output.File(os.path.join(log_path(), \"log.txt\"), formatter=daiquiri.formatter.TEXT_FORMATTER),",
+    "mutant": "daiquiri.output.File(os.path.join(log_path(), \"XXlog.txtXX\"), formatter=daiquiri.formatter.TEXT_FORMATTER),",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "143": {
+    "line_now": 201,
+    "original": "logger = daiquiri.getLogger(__name__)",
+    "mutant": "logger = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "153": {
+    "line_now": null,
+    "original": "return [enrich_save(save, record) for record in get_all_sessions() for save in [decode_save(want_bytes(record.data))] if save is not None and 'user_object' in save]",
+    "mutant": "return [enrich_save(save, record) for record in get_all_sessions() for save in [decode_save(want_bytes(record.data))] if save is not None or 'user_object' in save]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "gone",
+    "class": "gone",
+    "why": "the line was rewritten; the same operators on the current text (153b: 'and' -> 'or' after 'is not None', 153c: after 'user_object in save') are both killed (remut_supp_get_saves.json)"
+   },
+   "155": {
+    "line_now": 231,
+    "original": "save[\"session_id\"] = record.session_id",
+    "mutant": "save[\"session_id\"] = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "161": {
+    "line_now": 254,
+    "original": "g.pop(\"pending_saves\", None)",
+    "mutant": "g.pop(\"XXpending_savesXX\", None)",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "gap (closed by a new test)",
+    "why": "defer_save_writes: g.pending_saves stayed after the block, a later store_session was held back and lost; test_another_save_is_written_at_once_after_a_deferred_block"
+   },
+   "168": {
+    "line_now": 271,
+    "original": "converted = 0",
+    "mutant": "converted = 1",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "converted is only printed and guards a commit with nothing to commit"
+   },
+   "175": {
+    "line_now": 278,
+    "original": "converted += 1",
+    "mutant": "converted = 1",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "converted is only printed (count) and used as a truthy guard"
+   },
+   "176": {
+    "line_now": 278,
+    "original": "converted += 1",
+    "mutant": "converted -= 1",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "converted is only printed; -1 per save is still truthy, so the commit still runs"
+   },
+   "177": {
+    "line_now": 278,
+    "original": "converted += 1",
+    "mutant": "converted += 2",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "converted is only printed"
+   },
+   "179": {
+    "line_now": 283,
+    "original": "print(\"Converted\", converted, \"saves from pickle to msgpack\")",
+    "mutant": "print(\"XXConvertedXX\", converted, \"saves from pickle to msgpack\")",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print text"
+   },
+   "180": {
+    "line_now": 283,
+    "original": "print(\"Converted\", converted, \"saves from pickle to msgpack\")",
+    "mutant": "print(\"Converted\", converted, \"XXsaves from pickle to msgpackXX\")",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print text"
+   },
+   "181": {
+    "line_now": 286,
+    "original": "def validate_save(save, blank_allowed = False):",
+    "mutant": "def validate_save(save, blank_allowed = True):",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "202": {
+    "line_now": 297,
+    "original": "isinstance(player.get(\"socialLevelBad\", {}), int)) or \\",
+    "mutant": "isinstance(player.get(\"socialLevelBad\", {}), int)) or \\",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "noop",
+    "class": "noop",
+    "why": "the round-2 JSON has original == mutant; the mutmut 2.5.1 operator on the old source gives XXsocialLevelGoodXX, killed now (remut_supp_validate.json)"
+   },
+   "203": {
+    "line_now": 298,
+    "original": "(blank_allowed and 'user_object' not in save)",
+    "mutant": "(blank_allowed and 'XXuser_objectXX' not in save)",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "204": {
+    "line_now": 298,
+    "original": "(blank_allowed and 'user_object' not in save)",
+    "mutant": "(blank_allowed and 'user_object'  in save)",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "205": {
+    "line_now": 298,
+    "original": "(blank_allowed and 'user_object' not in save)",
+    "mutant": "(blank_allowed or 'user_object' not in save)",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   }
+  },
+  "save_migration": {
+   "0": {
+    "line_now": 14,
+    "original": "print(\"WARNING: no backup\", repr(message), error)",
+    "mutant": "print(\"XXWARNING: no backupXX\", repr(message), error)",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print text of the no-backup warning"
+   },
+   "7": {
+    "line_now": 21,
+    "original": "if not q[\"complete\"]:",
+    "mutant": "if  q[\"complete\"]:",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "12": {
+    "line_now": 23,
+    "original": "print(\"Reset quest completion\")",
+    "mutant": "print(\"XXReset quest completionXX\")",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print text"
+   },
+   "23": {
+    "line_now": 27,
+    "original": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "mutant": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "24": {
+    "line_now": 27,
+    "original": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "mutant": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "26": {
+    "line_now": 27,
+    "original": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "mutant": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "28": {
+    "line_now": 27,
+    "original": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "mutant": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "30": {
+    "line_now": 27,
+    "original": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "mutant": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "34": {
+    "line_now": 27,
+    "original": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "mutant": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "37": {
+    "line_now": 27,
+    "original": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "mutant": "session['user_object'][\"userInfo\"][\"player\"][\"expansions\"][\"data\"] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "63": {
+    "line_now": 41,
+    "original": "if version == \"0.04a\" and version != target_version:",
+    "mutant": "if version == \"XX0.04aXX\" and version != target_version:",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "64": {
+    "line_now": 41,
+    "original": "if version == \"0.04a\" and version != target_version:",
+    "mutant": "if version == \"0.04a\" and version == target_version:",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "116": {
+    "line_now": 59,
+    "original": "session['save_version'] = version",
+    "mutant": "session['save_version'] = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "126": {
+    "line_now": 66,
+    "original": "session['user_object'][\"experiments\"][\"empire_request2_master\"] = 2",
+    "mutant": "session['user_object'][\"experiments\"][\"XXempire_request2_masterXX\"] = 2",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "127": {
+    "line_now": 66,
+    "original": "session['user_object'][\"experiments\"][\"empire_request2_master\"] = 2",
+    "mutant": "session['user_object'][\"experiments\"][\"empire_request2_master\"] = 3",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "131": {
+    "line_now": 67,
+    "original": "session['user_object'][\"experiments\"][\"empire_mfs_uili\"] = 4",
+    "mutant": "session['user_object'][\"experiments\"][\"XXempire_mfs_uiliXX\"] = 4",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "133": {
+    "line_now": 67,
+    "original": "session['user_object'][\"experiments\"][\"empire_mfs_uili\"] = 4",
+    "mutant": "session['user_object'][\"experiments\"][\"empire_mfs_uili\"] = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "136": {
+    "line_now": 68,
+    "original": "session['user_object'][\"experiments\"][\"empire_survivalmode3_master\"] = 3",
+    "mutant": "session['user_object'][\"experiments\"][\"XXempire_survivalmode3_masterXX\"] = 3",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "137": {
+    "line_now": 68,
+    "original": "session['user_object'][\"experiments\"][\"empire_survivalmode3_master\"] = 3",
+    "mutant": "session['user_object'][\"experiments\"][\"empire_survivalmode3_master\"] = 4",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "142": {
+    "line_now": 69,
+    "original": "session['user_object'][\"experiments\"][\"empire_survivalMode_master\"] = 2",
+    "mutant": "session['user_object'][\"experiments\"][\"empire_survivalMode_master\"] = 3",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "152": {
+    "line_now": 71,
+    "original": "session['user_object'][\"experiments\"][\"empire_mech_fight_master\"] = 3",
+    "mutant": "session['user_object'][\"experiments\"][\"empire_mech_fight_master\"] = 4",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "153": {
+    "line_now": 71,
+    "original": "session['user_object'][\"experiments\"][\"empire_mech_fight_master\"] = 3",
+    "mutant": "session['user_object'][\"experiments\"][\"empire_mech_fight_master\"] = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "156": {
+    "line_now": 72,
+    "original": "session['user_object'][\"experiments\"][\"empire_mech_fight_gate_flat\"] = 5",
+    "mutant": "session['user_object'][\"experiments\"][\"XXempire_mech_fight_gate_flatXX\"] = 5",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "157": {
+    "line_now": 72,
+    "original": "session['user_object'][\"experiments\"][\"empire_mech_fight_gate_flat\"] = 5",
+    "mutant": "session['user_object'][\"experiments\"][\"empire_mech_fight_gate_flat\"] = 6",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "166": {
+    "line_now": 74,
+    "original": "session['user_object'][\"experiments\"][\"empire_titanresearch_master\"] = 2",
+    "mutant": "session['user_object'][\"experiments\"][\"XXempire_titanresearch_masterXX\"] = 2",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "167": {
+    "line_now": 74,
+    "original": "session['user_object'][\"experiments\"][\"empire_titanresearch_master\"] = 2",
+    "mutant": "session['user_object'][\"experiments\"][\"empire_titanresearch_master\"] = 3",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "171": {
+    "line_now": 75,
+    "original": "session['user_object'][\"experiments\"][\"empire_tier_8\"] = 4",
+    "mutant": "session['user_object'][\"experiments\"][\"XXempire_tier_8XX\"] = 4",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "181": {
+    "line_now": 77,
+    "original": "session['user_object'][\"experiments\"][\"empire_campaign_mastery\"] = 2",
+    "mutant": "session['user_object'][\"experiments\"][\"XXempire_campaign_masteryXX\"] = 2",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "182": {
+    "line_now": 77,
+    "original": "session['user_object'][\"experiments\"][\"empire_campaign_mastery\"] = 2",
+    "mutant": "session['user_object'][\"experiments\"][\"empire_campaign_mastery\"] = 3",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "183": {
+    "line_now": 77,
+    "original": "session['user_object'][\"experiments\"][\"empire_campaign_mastery\"] = 2",
+    "mutant": "session['user_object'][\"experiments\"][\"empire_campaign_mastery\"] = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "198": {
+    "line_now": 89,
+    "original": "extra[\"yield\"] = 0",
+    "mutant": "extra[\"XXyieldXX\"] = 0",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "199": {
+    "line_now": 89,
+    "original": "extra[\"yield\"] = 0",
+    "mutant": "extra[\"yield\"] = 1",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   }
+  },
+  "server_save": {
+   "1": {
+    "line_now": 103,
+    "original": "ASSET_PATH_PREFIXES = (\"/img/\", \"/js/\", \"/css/\", \"/nullassets/\", \"/assets/\", \"/127.0.0.1\", \"/gameSettings.xml\",",
+    "mutant": "ASSET_PATH_PREFIXES = (\"/img/\", \"XX/js/XX\", \"/css/\", \"/nullassets/\", \"/assets/\", \"/127.0.0.1\", \"/gameSettings.xml\",",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "2": {
+    "line_now": 103,
+    "original": "ASSET_PATH_PREFIXES = (\"/img/\", \"/js/\", \"/css/\", \"/nullassets/\", \"/assets/\", \"/127.0.0.1\", \"/gameSettings.xml\",",
+    "mutant": "ASSET_PATH_PREFIXES = (\"/img/\", \"/js/\", \"XX/css/XX\", \"/nullassets/\", \"/assets/\", \"/127.0.0.1\", \"/gameSettings.xml\",",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "4": {
+    "line_now": 103,
+    "original": "ASSET_PATH_PREFIXES = (\"/img/\", \"/js/\", \"/css/\", \"/nullassets/\", \"/assets/\", \"/127.0.0.1\", \"/gameSettings.xml\",",
+    "mutant": "ASSET_PATH_PREFIXES = (\"/img/\", \"/js/\", \"/css/\", \"/nullassets/\", \"XX/assets/XX\", \"/127.0.0.1\", \"/gameSettings.xml\",",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "6": {
+    "line_now": 103,
+    "original": "ASSET_PATH_PREFIXES = (\"/img/\", \"/js/\", \"/css/\", \"/nullassets/\", \"/assets/\", \"/127.0.0.1\", \"/gameSettings.xml\",",
+    "mutant": "ASSET_PATH_PREFIXES = (\"/img/\", \"/js/\", \"/css/\", \"/nullassets/\", \"/assets/\", \"/127.0.0.1\", \"XX/gameSettings.xmlXX\",",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "7": {
+    "line_now": 104,
+    "original": "\"/changelog.txt\", \"/favicon.ico\", \"/files/empire-s.assets.zgncdn.com/assets/109338/ZGame\")",
+    "mutant": "\"XX/changelog.txtXX\", \"/favicon.ico\", \"/files/empire-s.assets.zgncdn.com/assets/109338/ZGame\")",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "8": {
+    "line_now": 104,
+    "original": "\"/changelog.txt\", \"/favicon.ico\", \"/files/empire-s.assets.zgncdn.com/assets/109338/ZGame\")",
+    "mutant": "\"/changelog.txt\", \"XX/favicon.icoXX\", \"/files/empire-s.assets.zgncdn.com/assets/109338/ZGame\")",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "32": {
+    "line_now": 152,
+    "original": "print(\"Instance folder\", app.instance_path)",
+    "mutant": "print(\"XXInstance folderXX\", app.instance_path)",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print"
+   },
+   "44": {
+    "line_now": 157,
+    "original": "app.config['SESSION_COOKIE_HTTPONLY'] = False",
+    "mutant": "app.config['SESSION_COOKIE_HTTPONLY'] = True",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "45": {
+    "line_now": 157,
+    "original": "app.config['SESSION_COOKIE_HTTPONLY'] = False",
+    "mutant": "app.config['SESSION_COOKIE_HTTPONLY'] = None",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "equivalent",
+    "why": "SESSION_COOKIE_HTTPONLY False vs None: both give the same Set-Cookie header (no HttpOnly), checked by a request with each value"
+   },
+   "52": {
+    "line_now": 162,
+    "original": "app.config['MAX_FORM_MEMORY_SIZE'] = 5 * 1024 * 1024  # 5 MB",
+    "mutant": "app.config['MAX_FORM_MEMORY_SIZE'] = 5 * 1025 * 1024  # 5 MB",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "55": {
+    "line_now": 162,
+    "original": "app.config['MAX_FORM_MEMORY_SIZE'] = 5 * 1024 * 1024  # 5 MB",
+    "mutant": "app.config['MAX_FORM_MEMORY_SIZE'] = None  # 5 MB",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "60": {
+    "line_now": 167,
+    "original": "SAVE_CHANGING_PATH_PREFIXES = (\"/wipe_session\", \"/list_session\", \"/gazillionaire\", \"/deprogress\", \"/seed/\", \"/patch/\",",
+    "mutant": "SAVE_CHANGING_PATH_PREFIXES = (\"/wipe_session\", \"/list_session\", \"XX/gazillionaireXX\", \"/deprogress\", \"/seed/\", \"/patch/\",",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "61": {
+    "line_now": 167,
+    "original": "SAVE_CHANGING_PATH_PREFIXES = (\"/wipe_session\", \"/list_session\", \"/gazillionaire\", \"/deprogress\", \"/seed/\", \"/patch/\",",
+    "mutant": "SAVE_CHANGING_PATH_PREFIXES = (\"/wipe_session\", \"/list_session\", \"/gazillionaire\", \"XX/deprogressXX\", \"/seed/\", \"/patch/\",",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "65": {
+    "line_now": 168,
+    "original": "\"/unlock_quest/\", \"/complete_quest/\", \"/remove_quest/\", \"/save-editor\",",
+    "mutant": "\"/unlock_quest/\", \"XX/complete_quest/XX\", \"/remove_quest/\", \"/save-editor\",",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "68": {
+    "line_now": 169,
+    "original": "\"/chooseavatar/\", \"/login.html\", \"/new.html\")",
+    "mutant": "\"XX/chooseavatar/XX\", \"/login.html\", \"/new.html\")",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "86": {
+    "line_now": 191,
+    "original": "host = environ.get(\"HTTP_HOST\") or environ.get(\"SERVER_NAME\", \"\")",
+    "mutant": "host = environ.get(\"HTTP_HOST\") or environ.get(\"SERVER_NAME\", \"XXXX\")",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "equivalent",
+    "why": "default host '' vs 'XXXX': is_known_host is False for both (not an IP, not localhost), same 403 answer"
+   },
+   "93": {
+    "line_now": 194,
+    "original": "start_response(\"403 Forbidden\", [(\"Content-Type\", \"text/plain\")])",
+    "mutant": "start_response(\"403 Forbidden\", [(\"Content-Type\", \"XXtext/plainXX\")])",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "97": {
+    "line_now": 202,
+    "original": "print(\"Blocked request for host\", request.host)",
+    "mutant": "print(\"XXBlocked request for hostXX\", request.host)",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print"
+   },
+   "98": {
+    "line_now": 203,
+    "original": "return \"Unknown host\", 403",
+    "mutant": "return \"XXUnknown hostXX\", 403",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "107": {
+    "line_now": 211,
+    "original": "print(\"Blocked cross-site request to\", request.path, \"from\", source)",
+    "mutant": "print(\"XXBlocked cross-site request toXX\", request.path, \"from\", source)",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print"
+   },
+   "109": {
+    "line_now": 212,
+    "original": "return \"Cross-site request blocked\", 403",
+    "mutant": "return \"XXCross-site request blockedXX\", 403",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "113": {
+    "line_now": 301,
+    "original": "@app.route(\"/wipe_session\", methods=['GET', 'POST'])",
+    "mutant": "@app.route(\"/wipe_session\", methods=['GET', 'XXPOSTXX'])",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "118": {
+    "line_now": 306,
+    "original": "response = make_response(redirect('/login.html'))",
+    "mutant": "response = make_response(redirect('XX/login.htmlXX'))",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "126": {
+    "line_now": 528,
+    "original": "print(\"Backups present\", len(backups))",
+    "mutant": "print(\"XXBackups presentXX\", len(backups))",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print"
+   },
+   "131": {
+    "line_now": 530,
+    "original": "incomplete_quests = [e[\"name\"] for e in session.get('quests', []) if e[\"complete\"] == False]",
+    "mutant": "incomplete_quests = [e[\"name\"] for e in session.get('quests', []) if e[\"complete\"] == True]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "133": {
+    "line_now": 531,
+    "original": "complete_quests = [e[\"name\"] for e in session.get('quests', []) if e[\"complete\"]]",
+    "mutant": "complete_quests = [e[\"XXnameXX\"] for e in session.get('quests', []) if e[\"complete\"]]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "134": {
+    "line_now": 531,
+    "original": "complete_quests = [e[\"name\"] for e in session.get('quests', []) if e[\"complete\"]]",
+    "mutant": "complete_quests = [e[\"name\"] for e in session.get('XXquestsXX', []) if e[\"complete\"]]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "143": {
+    "line_now": 536,
+    "original": "'profilePic': session['profilePic'] if 'profilePic' in session else None,",
+    "mutant": "'profilePic': session['XXprofilePicXX'] if 'profilePic' in session else None,",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "151": {
+    "line_now": 538,
+    "original": "'battle': session['battle'] if 'battle' in session else None,",
+    "mutant": "'battle': session['XXbattleXX'] if 'battle' in session else None,",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "155": {
+    "line_now": 539,
+    "original": "'last_battle': session['last_battle'] if 'last_battle' in session else None,",
+    "mutant": "'last_battle': session['XXlast_battleXX'] if 'last_battle' in session else None,",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "159": {
+    "line_now": 540,
+    "original": "'fleets': session['fleets'] if 'fleets' in session else None,",
+    "mutant": "'fleets': session['XXfleetsXX'] if 'fleets' in session else None,",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "164": {
+    "line_now": 541,
+    "original": "'population': session['population'] if 'population' in session else None,",
+    "mutant": "'population': session['population'] if 'XXpopulationXX' in session else None,",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "172": {
+    "line_now": 543,
+    "original": "'save_version': session['save_version'] if 'save_version' in session else None,",
+    "mutant": "'save_version': session['save_version'] if 'XXsave_versionXX' in session else None,",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "178": {
+    "line_now": 545,
+    "original": "}, default=lambda o: '<not serializable>', sort_keys=False, indent=2), uid=get_zid(), backups=backups,",
+    "mutant": "}, default=lambda o: 'XX<not serializable>XX', sort_keys=False, indent=2), uid=get_zid(), backups=backups,",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "182": {
+    "line_now": 546,
+    "original": "valid=validate_save(session, False),",
+    "mutant": "valid=validate_save(session, True),",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "191": {
+    "line_now": 555,
+    "original": "print(\"Going to save:\")",
+    "mutant": "print(\"XXGoing to save:XX\")",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print"
+   },
+   "193": {
+    "line_now": 556,
+    "original": "restores = [int(key[7:]) for key in request.form.keys() if \"restore\" in key]",
+    "mutant": "restores = [int(key[7:]) for key in request.form.keys() if \"XXrestoreXX\" in key]",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "217": {
+    "line_now": 572,
+    "original": "message = \"before \" + str(request.form.get(\"message\"))",
+    "mutant": "message = \"before \" + str(request.form.get(\"XXmessageXX\"))",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "218": {
+    "line_now": 572,
+    "original": "message = \"before \" + str(request.form.get(\"message\"))",
+    "mutant": "message = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "229": {
+    "line_now": 582,
+    "original": "session['saved'] = str(session.get('saved', \"\")) + \"edit\"",
+    "mutant": "session['saved'] = str(session.get('XXsavedXX', \"\")) + \"edit\"",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "230": {
+    "line_now": 582,
+    "original": "session['saved'] = str(session.get('saved', \"\")) + \"edit\"",
+    "mutant": "session['saved'] = str(session.get('saved', \"XXXX\")) + \"edit\"",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "233": {
+    "line_now": 582,
+    "original": "session['saved'] = str(session.get('saved', \"\")) + \"edit\"",
+    "mutant": "session['saved'] = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "238": {
+    "line_now": 584,
+    "original": "if 'profilePic' in session and 'profilePic' in save_game :",
+    "mutant": "if 'profilePic' not in session and 'profilePic' in save_game :",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "239": {
+    "line_now": 584,
+    "original": "if 'profilePic' in session and 'profilePic' in save_game :",
+    "mutant": "if 'profilePic' in session and 'XXprofilePicXX' in save_game :",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "241": {
+    "line_now": 584,
+    "original": "if 'profilePic' in session and 'profilePic' in save_game :",
+    "mutant": "if 'profilePic' in session or 'profilePic' in save_game :",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "248": {
+    "line_now": 589,
+    "original": "session['battle'] = save_game.get('battle')  # an older backup may not have these",
+    "mutant": "session['XXbattleXX'] = save_game.get('battle')  # an older backup may not have these",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "250": {
+    "line_now": 589,
+    "original": "session['battle'] = save_game.get('battle')  # an older backup may not have these",
+    "mutant": "session['battle'] = None  # an older backup may not have these",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "253": {
+    "line_now": 590,
+    "original": "session['fleets'] = save_game.get('fleets')",
+    "mutant": "session['fleets'] = None",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "255": {
+    "line_now": 591,
+    "original": "session['population'] = save_game.get('population')",
+    "mutant": "session['population'] = save_game.get('XXpopulationXX')",
+    "audit": "survived",
+    "round2": "killed",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "288": {
+    "line_now": 913,
+    "original": "print(\"Request failed, the save game was restored to its state before the request\")",
+    "mutant": "print(\"XXRequest failed, the save game was restored to its state before the requestXX\")",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print"
+   },
+   "299": {
+    "line_now": 937,
+    "original": "@app.route('/127.0.0.1flashservices/gateway.php', methods=['POST'])  # Ruffle needs an absolute app_url",
+    "mutant": "@app.route('/127.0.0.1flashservices/gateway.php', methods=['XXPOSTXX'])  # Ruffle needs an absolute app_url",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "301": {
+    "line_now": 938,
+    "original": "@transactional_session",
+    "mutant": "",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "302": {
+    "line_now": 940,
+    "original": "print(\"Gateway:\")",
+    "mutant": "print(\"XXGateway:XX\")",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print"
+   },
+   "326": {
+    "line_now": 966,
+    "original": "ret_body = remoting.encode(ev, strict=True, logger=True).getvalue()  # .read()",
+    "mutant": "ret_body = remoting.encode(ev, strict=True, logger=False).getvalue()  # .read()",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "pyamf encode logger flag (logging only)"
+   },
+   "340": {
+    "line_now": 996,
+    "original": "print(\"No answer to\", reqq.functionName)",
+    "mutant": "print(\"XXNo answer toXX\", reqq.functionName)",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "log-only",
+    "why": "print"
+   },
+   "350": {
+    "line_now": 1003,
+    "original": "\"data\": None}",
+    "mutant": "\"XXdataXX\": None}",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "351": {
+    "line_now": 3248,
+    "original": "@app.errorhandler(500)",
+    "mutant": "@app.errorhandler(501)",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "352": {
+    "line_now": 3248,
+    "original": "@app.errorhandler(500)",
+    "mutant": "(lines changed)",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "357": {
+    "line_now": 3254,
+    "original": "crash_log_editor = threading.Thread(target=editor.edit, kwargs={\"filename\": os.path.join(log_path(), \"log.txt\")},",
+    "mutant": "crash_log_editor = threading.Thread(target=editor.edit, kwargs={\"filename\": os.path.join(log_path(), \"XXlog.txtXX\")},",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "killed",
+    "class": "killed-now",
+    "why": "the full suite kills it"
+   },
+   "361": {
+    "line_now": 3260,
+    "original": "crash_log_editor = None",
+    "mutant": "crash_log_editor = \"\"",
+    "audit": "survived",
+    "round2": "survived",
+    "measured_now": "survived",
+    "class": "equivalent",
+    "why": "crash_log_editor None vs '': both falsy where it is read (`crash_log_editor and ...is_alive()`), and it is replaced by a Thread before it is used"
+   }
+  }
+ },
+ "summary": {
+  "save_engine": {
+   "audit_surviving": 56,
+   "killed_after_round2": 43,
+   "killed_now_before_new_tests": 41,
+   "classes": {
+    "gap (closed by a new test)": 4,
+    "killed-now": 41,
+    "equivalent": 1,
+    "log-only": 8,
+    "gone": 1,
+    "noop": 1
+   }
+  },
+  "save_migration": {
+   "audit_surviving": 32,
+   "killed_after_round2": 30,
+   "killed_now_before_new_tests": 30,
+   "classes": {
+    "log-only": 2,
+    "killed-now": 30
+   }
+  },
+  "server_save": {
+   "audit_surviving": 60,
+   "killed_after_round2": 28,
+   "killed_now_before_new_tests": 48,
+   "classes": {
+    "killed-now": 48,
+    "log-only": 9,
+    "equivalent": 3
+   }
+  }
+ }
+}

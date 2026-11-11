@@ -177,6 +177,24 @@ def test_requests_from_the_servers_own_pages_get_through(server, method, url, ru
         assert response.status_code in (200, 302), (headers, response.status_code)
 
 
+@pytest.mark.parametrize("fails", [False, True], ids=["block ends", "block fails"])
+def test_another_save_is_written_at_once_after_a_deferred_block(server, fails):
+    """defer_save_writes: only inside the block are other saves held back; after it (also after a failed one) the
+    same request writes another save at once. A save held back in a list nobody writes any more would be lost."""
+    _, other_sid = new_save(server, user_object=INIT_USER, quests=[])
+    other = dict(stored(server, other_sid), session_id="session:" + other_sid)
+    with server.test_request_context():
+        try:
+            with save_engine.defer_save_writes():
+                if fails:
+                    raise ValueError("the call failed")
+        except ValueError:
+            assert fails
+        save_engine.store_session(dict(other, written_after_the_block=True))
+
+    assert stored(server, other_sid)["written_after_the_block"] is True
+
+
 def test_deleting_the_save_backs_it_up_and_goes_to_the_login_page(server, clock):
     client, sid = new_save(server, **a_save(saved_on=T0))
     before = stored(server, sid)

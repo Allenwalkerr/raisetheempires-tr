@@ -1,0 +1,4 @@
+{"test": "test/save_backup_test.py::test_the_crash_log_is_on_until_the_server_is_set_up", "mutant": "save_engine 0: crash_log = True => crash_log = False", "file_line": "save_engine.py", "before": "failed", "after": "passed"}
+{"test": "test/save_backup_test.py::test_the_crash_log_is_on_until_the_server_is_set_up", "mutant": "save_engine 1: crash_log = True => crash_log = None", "file_line": "save_engine.py", "before": "failed", "after": "passed"}
+{"test": "test/save_backup_test.py::test_objects_are_looked_up_by_their_item_name", "mutant": "save_engine 22: if e['itemName'] == id] => if e['itemName'] != id]", "file_line": "save_engine.py", "before": "failed", "after": "passed"}
+{"test": "test/save_server_test.py::test_another_save_is_written_at_once_after_a_deferred_block", "mutant": "save_engine 161: g.pop(\"pending_saves\", None) => g.pop(\"XXpending_savesXX\", None)", "file_line": "save_engine.py", "before": "failed", "after": "passed"}

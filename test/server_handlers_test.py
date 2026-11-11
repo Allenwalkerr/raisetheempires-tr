@@ -512,6 +512,61 @@ def test_clearing_moving_and_selling_roads_costs_nothing(server):
     assert resources(save)["coins"] == coins
 
 
+# PVPService.buyCrewRepelPosition
+
+FRIEND_ASSIST = next(e for e in XML.iter("crewTemplate") if e.get("crew") == "PVPFriendAssist" and
+                     e.get("experiment") is None)
+
+
+def invaded_by(server, invader_uid, helpers=None):
+    def edit(user_object):
+        user_object["userInfo"]["player"]["cash"] = 50
+        user_object["pvp"]["invaders"]["u" + str(invader_uid)] = {} if helpers is None else {"hIDs": helpers}
+    return player_save(server, edit)
+
+
+def helpers_of(save, invader_uid):
+    return save["user_object"]["pvp"]["invaders"]["u" + str(invader_uid)].get("hIDs")
+
+
+def test_the_friend_assist_crew_has_three_slots_and_no_price_of_its_own():
+    """GameSettingsInit.getCrewTemplateCost returns 1 when no crewCostTemplate names the crew."""
+    assert len(FRIEND_ASSIST.findall("position")) == 3
+    assert not [e for e in XML.iter("crewCostTemplate") if e.get("crew") == "PVPFriendAssist"]
+
+
+def test_buying_a_repel_slot_costs_1_cash_and_fills_a_slot(server):
+    """PVPRepelGather.buyStaff: cash -= the slot's cost, m_crewInfo[index] = Player.FAKE_PLAYER_ID "-1";
+    m_crewInfo is pvp.invaders["u" + uid].hIDs filled up with null to 3 (getSocialHelpersForInvasion)."""
+    client, sid, _ = invaded_by(server, 4242)
+
+    answers = batch(client, ("PVPService.buyCrewRepelPosition", ["4242"]))
+
+    assert answers[0]["errorType"] == 0
+    save = stored(server, sid)
+    assert player(save)["cash"] == 49
+    assert helpers_of(save, 4242) == ["-1", None, None]
+
+
+def test_a_full_repel_crew_cannot_be_bought_more(server):
+    client, sid, _ = invaded_by(server, 4242, [123, "-1", None])
+
+    batch(client, *[("PVPService.buyCrewRepelPosition", ["4242"])] * 2)
+
+    save = stored(server, sid)
+    assert player(save)["cash"] == 49  # only the free slot was bought
+    assert helpers_of(save, 4242) == [123, "-1", "-1"]
+
+
+def test_a_repel_slot_of_an_invasion_that_is_gone_costs_nothing(server):
+    client, sid, _ = invaded_by(server, 4242)
+
+    batch(client, ("PVPService.buyCrewRepelPosition", ["999"]))
+
+    save = stored(server, sid)
+    assert player(save)["cash"] == 50 and helpers_of(save, 4242) is None
+
+
 # PVPService.pillage
 
 

@@ -258,3 +258,16 @@ def test_every_vault_gives_its_prizes_by_their_weights(monkeypatch):
             for code, _, weight in loot:
                 lo, hi = binomial_bounds(N_SPINS, weight / total, FALSE_ALARM / prizes)
                 assert lo <= counts[code] <= hi, (tier, code, counts[code], lo, hi)
+
+
+def test_the_free_key_comes_exactly_a_day_after_the_last_key_spin(monkeypatch):
+    """TreasureVaultManager.spinNextAvailable = m_treasureVaultOpenTS + 24 * 60 * 60 - serverTime / 1000 (seconds): the
+    client counts down to 0 a day after the last key spin. One second before that no key, at 0 the key."""
+    day = 24 * 60 * 60
+    with app.test_request_context():
+        user = setup_session(monkeypatch, opened=NOW - day + 1)
+        treasure_vault.update_treasure_vault(user, [], {})
+        assert "B265" not in items(user)
+        user = setup_session(monkeypatch, opened=NOW - day)
+        treasure_vault.update_treasure_vault(user, [], {})
+        assert items(user)["B265"] == 1

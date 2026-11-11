@@ -37,6 +37,8 @@ Aşağıdaki §1-§6, 6 Kasım'daki durumdur; bu bölüm onu günceller.
   - kayıt: 148 bozma yeniden ölçüldü, 3 test (PR #9).
 - **Etkinlik günü:** sunucu artık UTC'ye göre sayıyor, istemci gibi (PR #7).
 - **13 Kasım:**
+  - PR #16: bina satışı altın veriyor (`GameItem.sellPrice`), hızlandırma nakit alıyor (`SpeedupItem.cash`: işin `speedUp` eşyası varsa geçen süre payına göre, yoksa `<speedups>` tablosundan kalan süreye göre). Açık: süre kısaltan araştırmalar (`WorldUpgradeManager.getModifiedDuration`) sunucuda hesaba katılmıyor.
+  - Sunucudaki eski "TODO" notları tarandı: savaşta güç satın alma, enerji doldurmada envanter ve mürettebat vergisi gerçek bir eksik değil (ayrıntı commit mesajında).
   - PR #13: CI'da sürüm işi dal başına sırayla çalışıyor. Art arda birleştirilen PR'ların derlemeleri aynı nightly sürümünü silip yeniden oluşturuyordu; biri diğerinin yüklediğini silince HTTP 404 oluyordu.
   - PR #14: parçalı bina nakitle bitirilince (`finishBuildable`) bitmiş kalıyor.
   - PR #15: parçalar normal yoldan bitirilince envanterden düşülüyor (`parts_building.py`, `PartsBuildingItem.getPartCountForIndex`).

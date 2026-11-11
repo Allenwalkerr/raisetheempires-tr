@@ -23,6 +23,20 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   işlemler (görev adımı ödeme, ödül satın alma, tam iyileştirme, görev yeniden başlatma, toplu hasat…).
 - Yarıda kalan isteklerde kaydın bozulması (hata olursa kayıt isteğin öncesine geri alınır).
 - Ücretsiz eşyalarda ve eksik nesnelerde çökmeler, modların hiç yüklenmemesi, siteler arası istek koruması.
+- Sayfayı yenileyince geri gelen ya da kaybolan **para ve eşyalar**:
+  - genişleme bedeli (altın ve anahtar);
+  - görev adımını nakitle tamamlama;
+  - bina satışından gelen altın;
+  - hızlandırma bedeli;
+  - mana eşyası ve mana satın alma;
+  - parçalı binalarda kullanılan parçalar;
+  - nakitle bitirilen binanın durumu;
+  - komşulara karşı kazanılan Özgürlük Tahvilleri.
+- **Savaş:**
+  - hasar hesabı oyunun kendi koduyla aynı (yan hasar, araştırma, kalkan, vuruş türü);
+  - zamana yayılan hasarı da kalkan alıyor;
+  - Titan'lar kara gücünden 2 kat hasar alıyor.
+- **Parça etkinlikleri:** gün, oyunun saymasıyla aynı şekilde UTC'ye göre değişiyor (Türkiye saatiyle 03:00).
 
 **Yeni özellikler**
 - **Mini diziler** (çok bölümlü özel görev dizileri): sunucuda hiç yoktu, sıfırdan yazıldı. Oyun dosyaları

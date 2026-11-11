@@ -33,6 +33,7 @@ python empires-server.py --host <host_IP> --port <port_number>
 |``--no-app_mode``          | Disables app mode in chromium and hides UI elements            | Default: app mode is used<br /> App mode prevents using outdated browsers for other purposes|
 |``--mayhem``               | Turns on the Raven Mayhem attack on the Parliament (`mayhem.py`) | Default: off<br /> Not tried in game yet |
 |``--worldgames``           | Turns on the World Games: stadium, 17 daily quests, gold medals for gold units (`world_games.py`) | Default: off<br /> Not tried in game yet |
+|``--lefactory``            | Turns on the Limited Edition Unit Factory: four units a week built from parts (`le_factory.py`); the weekly catalog is our own rule, not the original data | Default: off<br /> Not tried in game yet |
 
 
 :fax: Setup your router and firewall configuration

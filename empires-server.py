@@ -56,6 +56,7 @@ import slot_machine
 import bounty_center
 import mayhem
 import world_games
+import le_factory
 import bot_empires
 import megaseries
 import mod_engine
@@ -1869,6 +1870,7 @@ def user_response():
     bounty_center.update_bounty_center(user, new_quests, meta)
     mayhem.update_mayhem(user)
     world_games.update_world_games(user, new_quests, meta)
+    le_factory.update_le_factory(user)
     handle_quest_progress(meta, progress_inventory_count())
     handle_quest_progress(meta, progress_neighbor_count())
     handle_quest_progress(meta, progress_upgrades_count())
@@ -2132,6 +2134,8 @@ def perform_world_response(params):
                                       {"newPVE": 0})
     if step in world_games.STEPS:  # their third parameter is an object ({code}) or null, not a list
         return world_games.action_response(step, params[1].id, params[2], {"newPVE": 0})
+    if step in le_factory.STEPS:  # their third parameter is null (extendTime) or an object ({unitCode})
+        return le_factory.action_response(step, params[1].id, params[2], {"newPVE": 0})
     supplied_id=params[1].id
     position=params[1].position
     item_name=params[1].itemName

@@ -33,6 +33,24 @@ Oyunda denenecekler (hiçbiri denenmedi):
 - Gün değişimi yalnızca girişte olur: gece yarısından sonra yeni günün görevi için sayfayı yenile.
 - Kupanın kuralı (en az bir madalya kazanma) istemcide görünmüyor, tahmin; 5'ten az artan madalyalar envanterde kalır.
 
+**Yeni, dalda (`le-fabrika2`), henüz birleşmedi: Sınırlı Sürüm Birim Fabrikası, varsayılan kapalı.** `le_factory.py`,
+`--lefactory` ile açılır; bayrak kapalıyken kayıtlar değişmez (testle sabit). Açıkken girişte deney
+`empire_le_factory`=3 verilir (LEF1 mağazada görünür) ve oyuncuya `lufCodes` / `lufZRTData` / `lufEndDate` /
+`lufCodesLevelUnlocked` gönderilir. **Haftalık liste Zynga'nın asıl verisi DEĞİL, bizim kuralımızdır** (asıl liste
+Zynga sunucusundaydı, hiçbir dosyada yok; kullanıcı kendi kuralımızı onayladı). Kural: hafta = unix zamanı // 7 gün;
+havuz = adı `LE_` ile başlayan, Titan/mega/villain/silah olmayan, satın alınabilir, ikon ve harita resmi `assets/`
+altında bulunan ordu/hava/deniz birimleri (şu an 297, koda göre sıralı); `random.Random(hafta)` ile 4 birim, her biri
+için L034..L041'den 4 farklı parça (sıra = partIndex 0..3), parça sayısı = `randint(2, 4) + min(4, gereken_seviye // 15)`.
+Bitiş = sonraki haftanın başı; `extendTime` (20 nakit, +1 gün; istemci: `LEUnitFactoryManager.extendTime`) aynı hafta
+içinde ileri iter, yeni hafta sıfırlar. `unlockLevelGate` birimin nakit bedeli x 4 alır (istemci kendi hesabı).
+- **Yapılamayan:** birim fabrikadan yerleştirilince parçaları sunucuda düşmek. İstemci parçaları yalnızca kendi
+  envanterinden siler (`deductParts`) ve sunucuya giden istek (`place`, `isGift` yanlış) kışla, kara borsa ve
+  mağazadan yerleştirmeyle aynı; ayırt edecek alan yok (ayrıntı `le_factory.py` başında). Sonuç: F5'ten sonra parçalar
+  geri gelir. Ayrıca genel `place` adımı birimin nakit bedelini sunucuda alıyor, istemci almıyor (eski davranış).
+- Oyunda denenecekler (hiçbiri denenmedi): LEF1 mağazada çıkıyor mu (Store, deney 3), satın alıp yerleştirince
+  `LEFactoryUnitSelector.swf` açılıyor mu, 4 birim ve parça sayıları görünüyor mu, saat bitişe doğru sayıyor mu,
+  "uzat" düğmesi 20 nakit alıp saati 1 gün uzatıyor mu, parçaları mağazadan alıp birim yapılıyor mu.
+
 **Gerçekten açık kalanlar:**
 - Kullanıcının bilgisayarında (bulutta yapılamaz): kaydı yedekle (`TurkceOyun\yedekle.py`), kurulumu son `main`'e
   güncelle, oyunda dene (yol bedeli, kalkan, ziyaretçi hızlandırması, pazar, `--mayhem` ile Kuzgun Saldırısı, etkinlikler),

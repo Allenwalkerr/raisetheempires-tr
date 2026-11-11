@@ -69,6 +69,10 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   sonra adada stadyum belirir, 17 günlük görev altın madalya verir, 5 madalya bir altın birimle (Bull Tank,
   Varun denizaltısı, Horten bombardıman uçağı) değiştirilir; 19 günün sonunda katılana kupa (WGS2) verilir
   (`world_games.py`). Oyunda henüz denenmedi.
+- **Sınırlı Sürüm Birim Fabrikası** (deneysel, varsayılan kapalı): sunucu `--lefactory` ile açılınca mağazada
+  "LE Unit Factory 01" (LEF1) görünür; fabrika her hafta dört eski sınırlı sürüm birimi, her biri için 4 farklı
+  parçayla sunar. **Haftalık liste Zynga'nın asıl listesi değil**, bizim kuralımızdır (`le_factory.py`). Oyunda
+  henüz denenmedi; birimi yerleştirince parçalar sunucuda düşmez (F5'te geri gelir).
 
 ## Kurulum
 

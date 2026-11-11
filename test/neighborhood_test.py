@@ -799,6 +799,22 @@ def test_a_stage_without_all_the_parts_keeps_them(server, on):
     assert player_of(stored(server, sid))["inventory"]["items"] == items
 
 
+
+def test_a_click_on_the_last_stage_keeps_the_parts(server, on):
+    """State 22 (3 blocks) has className NeighborhoodDialog, clickNext 22 and no partsFrom: no parts are taken."""
+    state = machine_state("NeighborhoodStateMachine", 22)
+    assert (state.get("className"), state.get("clickNext"), state.get("partsFrom")) == ("NeighborhoodDialog", "22",
+                                                                                         None)
+    items = {p.get("code"): 9 for code in ("BB25", "BB26") for p in ITEMS[code].findall("part")}
+    client, sid = make_save(server, objects=[neighborhood_object("22")], items=dict(items))
+
+    answers = batch(client, set_state())
+
+    save = stored(server, sid)
+    assert answers[0]["errorType"] == 0
+    assert nb_of(save)["state"] == "22"
+    assert player_of(save)["inventory"]["items"] == items
+
 DIALOGS = os.path.join(HERE, "..", "assets", "sol_assets_octdict", "assets", "displays", "dialogs")
 # what PartsGather.onLoadComplete / updateElements / updateSlots read from the loaded window (class PartsDialog)
 PARTS_WINDOW_NAMES = ["PartsDialog", "buyAll_bt", "back_bt", "slots_mc", "card_mc_1", "card_mc_2", "card_mc_3",

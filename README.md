@@ -80,8 +80,8 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
 - **Mahalle (Neighborhood)** (deneysel, varsayılan kapalı): sunucu `--neighborhood` ile açılınca 18. seviyede görevle
   Mahalle binası gelir (75000 altın); içine evler taşınır (3 blok, blok başına 5 yer, 5. yer mürettebatla açılır),
   evler tek tıkla toplanır, dolu bloğa %5 / %7 / %10 altın bonusu verilir (`neighborhood.py`). 2. ve 3. blok için
-  gereken parça penceresi (`PU_NeighborhoodParts.swf`) dosyalarda yok; şimdilik yalnızca 1. blok oynanır. Oyunda
-  henüz denenmedi.
+  gereken parça penceresi (`PU_NeighborhoodParts.swf`) dosyalarda yok; yerine başka binanın parça penceresi
+  gönderilir (aynı alanlar, farklı resim). Oyunda henüz denenmedi.
 
 ## Kurulum
 

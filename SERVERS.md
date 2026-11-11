@@ -35,7 +35,7 @@ python empires-server.py --host <host_IP> --port <port_number>
 |``--worldgames``           | Turns on the World Games: stadium, 17 daily quests, gold medals for gold units (`world_games.py`) | Default: off<br /> Not tried in game yet |
 |``--lefactory``            | Turns on the Limited Edition Unit Factory: four units a week built from parts (`le_factory.py`); the weekly catalog is our own rule, not the original data | Default: off<br /> Not tried in game yet |
 |``--defensetower``         | Turns on the Defense Tower: quests that give towers 1 and 2, the 8 hour timer run with energy drinks (`defense_tower.py`) | Default: off<br /> Not tried in game yet |
-|``--neighborhood``         | Turns on the Neighborhood: houses moved into a building with 3 blocks, harvested together with a coin bonus for full blocks (`neighborhood.py`); blocks 2 and 3 need `PU_NeighborhoodParts.swf`, which is not in the assets | Default: off<br /> Not tried in game yet |
+|``--neighborhood``         | Turns on the Neighborhood: houses moved into a building with 3 blocks, harvested together with a coin bonus for full blocks (`neighborhood.py`); blocks 2 and 3 need `PU_NeighborhoodParts.swf`, which is not in the assets: another building's parts window is served in its place | Default: off<br /> Not tried in game yet |
 
 
 :fax: Setup your router and firewall configuration

@@ -61,9 +61,9 @@ Bulgular B-Y1..3 (yüksek), B-O1..8 (orta) ve B-D1..8 (düşük) diye adlandır�
 | B-Y1 sunucu kapsamı | 24 uçtan uca AMF testi: satın alma, genişleme, pazar, eşya, dünya adı, yağma, dünya yükleme, ziyaret | sunucu dal kapsamı **%25,8 → %53,9**; 27/27 f2p | birleşti |
 | B-O3 slot makinesi / kasa | Ödüller tek tek sabitleniyor; beklenen değişim XML'den ve istemcinin işleyişinden; ağırlıklar binom sınırıyla (yanlış alarm 1e-6) | 21/21 (eski testler 0/21) | birleşti |
 | B-D5 / B-D6 zayıf ve döngüsel testler | Mega seri, mini seri ve bot beklentileri testin kendi XML okuyucusundan | yukarıdaki 21'in içinde | birleşti |
-| B-D4, B-Y2, B-D3 savaş | Destek eşyaları, araştırma, DoT, süreler, seviye 10+ yapay zekâ, gemi/uçak birimleri istemci modeline eklendi. Sunucunun savaş motoru da istemciye uyduruldu (aşağıda). | 17 f2p | birleşti, **bağımsız denetlenmedi** |
-| B-O5, B-Y3 savaş ödülleri, anlık görüntüler | `battle_reward_test.py`; `init_battle` beklentileri görev XML'inden; şarapnel `ChipDamageManager.getDamage` ile; 8 altın JSON dosyası silindi | mutmut listesinin 18/35'i öldü (kalan 17 sınıflandırılmadı) | birleşti, **bağımsız denetlenmedi** |
-| B-O6, B-O7, B-O4, B-D7 kayıt | Bütün site dışı istek önekleri, yedek içeriği, yedekten geri dönüş, yedek sayısı (sabit 20), kayıt göçü adımları, `save.db` taşıma | 152 f2p kaydı | birleşti, **yarım** (son kontroller yapılmadı) |
+| B-D4, B-Y2, B-D3 savaş | Destek eşyaları, araştırma, DoT, süreler, seviye 10+ yapay zekâ, gemi/uçak birimleri istemci modeline eklendi. Sunucunun savaş motoru da istemciye uyduruldu (aşağıda). | 17 f2p | birleşti; 3. turda bağımsız denetlendi (DoT-kalkan farkı düzeltildi), 48 bozma sınıflandırıldı, 4 yeni test (`tur3/savas/`) |
+| B-O5, B-Y3 savaş ödülleri, anlık görüntüler | `battle_reward_test.py`; `init_battle` beklentileri görev XML'inden; şarapnel `ChipDamageManager.getDamage` ile; 8 altın JSON dosyası silindi | mutmut listesinin 18/35'i öldü; kalan 17'si 3. turda sınıflandırıldı: 13'ü yalnız günlük satırı, 4'ü eşdeğer (`tur3/odul/`) | birleşti |
+| B-O6, B-O7, B-O4, B-D7 kayıt | Bütün site dışı istek önekleri, yedek içeriği, yedekten geri dönüş, yedek sayısı (sabit 20), kayıt göçü adımları, `save.db` taşıma | 152 f2p kaydı | birleşti; 3. turda 148 bozma yeniden ölçüldü, 3 yeni test (`tur3/kayit/`) |
 
 **Yarım kalanlar** (proje sahibinin isteğiyle durduruldu, bulutta sürecek): bkz. [../DEVIR.md](../DEVIR.md).
 

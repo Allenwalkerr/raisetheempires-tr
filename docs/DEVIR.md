@@ -20,9 +20,17 @@ Aşağıdaki §1-§6, 6 Kasım'daki durumdur; bu bölüm onu günceller.
   - Natlies'e "kurulum paketini de deneyeceğim" dendi: **kullanıcı Windows'ta deneyecek.** Adımlar `tur3/inceleme/OZET.md`'de.
 - **§3.3 genişleme bedeli: yapıldı** (PR #3 ve PR #4).
 - **Açık:**
-  - Savaş, ödül ve kayıt mutantlarının sınıflandırması (§3.1'in ikinci yarısı).
-  - §3.3'teki diğer maddeler.
+  - §3.3'teki diğer maddeler: pazara bina/birim koyma (istemci `WorldUnitManager.holdUnit` ile birimleri de kilitliyor; oyunda denenmeli), parası yetmeyen satın alma (kullanıcının kararı).
+  - Mana kaydedilmiyor (`purchaseManaRefill`).
+  - Meclis/Mayhem etkinliği yapılmadı (deneyle kapalı).
+  - Etkinliklerin çoğu oyunda bir kez denenmeli (`tur3/etkinlik/OZET.md`).
   - §3.4 (kullanıcının bilgisayarında).
+  - Upstream PR #46 için verilen söz: kurulum paketi Windows'ta denenecek.
+- **Ölçüm işi bitti (11 Kasım):**
+  - savaş: 48 bozma sınıflandırıldı, 4 test (PR #8);
+  - ödül: 17 bozma, gerçek boşluk yok (PR #5);
+  - kayıt: 148 bozma yeniden ölçüldü, 3 test (PR #9).
+- **Etkinlik günü:** sunucu artık UTC'ye göre sayıyor, istemci gibi (PR #7).
 - **11 Kasım:**
   - PR #5 birleşti: Ödül Merkezi komşu savaşlarında da tahvil veriyor; etkinlik denetimi raporu `tur3/etkinlik/OZET.md`.
   - `bos-cagrilar` dalı:

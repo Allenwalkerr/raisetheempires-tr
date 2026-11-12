@@ -84,3 +84,42 @@ def test_two_kinds_of_unit_do_not_share_a_name():
     assert jackals and all("Jackal" in e for e, t in jackals)
     assert TURKISH[("Items", "Buzzard_Autogyro_menuName")] == "Şahin Otojirosu"
     assert TURKISH[("Items", "Spec_Ops_Coyote_Artillery_menuName")] == "Özel Harekât Kır Kurdu Topçusu"
+
+
+def test_a_sentence_name_is_not_an_advert():
+    """Hospital Ship Clone's menu name is an advert ("Hospital Ship: One of many new Experimental Units...") but its
+    sentence name is "a Hospital Ship": turkce/araclar/ceviri.py does not copy the advert into it."""
+    assert ENGLISH[("Items", "Hospital Ship Clone_sentenceName")] == "a Hospital Ship"
+    assert ":" in ENGLISH[("Items", "Hospital Ship Clone_menuName")]
+    assert TURKISH[("Items", "Hospital Ship Clone_sentenceName")] == "Hastane Gemisi"
+
+
+def test_a_tranquilizer_is_not_a_narcotic():
+    """"Uyuşturucu" is a drug; a tranquilizer dart or bullet only knocks out ("Bayıltıcı")."""
+    tranquilizers = turkish_where_english(r"[Tt]ranquili[sz]er")
+    assert len(tranquilizers) >= 6 and all("Bayıltıcı" in t and "Uyuşturucu" not in t for t in tranquilizers.values())
+
+
+def test_scarlett_takes_front_vowel_suffixes():
+    """Scarlett is read "Skarlet": Scarlett'in, Scarlett'e, Scarlett'ten (the game's majority, 21 to 10)."""
+    suffixes = [s for t in TURKISH.values() for s in re.findall(r"Scarlett'(\w+)", t)]
+    assert len(suffixes) > 30
+    assert not [s for s in suffixes if re.search(r"[aıou]", s)]
+
+
+def test_black_market_is_one_word():
+    """Karaborsa (TDK) everywhere, not "Kara Borsa"."""
+    assert not [t for t in TURKISH.values() if "Kara Borsa" in t]
+    assert TURKISH[("Items", "BlackMarket_menuName")] == "Karaborsa"
+
+
+@pytest.mark.parametrize("english, card, wrong", [
+    ("Protection Suit", "Koruma Kıyafeti", "Koruyucu Giysi"),
+    ("Rescue Harness", "Kurtarma Koşumu", "Kurtarma Kemeri"),
+    ("Paralyzing Dart", "Felç Edici Dart", "Felç Edici Ok"),
+    ("Battery Pack", "Batarya Paketi", "Pil Paketi"),
+])
+def test_a_quest_asks_for_the_item_by_the_name_on_its_card(english, card, wrong):
+    """The quest said "collect Koruyucu Giysi" while the inventory showed "Koruma Kıyafeti"."""
+    asking = turkish_where_english(r"\b%s" % re.escape(english))
+    assert len(asking) >= 2 and all(card in t and wrong not in t for t in asking.values())

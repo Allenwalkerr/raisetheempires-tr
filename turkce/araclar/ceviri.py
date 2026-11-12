@@ -47,20 +47,26 @@ def active_quest_prefixes():
     return tuple(prefixes)
 
 
-def menu_key_for(pkg, key, menu_names):
+def menu_key_for(pkg, key, menu_names, english=None):
     """Turkish has no articles and uses the singular after numbers, so every variation of a
     _sentenceName ("a Wood", "some Wood", "the Wood", ...) is filled with the translated _menuName.
-    Returns the (pkg, menu key) to copy from, or None."""
+    Returns the (pkg, menu key) to copy from, or None. With english (the sentence name's English text), not when the
+    menu name is an advert and the sentence name is not: "Hospital Ship Clone" has the menu name "Hospital Ship: One
+    of many new Experimental Units..." but the sentence name "a Hospital Ship", which is translated on its own."""
     for suffix, menus in (("_sentenceName_override", ("_menuName_override", "_menuName")),
                           ("_sentenceName", ("_menuName",))):
         if key.endswith(suffix):
             base = key[:-len(suffix)]
-            return next(((pkg, base + m) for m in menus if (pkg, base + m) in menu_names), None)
+            found = next(((pkg, base + m) for m in menus if (pkg, base + m) in menu_names), None)
+            menu = menu_names[found] if found else None
+            if menu and english is not None and ":" in menu and ":" not in english:  # an advert, not a name
+                return None
+            return found
     return None
 
 
-def wanted(pkg, key, quest_prefixes, menu_names):
-    if menu_key_for(pkg, key, menu_names):
+def wanted(pkg, key, quest_prefixes, menu_names, english=None):
+    if menu_key_for(pkg, key, menu_names, english):
         return False
     # Speeches are keyed by speaker + quest number (Speech_Cross_0670_01_Body), so the quest prefixes never match them
     if pkg in UI_PACKAGES or pkg.startswith("Season_") or pkg in ("Items", "Episodes", "Speeches",
@@ -91,7 +97,7 @@ def texts(root):
     menu_names = menu_names_of(root)
     for pkg in root:
         for s in pkg:
-            if not wanted(pkg.get("name"), s.get("key"), prefixes, menu_names):
+            if not wanted(pkg.get("name"), s.get("key"), prefixes, menu_names, s[0].text if len(s) else None):
                 continue
             for e in s:
                 if e.text and re.search(r"[A-Za-z]", TOKEN.sub("", e.text)) and not CAMPAIGN_STUB.match(e.text):
@@ -183,6 +189,7 @@ def build(xml_path, out_path):
     tr = Translations()
     root = tree.getroot()
     english_names = menu_names_of(root)
+    english_texts = {(p.get("name"), s.get("key")): s[0].text for p in root for s in p if len(s)}
     done = 0
     for e, t in list(texts(root)):
         turkish = tr.get(t)
@@ -192,7 +199,7 @@ def build(xml_path, out_path):
     turkish_names = menu_names_of(root)
     for pkg in root:
         for s in pkg:
-            menu_key = menu_key_for(pkg.get("name"), s.get("key"), english_names)
+            menu_key = menu_key_for(pkg.get("name"), s.get("key"), english_names, english_texts.get((pkg.get("name"), s.get("key"))))
             if menu_key and turkish_names[menu_key]:
                 # Also for names that stay the same in Turkish (Hangar, Pilot, ...): drops "a/the/some".
                 variants = [with_placeholders_of(turkish_names[menu_key], e.text) for e in s]

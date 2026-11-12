@@ -1010,6 +1010,21 @@ def test_selling_a_building_pays_its_sell_price_in_coins(server, code):
     assert not any(o["id"] == 990101 for o in world_objects(after["user_object"]))
 
 
+
+def test_selling_an_object_that_shares_its_position_removes_that_object(server):
+    """TSell (signedWorldAction("sell")) sends the sold object's save object with its id. Real saves have objects on
+    the same position (savespack: rock02 1001 and Green Wall 02 10447 on 66,79,0). The rock comes first in the list;
+    selling the building on it must remove the building (else it came back after a reload) and keep the rock."""
+    wall, rock = ITEMS["H22"].get("name"), "rock02"
+    client, sid, _ = player_save(server, lambda user_object: world_objects(user_object).extend([
+        {"id": 990201, "itemName": rock, "position": "66,79,0", "referenceItem": None, "state": 0},
+        {"id": 990202, "itemName": wall, "position": "66,79,0", "referenceItem": None, "state": 0}]))
+
+    batch(client, ("WorldService.performAction", ["sell", {"id": 990202, "position": "66,79,0", "itemName": wall}, []]))
+
+    ids = [o["id"] for o in world_objects(stored(server, sid)["user_object"])]
+    assert 990202 not in ids and 990201 in ids
+
 @pytest.mark.parametrize("done, cost", [(0.1, 10), (0.3, 8), (0.6, 5), (0.9, 3)])
 def test_a_speedup_costs_the_share_of_its_speedup_item_by_the_time_left(server, done, cost):
     """AutoDialogState.onFinish: player.buyItem(speedup item, useCash true), then TSpeedup. SpeedupScreen takes the

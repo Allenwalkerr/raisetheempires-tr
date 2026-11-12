@@ -2284,8 +2284,13 @@ def perform_world_response(params):
         refund_market_order(market)
 
     if step == "sell":
-        for i in range(len(session['user_object']["userInfo"]["world"]["objects"])):
-            if session['user_object']["userInfo"]["world"]["objects"][i]['position'] == position:
+        # TSell sends the sold object's own save object (TWorldState.modifiedData(m_save)): its id names it. Objects
+        # can share a position (a wall put on a rock or a tree), so the position alone could delete the wrong one and
+        # the sold building came back after a reload. Only an id the save does not have falls back to the position.
+        objects = session['user_object']["userInfo"]["world"]["objects"]
+        by_id = any(o.get("id") == supplied_id for o in objects)
+        for i in range(len(objects)):
+            if (objects[i].get("id") == supplied_id) if by_id else (objects[i]['position'] == position):
                 sold = session['user_object']["userInfo"]["world"]["objects"][i]
                 session['user_object']["userInfo"]["world"]["resources"]["coins"] += sell_price(
                     lookup_item_by_name(sold["itemName"]))  # GMSell.executeSell: player.coins += sellPrice

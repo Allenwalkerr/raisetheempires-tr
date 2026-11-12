@@ -64,3 +64,10 @@ paketi (Windows), kullanıcının kendi kaydı.
 `getTimer`'ından alır (ad alanı boş; gerçek Flash'ta Unix ms). Ruffle bunu `flash.utils.getTimer`'a (açılıştan beri
 geçen ms) bağlıyor. Bu yüzden Ruffle'da `serverTime`'a dayanan saatler yanlış: fabrika 20775 gün (ekranda 75),
 Meclis saldırısı `endTime` 345615 (4 gün + 15 sn). Bu saatler bulutta denenemez; kullanıcının oyununda denenmeli.
+
+**F5 denemeleri (yarım kaldı):**
+- Birim koy + F5: geçti. Mağazadan Ejder Piyadesi (70 nakit): nakit 97494 -> 97424, `infantry11` adada; F5'ten sonra
+  aynı yerde, nakit aynı, kopya nesne yok.
+- Savaşa gir + F5: savaşa girildi, bir saldırı yapıldı (altın +185 ganimet kayda geçti, sunucu hatası yok); F5 sonrası
+  henüz bakılmadı.
+- Bina yerleştir + F5, arazi satın al + F5: denenmedi.

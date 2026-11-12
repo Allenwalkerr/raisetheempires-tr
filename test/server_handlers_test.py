@@ -1347,3 +1347,85 @@ def test_a_secondary_power_takes_mana_and_nothing_from_the_inventory(server):
     after = stored(server, sid)
     assert player(after)["mana"]["value"] == 12 - int(xml.get("mana"))
     assert inventory(after["user_object"])[code] == 2  # useConsumable: secondary returns true before the inventory
+
+
+def black_market_part(item_code, part_code):
+    item = next(i for i in XML.find("blackmarketItems").findall("item") if i.get("code") == item_code)
+    return next(p for p in item.findall("part") if p.get("code") == part_code)
+
+
+def black_market_cost(part, rare_type):
+    """BlackMarketTradeSlot.removeParts, from the XML: scrap -> inventory SC01; nrareN -> the resource at index
+    firstRare + (N + rareResourceType - firstRare) % 5 (WorldResourceManager.rareResourceIndex, first rare index 3,
+    5 rares), types of <resources>; any other type is the resource itself. Returns (scrap, {resource: count})."""
+    types = xml_resource_types()
+    scrap, spent = 0, {}
+    for require in part.findall("require"):
+        count = int(require.get("count"))
+        if require.get("type") == "scrap":
+            scrap += count
+        elif require.get("type").startswith("nrare"):
+            index = 3 + (int(require.get("type")[5:]) + rare_type - 3) % 5
+            spent[types[index]] = spent.get(types[index], 0) + count
+        else:
+            spent[require.get("type")] = spent.get(require.get("type"), 0) + count
+    return scrap, spent
+
+
+@pytest.mark.parametrize("item_code, part_code, rare_type", [("DE20", "B330", 3), ("BB23", "B564", 3),
+                                                              ("BB23", "B564", 6), ("N42", "B69", 5)])
+def test_a_black_market_trade_takes_the_scrap_and_resources_and_stocks_the_part(server, item_code, part_code,
+                                                                                rare_type):
+    """BlackMarketTradeSlot.onTradeClicked: removeParts() (scrap SC01 from the inventory, the rest as
+    updateResourceAmount(type, -count)), then addToInventory(part code) (count 1), then TBlackMarketTradePart(
+    itemCode, partCode) -> BlackMarketHelperService.tradeForPart [itemCode, partCode]."""
+    scrap, spent = black_market_cost(black_market_part(item_code, part_code), rare_type)
+    assert scrap > 0 and spent
+
+    def edit(user_object):
+        user_object["userInfo"]["player"]["playerResourceType"] = rare_type
+        user_object["userInfo"]["world"]["resources"].update({name: 10_000 for name in xml_resource_types().values()})
+        user_object["userInfo"]["player"]["inventory"]["items"].update({"SC01": scrap + 3, part_code: 2})
+
+    client, sid, _ = player_save(server, edit)
+    before = resources(stored(server, sid))
+
+    batch(client, ("BlackMarketHelperService.tradeForPart", [item_code, part_code]))
+
+    after = stored(server, sid)
+    assert inventory(after["user_object"])["SC01"] == 3
+    assert inventory(after["user_object"])[part_code] == 3
+    for name in xml_resource_types().values():
+        assert resources(after)[name] == before[name] - spent.get(name, 0), name
+
+
+def test_a_black_market_trade_without_all_the_requirements_changes_nothing(server):
+    """The client trades only when it has every requirement (checkHasAllItems); a call without them (one scrap short)
+    must not take anything or give the part."""
+    scrap, _ = black_market_cost(black_market_part("DE20", "B330"), 3)
+
+    def edit(user_object):
+        user_object["userInfo"]["world"]["resources"].update({name: 10_000 for name in xml_resource_types().values()})
+        user_object["userInfo"]["player"]["inventory"]["items"].update({"SC01": scrap - 1})
+
+    client, sid, _ = player_save(server, edit)
+    before = stored(server, sid)
+
+    batch(client, ("BlackMarketHelperService.tradeForPart", ["DE20", "B330"]))
+
+    after = stored(server, sid)
+    assert inventory(after["user_object"]) == inventory(before["user_object"])
+    assert resources(after) == resources(before)
+
+
+@pytest.mark.parametrize("count", [1, 4])
+def test_reviving_allies_charges_the_clients_cash_per_ally(server, count):
+    """ReviveAlliesManager.reviveAllies: cash -= revived * m_reviveCostPerAlly, the gameSettings reviveCostPerAlly
+    attribute read with getInt default 2 (ReviveAlliesManager.<init>, pushbyte 2); the client sends
+    TReviveAllies(reviveCount) = PVPService.reviveAllies [count]."""
+    assert XML.find("gamesettings").get("reviveCostPerAlly") is None
+    client, sid, _ = player_save(server, lambda user_object: user_object["userInfo"]["player"].update(cash=50))
+
+    batch(client, ("PVPService.reviveAllies", [count]))
+
+    assert player(stored(server, sid))["cash"] == 50 - 2 * count

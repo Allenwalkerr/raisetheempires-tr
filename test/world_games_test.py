@@ -36,6 +36,8 @@ QUESTS = ET.parse(os.path.join(HERE, "..", "assets", "29oct2012", "questSettings
 ITEMS = {i.get("code"): i for i in XML.find("items").findall("item")}
 STADIUM = ITEMS["WGS1"]
 START = datetime.date(2026, 11, 2)
+# WorldGamesPopUp.initState: days left 18..2 are QWG001..QWG017, then the last 2 days: 19 days from the start
+RUN_DAYS = 17 + 2
 OBJECT_ID = 880001
 UIDS = itertools.count(890_000_000_001)
 SHIP = next(name for name, item in quest_trees.ITEMS_BY_NAME.items()
@@ -415,3 +417,28 @@ def test_the_last_two_days_use_the_main_window_as_the_missing_final_dialog(serve
     response = server.test_client().get("/nullassets/displays/dialogs/PU_WorldGamesFinalDialog.swf")
 
     assert response.status_code == 200 and response.data == main
+
+
+@pytest.mark.parametrize("days_in", [0, RUN_DAYS - 2])
+def test_a_gift_before_the_end_does_not_end_the_games(server, games_on, monkeypatch, days_in):
+    """A client whose clock is wrong (the Ruffle emulator) sent TGiftBuilding on the first day; the games must go on:
+    no bowl, the medals and the stadium stay, not done. The end date is the start + RUN_DAYS (19, the XML range)."""
+    today(monkeypatch, START + datetime.timedelta(days=days_in))
+    client, sid = games_save(server, items={"WGM": 12}, state=games_state(), objects=[stadium_object()])
+
+    answers = batch(client, action("GiftBuilding", {"code": "WGS2"}))
+
+    assert "item" not in answers[0]["data"]
+    assert inventory(server, sid) == {"WGM": 12}
+    save = stored(server, sid)
+    assert stadiums(save) and not save["user_object"]["userInfo"]["player"]["worldGames"]["done"]
+
+
+def test_a_gift_on_the_last_day_by_the_clients_clock_ends_the_games(server, games_on, monkeypatch):
+    """A day of clock difference is allowed: on the day before the server's end date the gift still ends the games."""
+    today(monkeypatch, START + datetime.timedelta(days=RUN_DAYS - 1))
+    client, sid = games_save(server, items={"WGM": 5}, state=games_state(), objects=[stadium_object()])
+
+    answers = batch(client, action("GiftBuilding", {"code": "WGS2"}))
+
+    assert answers[0]["data"]["item"] == {"WGS2": 1}

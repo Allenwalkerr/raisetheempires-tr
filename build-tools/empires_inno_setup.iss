@@ -67,6 +67,7 @@ Name: "custom"; Description: "Custom installation"; Flags: iscustom
 [Components]
 Name: "required"; Description: "Empires and Allies main files"; Types: full compact custom; Flags: fixed
 Name: "chromium"; Description: "Chromium 82.0 (required if you don't have any Flash-enabled browser)"; Types: full
+Name: "turkce"; Description: "Turkce yama / Turkish translation (menus, quests, speeches; fonts with Turkish letters)"; Types: full compact custom
 Name: "savespack"; Description: "Titan savegame (if you want to try using Titan) and bonus starter-pack world. Please backup your savegame first, it will replace your save!!"; Types: full 
 
 [Tasks]
@@ -87,6 +88,7 @@ Source: "build-tools\master_preferences"; DestDir: "{app}\chromium"; Components:
 Source: "redist\flashplayer32_0r0_371_winpep.exe"; DestDir: "{tmp}"; Components: chromium; Flags: deleteafterinstall
 Source: "allies\*"; DestDir: "{userdocs}\My Games\{#MyAppName}\allies"; Components: required; Flags: solidbreak ignoreversion recursesubdirs createallsubdirs
 Source: "mods\*"; DestDir: "{userdocs}\My Games\{#MyAppName}\mods"; Components: required; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "turkce\mod\turkce\*"; DestDir: "{userdocs}\My Games\{#MyAppName}\mods\turkce"; Components: turkce; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "mods\README.MD"; DestDir: "{app}\mods"; Components: required; Flags: solidbreak ignoreversion recursesubdirs createallsubdirs
 Source: "assets\*"; DestDir: "{app}\assets"; Components: required; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "templates\*"; DestDir: "{app}\templates"; Components: required; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -114,6 +116,18 @@ Filename: "{app}\RaiseTheEmpires.ini"; Section: "InstallFolders"; Key: "MyGamesP
 Filename: "{app}\RaiseTheEmpires.ini"; Section: "InstallSettings"; Flags: uninsdeletesection
 Filename: "{app}\RaiseTheEmpires.ini"; Section: "InstallSettings"; Check: Is64BitInstallMode; Key: "Arch"; String: "x64"
 Filename: "{app}\RaiseTheEmpires.ini"; Section: "InstallSettings"; Check: not Is64BitInstallMode; Key: "Arch"; String: "x86"
+
+; features that are off by default (init_settings.read_features): written once as false, the player sets true; an
+; update keeps the player's choice (createkeyifdoesntexist)
+Filename: "{app}\RaiseTheEmpires.ini"; Section: "Features"; Key: "mayhem"; String: "false"; Flags: createkeyifdoesntexist
+Filename: "{app}\RaiseTheEmpires.ini"; Section: "Features"; Key: "worldgames"; String: "false"; Flags: createkeyifdoesntexist
+Filename: "{app}\RaiseTheEmpires.ini"; Section: "Features"; Key: "lefactory"; String: "false"; Flags: createkeyifdoesntexist
+Filename: "{app}\RaiseTheEmpires.ini"; Section: "Features"; Key: "defensetower"; String: "false"; Flags: createkeyifdoesntexist
+Filename: "{app}\RaiseTheEmpires.ini"; Section: "Features"; Key: "neighborhood"; String: "false"; Flags: createkeyifdoesntexist
+Filename: "{app}\RaiseTheEmpires.ini"; Section: "Features"; Key: "warehouses"; String: "false"; Flags: createkeyifdoesntexist
+
+; the Turkish patch is on like turkce/kur.py turns it on: mods.conf [mods] turkce = true
+Filename: "{userdocs}\My Games\{#MyAppName}\mods\mods.conf"; Section: "mods"; Key: "turkce"; String: "true"; Components: turkce
 
 [UninstallDelete]
 Type: files; Name: "{app}\RaiseTheEmpires.ini"

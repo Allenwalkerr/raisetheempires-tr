@@ -88,6 +88,25 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
 
 ## Kurulum
 
+### Kolay yol: tek kurulum dosyası (Windows)
+
+Bu deponun [Releases](https://github.com/lahmacunveayran/raisetheempires-tr/releases) sayfasından
+`empires-setup.exe` dosyasını indirip çalıştırın. Python gerekmez. Kurulum paketi:
+
+- sunucuyu (`empires-server.exe`) ve oyun dosyalarını kurar;
+- **Türkçe yamayı kurar ve açar** (bileşen listesinde "Turkce yama", varsayılan seçili);
+- isteğe bağlı olarak Flash'lı Chromium 82'yi kurar (Flash'lı başka tarayıcınız yoksa seçin).
+
+`main` dalına her birleşmede "Nightly" sürüm yeniden üretilir (her PR dalı için de "Preview" sürümü). Bunlar taslak
+(draft) sürümlerdir: yalnızca depoya yazma yetkisi olanlar görür. Kurmadan önce kaydınızı yedekleyin
+(`Belgeler\My Games\RaiseTheEmpires\save.db`).
+
+Varsayılan kapalı özellikler (Mahalle, birim depoları, Savunma Kulesi, Dünya Oyunları, Birim Fabrikası, Kuzgun
+Saldırısı) kurulum klasöründeki `RaiseTheEmpires.ini` dosyasının `[Features]` bölümünden açılır: örneğin
+`neighborhood = true`. Bunlar oyunda henüz tam denenmedi; açmadan önce kaydınızı yedekleyin.
+
+### Kaynaktan çalıştırma (geliştirici)
+
 1. Resmi Raise the Empires kurulumunu yap (oyunun Flash'lı tarayıcısı ve klasörleri onunla gelir):
    [son sürüm](https://github.com/AcidCaos/raisetheempires/releases/latest).
 2. Python 3.12 kur, bu repoyu indir ve bağımlılıkları yükle:

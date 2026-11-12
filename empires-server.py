@@ -67,7 +67,7 @@ import quest_trees
 from battle_engine import battle_complete_response, spawn_fleet, next_campaign_response, assign_consumable_response, \
     get_active_island_by_map, set_active_island_by_map, format_player_fleet, \
     cancel_unstarted_invasions, register_fleetname_fleet, get_last_fleet_name, is_shielded, decode_unit_count_list, \
-    encode_unit_strings, get_survival_player_fleet, encode_unit_string, BattleContext, StaleBattleReference
+    encode_unit_strings, get_survival_player_fleet, encode_unit_string, BattleContext, StaleBattleReference, revive_unit
 from game_settings import get_zid, initial_island, random_image, randomReward, get_sessions_id, unlock_expansion, \
     lookup_wave, lookup_crew_template
 import ipaddress
@@ -1193,7 +1193,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'UserService.bookmarksDailySpin':
         resps.append(dummy_response())
     elif reqq.functionName == 'UserService.buyBack':
-        resps.append(dummy_response())
+        resps.append(buy_back_response(reqq.params[0]))
     elif reqq.functionName == 'MiniGameService.buyMiniGameFuel':
         resps.append(dummy_response())
     elif reqq.functionName == 'PVPService.buyCrewRepelPosition':
@@ -1379,7 +1379,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'PVPService.reviveAllies':
         resps.append(dummy_response())
     elif reqq.functionName == 'WorldService.reviveUnits':
-        resps.append(dummy_response())
+        resps.append(revive_units_response(reqq.params[0]))
     elif reqq.functionName == 'WorldService.moveRoad':
         resps.append(update_roads_response(reqq.params[0]))
     elif reqq.functionName == 'WorldService.sellRoad':
@@ -2942,6 +2942,46 @@ def buy_item(meta, code, amount):
     else:  # e.g. rare resources bought with coins (RS11-RS15)
         do_costs({k: str(int(v.split('|')[0]) * amount) for k, v in costs.items()})
     handle_quest_progress(meta, progress_buy_consumable(item))
+
+
+def buy_back_response(param):
+    """BattleBasePopup.buyBack / buyAllBack: Player.buyBackItems takes item.getModifiedCash(BuyBackManager
+    costMultiplier(count, flawless)) cash for each unit (buyBackSettings is {}: the multiplier is 1, so the price of
+    GameItem.getModifiedCash(1), which get_cash_cost has) and addToInventory(code) gives the unit. TBuyBack.data sends
+    the unit in uic; "buy all" sends one call per unit with uic null (TBuyBack(null, isSurvivalMode)): the next unit
+    the battle lost, as note_deaths remembers them."""
+    code = param.get("uic")
+    lost = session.get("lost_units") or []
+    if code is None:
+        if not lost:
+            return dummy_response()
+        code = lost[0]
+    if code in lost:
+        lost.remove(code)
+        session["lost_units"] = lost
+    item = lookup_item_by_code(code)
+    player = session['user_object']["userInfo"]["player"]
+    items = player["inventory"]["items"]
+    items[code] = items.get(code, 0) + 1
+    if "-cash" in item.get("cost", {}):
+        player["cash"] -= get_cash_cost(item, 1)
+    return dummy_response()
+
+
+def revive_units_response(param):
+    """CombatBarUIItem.onClickShowRevivePopup: Player.reviveItems takes item.getModifiedCash(BattleManager
+    reviveUnitMultiplier) cash for the unit that died last (experiment empire_combat_revive_unit: variant 3 gives 1,
+    4 gives 1.2, 5 gives 1.5, the others 100), Fleet.reviveUnits puts it back into the fleet with its full strength;
+    TReviveUnits.data sends the fleet and the codes in units."""
+    variant = int(session['user_object'].get("experiments", {}).get("empire_combat_revive_unit", 0) or 0)
+    multiplier = {3: 1, 4: 1.2, 5: 1.5}.get(variant, 100)
+    player = session['user_object']["userInfo"]["player"]
+    for code in param.get("units") or []:
+        item = lookup_item_by_code(code)
+        if "-cash" in item.get("cost", {}):
+            player["cash"] -= get_cash_cost(item, multiplier)
+        revive_unit(code)
+    return dummy_response()
 
 
 def buy_items_response(param):

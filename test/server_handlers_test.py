@@ -8,6 +8,7 @@ from assets/29oct2012/gameSettings_with_fixes.xml, read here with ElementTree, n
 import copy
 import itertools
 import json
+import math
 import os
 import time
 import xml.etree.ElementTree as ET
@@ -1219,3 +1220,100 @@ def test_starting_a_contract_pays_cash_only_when_the_item_costs_only_cash(server
     after = stored(server, sid)
     assert player(after)["cash"] == 500 - (cost["cash"] if cash_only else 0)
     assert resources(after)["coins"] == resources(before)["coins"] - (0 if cash_only else cost.get("coins", 0))
+
+
+# UserService.buyBack and WorldService.reviveUnits (a battle's lost units)
+
+BATTLE_PARAMS = {"fleet": "fleet2_1", "target": "fleet3_1", "map": None}
+
+
+def battle_save(server, player_codes, enemy_code="U01", experiments=None):
+    """A save in a battle whose player units each have 1 strength left (the enemy's first hit kills the one it
+    attacks); returns the client and the save id."""
+    import battle_engine
+    import client_settings as rules
+
+    def edit(user_object):
+        user_object["userInfo"]["player"].update(level=1, cash=1000)
+        user_object["userInfo"]["world"]["research"] = {}
+        user_object.setdefault("experiments", {}).update(experiments or {})
+    client, sid, _ = player_save(server, edit)
+    with client.session_transaction() as save:
+        save["fleets"] = {"fleet2_1": [code + ",,,," for code in player_codes], "fleet3_1": [{"-" + enemy_code: "1"}]}
+        save["battle"] = ([1] * len(player_codes), [rules.strength(enemy_code)], [], battle_engine.BattleContext())
+    return client, sid
+
+
+def no_discount(code):
+    assert ITEMS[code].find("requiredDate") is None  # GameItem.getModifiedCash gives limited editions a discount
+
+
+def test_buying_back_all_lost_units_takes_their_cash_and_gives_them_back(server):
+    """BattleBasePopup.buyAllBack: addToInventory(unit) for each lost unit, one TBuyBack(null, isSurvivalMode) each
+    (the unit code is not sent), then Player.buyBackItems takes getModifiedCash(1) = the XML cash of each (the
+    multiplier of buyBackSettings {} is 1). The server must lose the same cash and have the units after a reload."""
+    codes = ["U05", "U01"]
+    for code in codes:
+        no_discount(code)
+    client, sid = battle_save(server, codes)
+    for _ in codes:  # the enemy kills one unit a turn
+        batch(client, ("WorldService.resolveBattle", [dict(BATTLE_PARAMS)]))
+    before = stored(server, sid)
+    assert before["battle"] is None  # all lost
+
+    answers = batch(client, *[("UserService.buyBack", [{"uic": None, "isSurvivalMode": False, "questId": None}])] * 2)
+
+    assert [a["errorType"] for a in answers] == [0, 0]
+    after = stored(server, sid)
+    assert player(after)["cash"] == player(before)["cash"] - sum(xml_cash(code) for code in codes)
+    assert player(after)["inventory"]["items"] == dict(player(before)["inventory"]["items"], U05=1, U01=1)
+
+
+def test_buying_back_one_lost_unit_takes_its_cash_and_gives_it_back(server):
+    """BattleBasePopup.buyBack: TBuyBack(unit.code) after Player.buyBackItems([unit]) and addToInventory(unit.code)."""
+    no_discount("U05")
+    client, sid, _ = player_save(server, lambda user_object: user_object["userInfo"]["player"].update(cash=1000))
+    before = stored(server, sid)
+
+    batch(client, ("UserService.buyBack", [{"uic": "U05", "isSurvivalMode": None, "questId": None}]))
+
+    after = stored(server, sid)
+    assert player(after)["cash"] == 1000 - xml_cash("U05")
+    assert player(after)["inventory"]["items"] == dict(player(before)["inventory"]["items"], U05=1)
+
+
+def test_buying_back_with_nothing_lost_changes_nothing(server):
+    client, sid, _ = player_save(server)
+    before = stored(server, sid)
+
+    batch(client, ("UserService.buyBack", [{"uic": None, "isSurvivalMode": False, "questId": None}]))
+
+    after = stored(server, sid)
+    assert player(after)["cash"] == player(before)["cash"]
+    assert player(after)["inventory"] == player(before)["inventory"]
+
+
+def test_a_revived_unit_is_paid_and_fights_again(server):
+    """CombatBarUIItem.onClickShowRevivePopup: Player.reviveItems takes getModifiedCash(reviveUnitMultiplier) of the
+    unit lost last (experiment empire_combat_revive_unit variant 4: 1.2), Fleet.reviveUnits puts it back with its full
+    strength (Unit.<init>: getStrength) and TReviveUnits(fleet, [code]) goes to the server, which must pay the same
+    and let the next resolveBattle see the unit alive: the player's attack names it, and the answer shows its strength
+    (ps)."""
+    import client_settings as rules
+    codes = ["U05", "U01"]
+    for code in codes:
+        no_discount(code)
+    client, sid = battle_save(server, codes, experiments={"empire_combat_revive_unit": 4})
+    batch(client, ("WorldService.resolveBattle", [dict(BATTLE_PARAMS)]))  # the enemy kills one unit
+    before = stored(server, sid)
+    assert sorted(before["battle"][0]) == [0, 1]
+    dead = list(before["battle"][0]).index(0)
+
+    batch(client, ("WorldService.reviveUnits", [{"fleet": "fleet2_1", "units": [codes[dead]]}]))
+
+    after = stored(server, sid)
+    assert player(after)["cash"] == player(before)["cash"] - math.ceil(xml_cash(codes[dead]) * 1.2)
+    assert list(after["battle"][0])[dead] == rules.strength(codes[dead])
+    assert list(after["battle"][0])[1 - dead] == 1
+    answer = batch(client, ("WorldService.resolveBattle", [dict(BATTLE_PARAMS, id=[dead, 0])]))[0]["data"]
+    assert (answer["playerUnit"], answer["ps"]) == (dead, rules.strength(codes[dead]))

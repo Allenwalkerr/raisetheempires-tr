@@ -65,9 +65,15 @@ paketi (Windows), kullanıcının kendi kaydı.
 geçen ms) bağlıyor. Bu yüzden Ruffle'da `serverTime`'a dayanan saatler yanlış: fabrika 20775 gün (ekranda 75),
 Meclis saldırısı `endTime` 345615 (4 gün + 15 sn). Bu saatler bulutta denenemez; kullanıcının oyununda denenmeli.
 
-**F5 denemeleri (yarım kaldı):**
+**F5 denemeleri (kayıp/hata arandı):**
 - Birim koy + F5: geçti. Mağazadan Ejder Piyadesi (70 nakit): nakit 97494 -> 97424, `infantry11` adada; F5'ten sonra
   aynı yerde, nakit aynı, kopya nesne yok.
-- Savaşa gir + F5: savaşa girildi, bir saldırı yapıldı (altın +185 ganimet kayda geçti, sunucu hatası yok); F5 sonrası
-  henüz bakılmadı.
-- Bina yerleştir + F5, arazi satın al + F5: denenmedi.
+- Savaşa gir + F5: ganimet (altın +185, gümüş +2, xp +1) kayıtta kaldı; F5 adaya açtı, yarım savaş kayıtta duruyor
+  (birim canları). **Hata bulundu:** saldırının enerjisi (`BattleHost.state_ChooseEnemyTarget`: hedefin
+  `unit.@attackcost`'u, yoksa 1) yalnızca istemcide düşüyordu; kayıtta saldırıdan hemen sonra enerji 46, ekranda 45. F5
+  enerjiyi geri veriyordu. Düzeltme ayrı PR'da (`savas-enerji`).
+- Arazi satın al + F5: geçti. 14 anahtar ve 2.093.333.741 altın (77 genişlemeden sonra oyunun kendi formülü; mağaza
+  kutusu sayının sonunu kesiyor) düştü, genişleme 77 -> 78; F5'ten sonra altın ve genişleme aynı. Yeni arazinin
+  ekrandaki yeri görüntüden ayırt edilemedi.
+- Bina yerleştir + F5: denenemedi. Konut (Küçük Kır Evi) adanın görünen kısmında hiçbir boş yere sığmadı
+  ("Buraya yerleştirilemez"); para düşmedi, kayıt değişmedi (doğru davranış).

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Coverage for quest_engine.py: 86%</title>
+    <title>Coverage for quest_engine.py: 87%</title>
     <link rel="icon" sizes="32x32" href="favicon_32_cb_c827f16f.png">
     <link rel="stylesheet" href="style_cb_4667309f.css" type="text/css">
     <script src="coverage_html_cb_54cfdca1.js" defer></script>
@@ -12,7 +12,7 @@
     <div class="content">
         <h1>
             <span class="text">Coverage for </span><b>quest_engine.py</b>:
-            <span class="pc_cov">86%</span>
+            <span class="pc_cov">87%</span>
         </h1>
         <aside id="help_panel_wrapper">
             <input id="help_panel_state" type="checkbox">
@@ -55,8 +55,8 @@
         </aside>
         <h2>
             <span class="text">363 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">313<span class="text"> run</span></button>
-            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">50<span class="text"> missing</span></button>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">314<span class="text"> run</span></button>
+            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">49<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
         </h2>
         <p class="text">
@@ -742,7 +742,7 @@
     <p class="run"><span class="n"><a id="t660" href="#t660">660</a></span><span class="t">    <span class="key">if</span> <span class="nam">enemy_turn</span> <span class="op">==</span> <span class="key">False</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t661" href="#t661">661</a></span><span class="t">        <span class="nam">item_inventory</span> <span class="op">=</span> <span class="nam">session</span><span class="op">[</span><span class="str">&#x27;user_object&#x27;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;userInfo&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;player&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;inventory&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;items&quot;</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t662" href="#t662">662</a></span><span class="t">        <span class="key">if</span> <span class="nam">item</span><span class="op">[</span><span class="str">&quot;-subtype&quot;</span><span class="op">]</span> <span class="op">==</span> <span class="str">&quot;secondary&quot;</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t663" href="#t663">663</a></span><span class="t">            <span class="nam">session</span><span class="op">[</span><span class="str">&#x27;user_object&#x27;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;userInfo&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;player&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;mana&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;value&quot;</span><span class="op">]</span><span class="op">-=</span><span class="nam">int</span><span class="op">(</span><span class="nam">item</span><span class="op">[</span><span class="str">&quot;consumable&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;-mana&quot;</span><span class="op">]</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t663" href="#t663">663</a></span><span class="t">            <span class="nam">session</span><span class="op">[</span><span class="str">&#x27;user_object&#x27;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;userInfo&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;player&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;mana&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;value&quot;</span><span class="op">]</span><span class="op">-=</span><span class="nam">int</span><span class="op">(</span><span class="nam">item</span><span class="op">[</span><span class="str">&quot;consumable&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;-mana&quot;</span><span class="op">]</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t664" href="#t664">664</a></span><span class="t">        <span class="key">elif</span> <span class="nam">session</span><span class="op">[</span><span class="str">&#x27;user_object&#x27;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;userInfo&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;player&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;tutorialProgress&quot;</span><span class="op">]</span> <span class="op">!=</span> <span class="str">&quot;tut_step_powerUpPowerUsed&quot;</span> <span class="key">and</span> <span class="xx">\</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t665" href="#t665">665</a></span><span class="t">             <span class="nam">session</span><span class="op">[</span><span class="str">&#x27;user_object&#x27;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;userInfo&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;player&quot;</span><span class="op">]</span><span class="op">[</span><span class="str">&quot;tutorialProgress&quot;</span><span class="op">]</span> <span class="op">!=</span> <span class="str">&quot;tut_step_powerUpPowerSelected&quot;</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t666" href="#t666">666</a></span><span class="t">                <span class="nam">item_inventory</span><span class="op">[</span><span class="nam">item</span><span class="op">[</span><span class="str">&quot;-code&quot;</span><span class="op">]</span><span class="op">]</span> <span class="op">-=</span> <span class="num">1</span>&nbsp;</span><span class="r"></span></p>

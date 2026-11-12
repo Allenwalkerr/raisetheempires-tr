@@ -3259,7 +3259,26 @@ def exit_battle_response():
     return exit_battle_response
 
 
+DEFAULT_CONTINUE_COST = 5  # SurvivalModeManager.DEFAULT_CONTINUE_COST
+SURVIVAL_CONTINUE_COST_EXPERIMENT = "empire_survivalMode_continue_cost"  # SurvivalModeManager.EXPERIMENT_SURVIVALMODE_CONTINUE_COST
+
+
+def survival_continue_cost():
+    """SurvivalModeManager.continuePurchaseCost: <gamesettings SurvivalModeContinueCost="5,5,5,3,8,..."> split at
+    "," and indexed by the variant of the experiment (the server never sends it, so variant 0, which is also what
+    ExperimentsManager.getExperimentVariant gives for an experiment that is not there), DEFAULT_CONTINUE_COST when the
+    list is shorter. The same price for every continue: nothing counts them."""
+    variant = int(session['user_object'].get("experiments", {}).get(SURVIVAL_CONTINUE_COST_EXPERIMENT, 0) or 0)
+    costs = str(game_settings['settings']['gamesettings'].get('-SurvivalModeContinueCost', "")).split(",")
+    return int(costs[variant]) if variant < len(costs) else DEFAULT_CONTINUE_COST
+
+
 def load_survival_mode_response(param):
+    if param.get("continueGame"):
+        # GMBattle.continueSurvivalBattle: the client takes the price from player.cash (canBuyCash checked before)
+        # and then asks with continueGame; without this a reload gave the cash back.
+        player = session['user_object']["userInfo"]["player"]
+        player["cash"] = max(0, player["cash"] - survival_continue_cost())
     wave_index = session["fleets"]["FleetName"]["playerLevel"] + 1 if is_continued_survival(param) else 1
     if param.get("continueGame") or "playerFleet" in param or (not is_new_wave_survival(param) and is_resume_survival()):
         wave_index = wave_index - 1

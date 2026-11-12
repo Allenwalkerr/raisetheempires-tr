@@ -16,8 +16,11 @@ from flask import session
 
 from game_settings import lookup_item_by_name, simple_list
 
-# className of the states in the game XML whose client class extends BuildingPartsDialogState and whose
-# PartsGather.onFinishClick removes the parts (MechLabPartsDialog: MechLabPartsGather.onFinish removes nothing).
+# className of the states in the game XML whose parts window removes the parts when it finishes (PartsGather.onFinishClick;
+# MechLabPartsDialog: MechLabPartsGather.onFinish removes nothing). SurveillanceScanPartsDialogState extends DialogState,
+# not BuildingPartsDialogState: SurveillanceScanPartsGather.onFinishClick removes the parts and
+# SurveillanceScanPartsDialogState.onFinished sends the setState only while UnitDropManager.numUnrevealedUnits > 0, so a
+# setState that leaves that state still means the parts were taken.
 DIALOG_CLASSES = ("BuildingPartsDialog", "AMSBuildingPartsDialog", "BuildingPartsCyber", "BuildingPartsAmity",
                   "CapsuleHousingParts", "SurveillanceScanPartsDialog")
 NEIGHBORHOOD_CLASS = "NeighborhoodDialog"  # its states say partsFrom="NeighborhoodParts1" / "NeighborhoodParts2"

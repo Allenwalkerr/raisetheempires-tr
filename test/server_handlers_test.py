@@ -1221,6 +1221,134 @@ def test_starting_a_contract_pays_cash_only_when_the_item_costs_only_cash(server
     assert resources(after)["coins"] == resources(before)["coins"] - (0 if cash_only else cost.get("coins", 0))
 
 
+# Survival Mode continue: GMBattle.continueSurvivalBattle(price) takes the price from player.cash (the price of the
+# dialog, SurvivalModeManager.continuePurchaseCost: <gamesettings SurvivalModeContinueCost> split at "," and indexed by
+# the variant of empire_survivalMode_continue_cost, DEFAULT_CONTINUE_COST 5 past its end), then
+# SurvivalModeManager.loadSurvivalMode(..., continueGame true) sends SurvivalModeService.loadSurvivalMode.
+
+def survival_continue_costs():
+    return XML.find("gamesettings").get("SurvivalModeContinueCost").split(",")
+
+
+def survival_save(server, cash, variant=None):
+    def edit(user_object):
+        user_object["userInfo"]["player"]["cash"] = cash
+        if variant is not None:
+            user_object["experiments"]["empire_survivalMode_continue_cost"] = variant
+
+    client, sid, _ = player_save(server, edit)
+    with client.session_transaction() as save:
+        save["fleets"] = {"fleet1_%d" % zid(sid): ["UN33,780,0,0,0", "UN06,740,0,1,0"],  # get_last_fleet_name: the highest
+                          "FleetName": {"name": "FleetName", "status": 4096, "playerLevel": 3, "units": ["U01,,,,"],
+                                        "type": "army", "uid": 1, "target": "", "consumables": [], "inventory": [],
+                                        "store": [0], "fleets": [], "invader": True}}
+        save["last_battle"] = ([780, 740], [0, 0], [], None)
+    return client, sid
+
+
+def continue_request(**extra):
+    return ("SurvivalModeService.loadSurvivalMode", [dict({"set": "", "eliteMode": False, "continueGame": True}, **extra)])
+
+
+def test_continuing_a_survival_battle_takes_the_dialogs_price_in_cash(server):
+    costs = survival_continue_costs()
+    assert costs[0] == "5"  # no variant sent: index 0 of the XML list
+    client, sid = survival_save(server, 100)
+
+    answers = batch(client, continue_request())
+
+    assert answers[0]["errorType"] == 0
+    assert player(stored(server, sid))["cash"] == 100 - int(costs[0])
+
+
+@pytest.mark.parametrize("variant", [3, 5, 8])
+def test_the_survival_continue_price_follows_the_experiment_variant(server, variant):
+    costs = survival_continue_costs()
+    expected = int(costs[variant])
+    assert expected != int(costs[0])
+    client, sid = survival_save(server, 100, variant)
+
+    batch(client, continue_request())
+
+    assert player(stored(server, sid))["cash"] == 100 - expected
+
+
+def test_a_survival_continue_variant_past_the_list_costs_the_clients_default(server):
+    client, sid = survival_save(server, 100, len(survival_continue_costs()) + 2)
+
+    batch(client, continue_request())
+
+    assert player(stored(server, sid))["cash"] == 100 - 5  # SurvivalModeManager.DEFAULT_CONTINUE_COST
+
+
+def test_starting_or_resuming_a_survival_battle_costs_nothing(server):
+    client, sid = survival_save(server, 100)
+
+    batch(client, ("SurvivalModeService.loadSurvivalMode", [{"set": "set3", "eliteMode": False}]))
+
+    assert player(stored(server, sid))["cash"] == 100
+
+
+# Battle powers: Fleet.addConsumable -> Fleet.spendConsumable (PlayerMana.allow first, then Fleet.useConsumable, which
+# takes one from player.inventory unless the power is secondary, then PlayerMana.spend(item.mana)) and only then
+# TAssignConsumable -> WorldService.assignConsumable. A power of the game data has energy 0. (The server already did
+# this before: quest_engine.progress_useGeneral_consumable; these tests keep it.)
+
+def power_xml(code):
+    return ITEMS[code].find("consumable")
+
+
+def battle_save(server, inventory_items, mana=100):
+    def edit(user_object):
+        user_object["userInfo"]["player"]["inventory"]["items"].update(inventory_items)
+        user_object["userInfo"]["player"]["mana"] = {"value": mana}
+        user_object["userInfo"]["world"]["research"] = {}
+
+    client, sid, _ = player_save(server, edit)
+    with client.session_transaction() as save:
+        save["fleets"] = {"fleet2_1": ["U05,,,,"], "fleet3_1": [{"-U01": "1"}, {"-U05": "1"}]}
+    return client, sid
+
+
+def assign_power(code, unit=1):
+    return ("WorldService.assignConsumable",
+            [{"id": unit, "level": 0, "name": "fleet3_1", "fleet": None, "map": None, "code": code}])
+
+
+def test_using_a_power_takes_one_from_the_inventory(server):
+    assert power_xml("N04").get("secondary") is None and power_xml("N04").get("mana") is None
+    client, sid = battle_save(server, {"N04": 3})
+
+    answers = batch(client, assign_power("N04"))
+
+    assert answers[0]["errorType"] == 0
+    after = stored(server, sid)
+    assert inventory(after["user_object"])["N04"] == 3 - 1
+    assert player(after)["mana"]["value"] == 100
+
+
+def test_the_last_power_of_a_code_leaves_a_zero_like_the_client(server):
+    client, sid = battle_save(server, {"N04": 1})
+
+    batch(client, assign_power("N04"))
+
+    assert inventory(stored(server, sid)["user_object"])["N04"] == 0  # Player.removeInventoryItem: count - 1
+
+
+def test_a_secondary_power_takes_mana_and_nothing_from_the_inventory(server):
+    code = "N61"
+    xml = power_xml(code)
+    assert xml.get("secondary") == "1" and xml.get("mana") == "5"
+    client, sid = battle_save(server, {code: 2}, mana=12)
+
+    answers = batch(client, assign_power(code))
+
+    assert answers[0]["errorType"] == 0
+    after = stored(server, sid)
+    assert player(after)["mana"]["value"] == 12 - int(xml.get("mana"))
+    assert inventory(after["user_object"])[code] == 2  # useConsumable: secondary returns true before the inventory
+
+
 def black_market_part(item_code, part_code):
     item = next(i for i in XML.find("blackmarketItems").findall("item") if i.get("code") == item_code)
     return next(p for p in item.findall("part") if p.get("code") == part_code)

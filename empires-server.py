@@ -3100,7 +3100,8 @@ def purchase_contact_unlock(param):
     player['cash'] -= unlock_cost
     item_inventory = session['user_object']["userInfo"]["player"]["inventory"]["items"]
     item_inventory[param["itemCode"]] = item_inventory.get(param["itemCode"], 0) + 1
-    player['unlockedContracts'].append(param["itemCode"])
+    if param["itemCode"] not in player['unlockedContracts']:  # Player.unlockContract: pushed only if not there yet
+        player['unlockedContracts'].append(param["itemCode"])
 
     meta = {"newPVE": 0}
     purchase_contact_unlock = {"errorType": 0, "userId": 1, "metadata": meta,

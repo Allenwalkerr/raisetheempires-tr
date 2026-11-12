@@ -1173,3 +1173,25 @@ def test_a_state_with_its_own_client_duration_keeps_it(server):
         assert state_machine.modified_duration(obj, {"-stateName": "9"}, 7200) == 5400
         assert state_machine.modified_duration(obj, {"-stateName": "9"}, 90) == 67
         assert state_machine.modified_duration(dict(obj, referenceItem=None), {"-stateName": "9"}, 7200) == 7200
+
+
+def test_unlocking_a_contract_charges_the_clients_price_and_lists_it_once(server):
+    """UI.onMarketUnlockContract -> Player.unlockContract(item) with the defaults (not free, add to inventory) then
+    TPurchaseContractUnlock {itemCode, stats}. Player.unlockContract: cash -= GameItem.contractCost, addToInventory(code,
+    1), and unlockedContracts gets the code only if indexOf is -1. contractCost = UnitContractUnlockManager
+    .unlockContractCost: item cash * multiple; multiple is gameSettings contractUnlockMultiple (4) for a unit that is
+    not a mega unit and has no contractMultiple (U05, cash 22, no requiredDate: no LE discount)."""
+    item = ITEMS["U05"]
+    assert item.find("contractMultiple") is None and item.find("requiredDate") is None
+    cost = int(item.find("cost").get("cash")) * int(XML.find("gamesettings").get("contractUnlockMultiple"))
+    assert cost == 22 * 4
+    client, sid, _ = player_save(server, lambda user_object: user_object["userInfo"]["player"].update(
+        cash=500, unlockedContracts=[]))
+
+    for _ in range(2):  # a second purchase (the MOTD path can repeat it): charged and stocked again, listed once
+        batch(client, ("UserService.purchaseContractUnlock", [{"itemCode": "U05", "stats": {}}]))
+
+    after = player(stored(server, sid))
+    assert after["cash"] == 500 - 2 * cost
+    assert after["inventory"]["items"].get("U05") == 2
+    assert after["unlockedContracts"] == ["U05"]

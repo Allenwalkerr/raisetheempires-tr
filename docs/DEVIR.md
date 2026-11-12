@@ -1,6 +1,6 @@
 # Devir: son durum ve sıradaki işler
 
-## 00. Son durum (12 Kasım 2026, PR #44'e kadar) — önce bunu oku
+## 00. Son durum (12 Kasım 2026, PR #54'e kadar) — önce bunu oku
 
 Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları günceller. Bir maddenin "açık" görünüp burada yapıldı
 denmesi, burada yazanın geçerli olduğu anlamına gelir.
@@ -14,6 +14,22 @@ başka kayda yazımda kilit (YC-03, PR #29), savaş testlerinin kalan boşluklar
 (PR #39), testlerde komşu seviyesinin geri konması (PR #40). Sonra: devir notu (PR #41), bulutta Ruffle ile oyun sınama düzeneği ve
 sonuçları (PR #42, #43; `turkce/araclar/emulator/`, sonuçlar `DENENECEKLER.md`), savaşta saldırı enerjisinin sunucuda
 da düşmesi (PR #44: önceden yalnızca istemcide düşüyor, F5 geri veriyordu; emülatörde bulundu).
+
+**PR #45–#54 (12 Kasım 2026):**
+- Emülatör: bina yerleştir + F5 (PR #45). Satılan binanın F5'ten sonra geri gelmesi düzeldi: satışta nesne kimlik ve
+  konumla birlikte eşleşiyor (PR #46, emülatörde bulundu).
+- Kontrat kilidi listeye bir kez giriyor (PR #47). Dünya Oyunları erken kapanmıyor; CI özet adımı sabitlendi (PR #48).
+- "Yalnızca istemcide değişen kaynak" taraması: nakitli araştırma/kontrat (PR #49), Hayatta Kalma "devam" nakdi (PR #52)
+  artık sunucuda da düşüyor. Kara Borsa takası, PvP müttefik canlandırma (PR #51), savaş kaybını geri alma ve birim
+  diriltme (PR #53) de yazıldı ama bugün oyunda kapalı (sunucunun göndermediği deneylere bağlı). Kaçış fidyesi
+  bilerek düzeltilmedi: tutarı istemcinin rastgele sayısından geliyor, sunucuda doğrulanamıyor.
+- Kurulum: tek `empires-setup.exe` Türkçe yamayı kurup açıyor; kapalı özellikler `RaiseTheEmpires.ini [Features]`
+  ile açılıyor (PR #50).
+- Depo ve sürüm düzeni (PR #54): kökte yalnızca `empires-server.py`; diğer sunucu modülleri `sunucu/` altında.
+  Releases sayfasında tek sürüm: her `main` birleşmesinde `vYYYY.AA.GG.N` yayınlanıyor, eskiler siliniyor. İlk sürüm
+  `v2026.11.12.14` yayınlandı ve doğrulandı (tek sürüm, tek etiket, `empires-setup.exe` ekli).
+- Kullanıcıda denenecek: kayıt yedeği (`TurkceOyun\yedekle.py`), sonra yeni sürümle kurulum/güncelleme; Windows'ta
+  kurulum ve saate bağlı özellikler (fabrika süresi, Meclis saldırısı bitişi, Dünya Oyunları) bulutta denenemedi.
 
 **Emülatör (bulutta, 85. seviye kayıt):** giriş, Kuzgun Saldırısı, Mahalle (ev ekle, hasat, 2. blok), depo (koy, çıkar),
 savunma kulesi, fabrika penceresi, Elçilik kalkanı, savaş ve müttefik, birim/bina/arazi alıp F5 geçti; 15 dk açık

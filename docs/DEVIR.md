@@ -1,6 +1,6 @@
 # Devir: son durum ve sıradaki işler
 
-## 00. Son durum (11 Kasım 2026, PR #31'e kadar) — önce bunu oku
+## 00. Son durum (12 Kasım 2026, PR #40'a kadar) — önce bunu oku
 
 Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları günceller. Bir maddenin "açık" görünüp burada yapıldı
 denmesi, burada yazanın geçerli olduğu anlamına gelir.
@@ -9,9 +9,11 @@ denmesi, burada yazanın geçerli olduğu anlamına gelir.
 işgale karşı mürettebat alımı (PR #23), pazara birim koyma (PR #24), üretim süresini kısaltan araştırmalar (PR #18),
 belgeler (PR #25), geçiş yedeği ve dosya yazımları (PR #26), kayıt silme ve geri getirme (PR #27), belge (PR #28),
 başka kayda yazımda kilit (YC-03, PR #29), savaş testlerinin kalan boşlukları (SAV-08, PR #30), komando bonusu ve
-Ödül Merkezi soğuması (PR #31).
+Ödül Merkezi soğuması (PR #31), seferlerin açıklama çevirisi (PR #33), Dünya Oyunları (PR #34), Savunma Kulesi
+(PR #35), Birim Fabrikası (PR #36), dünya işlemlerinin parametre listesi (PR #37), Mahalle (PR #38), birim depoları
+(PR #39), testlerde komşu seviyesinin geri konması (PR #40). Aşağıdaki "Yeni" bölümlerinin hepsi artık `main`'de.
 
-**Yeni, dalda (`dunya-oyunlari`), henüz birleşmedi: Dünya Oyunları, varsayılan kapalı.** `world_games.py`,
+**Birleşti: Dünya Oyunları, varsayılan kapalı.** `world_games.py`,
 `--worldgames` ile açılır (`python empires-server.py --worldgames`); bayrak kapalıyken kayıtlar değişmez (testle
 sabit). Açıkken, 15. seviyeden bir oyuncu girince: deney `empire_battlegames_master`=3 verilir, adaya stadyum (WGS1)
 konur (suyun üstüne, istemci kendisi koymuyor), girişteki cevaba `DATE_RANGE_OVERRIDES` ile oyuncuya özel 19 günlük tarih
@@ -33,7 +35,7 @@ Oyunda denenecekler (hiçbiri denenmedi):
 - Gün değişimi yalnızca girişte olur: gece yarısından sonra yeni günün görevi için sayfayı yenile.
 - Kupanın kuralı (en az bir madalya kazanma) istemcide görünmüyor, tahmin; 5'ten az artan madalyalar envanterde kalır.
 
-**Yeni, dalda (`le-fabrika2`), henüz birleşmedi: Sınırlı Sürüm Birim Fabrikası, varsayılan kapalı.** `le_factory.py`,
+**Birleşti: Sınırlı Sürüm Birim Fabrikası, varsayılan kapalı.** `le_factory.py`,
 `--lefactory` ile açılır; bayrak kapalıyken kayıtlar değişmez (testle sabit). Açıkken girişte deney
 `empire_le_factory`=3 verilir (LEF1 mağazada görünür) ve oyuncuya `lufCodes` / `lufZRTData` / `lufEndDate` /
 `lufCodesLevelUnlocked` gönderilir. **Haftalık liste Zynga'nın asıl verisi DEĞİL, bizim kuralımızdır** (asıl liste
@@ -51,7 +53,7 @@ içinde ileri iter, yeni hafta sıfırlar. `unlockLevelGate` birimin nakit bedel
 - Oyunda denenecekler (hiçbiri denenmedi): LEF1 mağazada çıkıyor mu (Store, deney 3), satın alıp yerleştirince
   `LEFactoryUnitSelector.swf` açılıyor mu, 4 birim ve parça sayıları görünüyor mu, saat bitişe doğru sayıyor mu,
   "uzat" düğmesi 20 nakit alıp saati 1 gün uzatıyor mu, parçaları mağazadan alıp birim yapılıyor mu.
-**Yeni, dalda (`savunma-kulesi`), henüz birleşmedi: Savunma Kulesi, varsayılan kapalı.** `defense_tower.py`,
+**Birleşti: Savunma Kulesi, varsayılan kapalı.** `defense_tower.py`,
 `--defensetower` ile açılır; bayrak kapalıyken giriş cevabı ve kayıt değişmez (testle sabit).
 - Kule 1 (DT1) ve Kule 2 (DT2) satılmaz; görev ödülüdür: Q130D (10. seviye, deney `empire_defense_tower_feature`=2)
   ve Q130E (25. seviye, `empire_defense_tower_2_feature`=2). Sunucu girişte iki deneyi verir ve bu iki görevi kendisi
@@ -73,7 +75,7 @@ içinde ileri iter, yeni hafta sıfırlar. `unlockLevelGate` birimin nakit bedel
 - Oyunda denenecek: Kule 1 görevi geldi mi, kule yapılıp (parçalar) tıklayınca pencere doğru açılıyor mu, B48 kullanınca
   süre ve sayaç F5'ten sonra aynı mı.
 
-**Yeni, dalda (`mahalle`), henüz birleşmedi: Mahalle (Neighborhood), varsayılan kapalı.** `neighborhood.py`,
+**Birleşti: Mahalle (Neighborhood), varsayılan kapalı.** `neighborhood.py`,
 `--neighborhood` ile açılır; bayrak kapalıyken giriş cevabı ve kayıt değişmez, dört adım genel yoldan geçer (testle sabit).
 Her iddia istemci bayt kodundan: ayrıntı `neighborhood.py` başındaki açıklamada.
 - Bina BB24 (75000 altın, 18. seviye, deney `empire_neighborhood_master`=3). Giriş deneyi verir; 18. seviyede QNBHD0
@@ -102,7 +104,7 @@ Her iddia istemci bayt kodundan: ayrıntı `neighborhood.py` başındaki açıkl
   F5'ten sonra evler ve nüfus aynı mı. Çıkışta enerji/altın aynı mı.
 - Bu iş sırasında bulunan parametre hatası (`defense_tower`, `world_games`, `le_factory`, `mayhem` üçüncü
   parametreyi nesne sanıyordu) PR #37 ile düzeltildi (`first_param`).
-**Yeni, dalda (`depolar`), henüz birleşmedi: Birim depoları (hava WHS1, deniz WHN1, kara WHA1), varsayılan kapalı.**
+**Birleşti: Birim depoları (hava WHS1, deniz WHN1, kara WHA1), varsayılan kapalı.**
 `warehouses.py`, `--warehouses` ile açılır; bayrak kapalıyken giriş, `setState` ve `add` / `placeFromWarehouse` adımları
 değişmez (testle sabit). Her kanıt `warehouses.py` başındaki açıklamada (sınıf.metot + bayt kodu konumu) yazılı.
 - Girişte üç deney (`empire_depot_{air,navy,army}_master`=3) verilir (depolar mağazada görünür: 23. seviye, 50000 altın,
@@ -142,12 +144,14 @@ değişmez (testle sabit). Her kanıt `warehouses.py` başındaki açıklamada (
 
 **Gerçekten açık kalanlar:**
 - Kullanıcının bilgisayarında (bulutta yapılamaz): kaydı yedekle (`TurkceOyun\yedekle.py`), kurulumu son `main`'e
-  güncelle, oyunda dene (yol bedeli, kalkan, ziyaretçi hızlandırması, pazar, `--mayhem` ile Kuzgun Saldırısı, etkinlikler),
+  güncelle, oyunda dene (yol bedeli, kalkan, ziyaretçi hızlandırması, pazar, etkinlikler ve bayraklı özellikler:
+  `--mayhem`, `--worldgames`, `--lefactory`, `--defensetower`, `--neighborhood`, `--warehouses`; her birinin
+  denenecekleri yukarıda kendi bölümünde),
   Natlies'e söz verilen kurulum paketi denemesi (`tur3/inceleme/OZET.md`).
 - Yapıldı: CEK-07 (silme yalnızca onaylı POST, silinen kayıt kayıt düzenleyiciden geri getiriliyor; PR #27), CEK-12
   (bot/etkinlik/mini seri dosyaları çağrı başarılı olunca yazılıyor; PR #26), CEK-15 (geçiş yedeği kayıt değişmeden
   önce; PR #26).
-- Açık kod işi kalmadı (539 test, normal ve ters sırada geçiyor). YC-02'nin kalanı bilerek değiştirilmedi: kayıt yazılamazsa
+- Açık kod işi kalmadı (682 test, normal, ters ve karışık sırada geçiyor). YC-02'nin kalanı bilerek değiştirilmedi: kayıt yazılamazsa
   istemci paketi yeniden gönderiyor (`TransactionManager.onAmfBatchFault`), AMF hata zarfı bunu bozardı.
 - Doğrulandı, değişiklik gerekmedi: Titan Laboratuvarı'nda kazanınca 3 parça istemcide yalnızca yerel ekleniyor
   (`BattleMechlab.showWonPopup`), sunucu da bir kez ekliyor.

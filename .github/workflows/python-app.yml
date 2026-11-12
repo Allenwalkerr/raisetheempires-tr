@@ -273,40 +273,58 @@ jobs:
           name: binary_windows_installer
           path: setup
 
-      - name: Release notes
+      - name: Only the newest main is released
+        id: newest
         run: |
-          # what changed since the release that is out now (none yet: the last merges)
-          PREV_TAG=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
-          PREV=""
-          if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "$TAG" ]; then
-            git fetch -q --tags origin
-            PREV=$(git rev-list -n 1 "$PREV_TAG" 2>/dev/null || true)
+          set -euo pipefail
+          # runs can finish out of order: an older commit's run must not replace the release of a newer one
+          HEAD_NOW=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$HEAD_NOW" = "$GITHUB_SHA" ]; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main is at $HEAD_NOW now, not $GITHUB_SHA: its own run makes the release"
+            echo "yes=false" >> "$GITHUB_OUTPUT"
           fi
-          python3 build-tools/surum_notlari.py "$SURUM" "$PREV" > notes.md
-          cat notes.md
 
       - name: Publish the release
+        if: steps.newest.outputs.yes == 'true'
         run: |
-          # a rerun of the same commit replaces its own release
-          gh release delete "$TAG" --cleanup-tag -y 2>/dev/null || true
-          gh release create "$TAG" ./setup/empires-setup.exe \
-            --title "Raise the Empires Türkçe $SURUM" \
-            --notes-file notes.md \
-            --target "$GITHUB_SHA" \
-            --latest
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # a rerun of the same commit: only the installer is replaced, the release and its notes stay
+            gh release upload "$TAG" ./setup/empires-setup.exe --clobber
+          else
+            # what changed since the release that is out now (none yet: the last merges)
+            PREV_TAG=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
+            PREV=""
+            if [ -n "$PREV_TAG" ]; then
+              git fetch -q --tags origin
+              PREV=$(git rev-list -n 1 "$PREV_TAG" 2>/dev/null || true)
+            fi
+            python3 build-tools/surum_notlari.py "$SURUM" "$PREV" > notes.md
+            cat notes.md
+            gh release create "$TAG" ./setup/empires-setup.exe \
+              --title "Raise the Empires Türkçe $SURUM" \
+              --notes-file notes.md \
+              --target "$GITHUB_SHA" \
+              --latest
+          fi
 
       - name: Remove the older releases
+        if: steps.newest.outputs.yes == 'true'
         run: |
+          set -euo pipefail
           # only the new release stays: the older ones, the drafts of the old workflow (nightly, preview-*) and
-          # their tags
-          gh api --paginate "repos/$GH_REPO/releases" -q '.[] | select(.tag_name != env.TAG) | .id' |
-            while read -r id; do
-              gh api -X DELETE "repos/$GH_REPO/releases/$id"
-            done
+          # their tags. The list is read whole before anything is deleted (deleting while paging skips releases)
+          gh release view "$TAG" >/dev/null
+          IDS=$(gh api --paginate "repos/$GH_REPO/releases" -q '.[] | select(.tag_name != env.TAG) | .id')
+          for id in $IDS; do
+            gh api -X DELETE "repos/$GH_REPO/releases/$id"
+          done
           git fetch -q --tags origin
           for tag in $(git tag -l 'nightly' 'preview-*' 'v*'); do
             if [ "$tag" != "$TAG" ]; then
-              gh api -X DELETE "repos/$GH_REPO/git/refs/tags/$tag" || true
+              gh api -X DELETE "repos/$GH_REPO/git/refs/tags/$tag" >/dev/null 2>&1 || true
             fi
           done
           gh release list

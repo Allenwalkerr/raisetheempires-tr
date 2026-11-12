@@ -46,6 +46,19 @@ def commando_damage_bonus(unit):
     return 0
 
 
+def pay_attack_energy(attacker, target):
+    """BattleHost.state_ChooseEnemyTarget: a player attack takes the target's UnitItem.attackCost (attribute
+    unit.@attackcost, 1 when there is none: no unit of the game data has one) from player.energy, on the client only;
+    a reload gave it back. Not modelled, so left alone: an attacker with unit.@attackType "1" (ATTACK_COST_MANA, the PT
+    mega units) may pay mana instead (UnitItem.getEfficiency, not verified). Never on here: ammo (experiment
+    empire_ammo_master_v2, never sent) and no energy (Fleet.NO_ENERGY with the COMBAT_NO_ENERGY range off)."""
+    if (attacker.get("unit") or {}).get("-attackType") == "1":
+        return
+    cost = int((target.get("unit") or {}).get("-attackcost") or 1)
+    player = session['user_object']["userInfo"]["player"]
+    player["energy"] = max(0, player["energy"] - cost)
+
+
 def battle_complete_response(params):
     friendlies, friendly_strengths, baddies, baddie_strengths, active_consumables = init_battle(params)
     meta = {"newPVE": 0}
@@ -53,6 +66,8 @@ def battle_complete_response(params):
     if 'id' in params:
         [player_unit_id, enemy_unit_id] = params['id']  #player turn
         player_turn = True
+        if enemy_unit_id is not None and player_unit_id is not None:
+            pay_attack_energy(friendlies[player_unit_id], baddies[enemy_unit_id])
     else:
         player_turn = False
         enemy_unit_id, _, player_unit_id = ai_best_attack(friendlies, friendly_strengths, baddies, baddie_strengths, active_consumables)

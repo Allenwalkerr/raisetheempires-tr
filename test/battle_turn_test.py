@@ -1396,3 +1396,36 @@ def test_the_commando_bonus_needs_an_active_yard_an_army_unit_and_the_players_hi
         fixed_rolls(monkeypatch, 0.5)
         r = battle_engine.battle_complete_response(dict(PARAMS))["data"]
         assert r["ps"] == 100 - client_damage("U01", "U05", 100, 0.5, ai=True)
+
+
+def test_a_player_attack_costs_the_energy_the_client_takes(monkeypatch):
+    """BattleHost.state_ChooseEnemyTarget takes the target's UnitItem.attackCost (attribute unit.@attackcost, 1 when
+    missing; no unit of the game data has one) from player.energy on the client only; the AI turn costs nothing. A
+    reload used to give the energy back. A mana attacker (unit.@attackType 1, the PT mega units) is left alone."""
+    with app.test_request_context():
+        user = setup(monkeypatch, ["U05"], ["U01"])
+        monkeypatch.setattr(battle_engine, "doBattleRewards", lambda *a, **k: None)  # hit rewards can pay energy
+        assert "-attackcost" not in item("U01")["unit"] and "-attackType" not in item("U05")["unit"]
+        player = user["userInfo"]["player"]
+        player["lastEnergyCheck"] = time.time()  # no refill by time during the test (replenish_energy)
+        energy = player["energy"]
+        battle_engine.battle_complete_response(dict(PARAMS, id=[0, 0]))
+        assert player["energy"] == energy - 1
+        battle_engine.battle_complete_response(dict(PARAMS))
+        assert player["energy"] == energy - 1
+        player["energy"] = 0
+        battle_engine.battle_complete_response(dict(PARAMS, id=[0, 0]))
+        assert player["energy"] == 0
+
+
+def test_a_mana_attacker_pays_no_energy(monkeypatch):
+    """UnitItem.attackCostType: unit.@attackType "1" is ATTACK_COST_MANA (PT01 has it); the server leaves the energy."""
+    with app.test_request_context():
+        assert item("PT01")["unit"]["-attackType"] == "1"
+        user = setup(monkeypatch, ["PT01"], ["U01"])
+        monkeypatch.setattr(battle_engine, "doBattleRewards", lambda *a, **k: None)
+        player = user["userInfo"]["player"]
+        player["lastEnergyCheck"] = time.time()
+        energy = player["energy"]
+        battle_engine.battle_complete_response(dict(PARAMS, id=[0, 0]))
+        assert player["energy"] == energy

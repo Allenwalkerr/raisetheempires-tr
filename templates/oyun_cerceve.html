@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+{#- The page around the game, shared by home.html (Flash), nodebug.html (Flash, no debug) and ruffle.html (Ruffle).
+    Pictures: only the game's own (sunucu/oyun_sayfasi.py); no picture is drawn for the page.
+    The Flash client calls getUserInfo, getFriendData, getAppFriendIds and onGameLoaded (ExternalInterface), and
+    js/empires.js and js/flash.js write into loading_message, inner_progress_bar, flash_enabler and loading_game:
+    keep these names. The CSS stays within what Chromium 82 (the installer's Flash browser) supports. -#}
+<html lang="tr">
+<head>
+	<meta charset="utf-8"/>
+	<title id="pageTitle">{{ baslik.ad }} · Empires &amp; Allies</title>
+	{#- no page icon: img/icon.png is not one of the game's own files -#}
+	<link rel="stylesheet" href="css/tooltiplink.css"/>
+	<link rel="stylesheet" href="css/oyun.css"/>
+	{% block betikler %}{% endblock %}
+	<script src="js/flash.js"></script>
+	<script src="js/session.js"></script>
+	<script src="js/empires.js"></script>
+	<script src="js/oyun.js"></script>
+	<script>
+		function getUserInfo() {
+			console.log("getUserInfo called");
+			inner_getUserInfo();
+			return {
+				'zid': {{ zid | default(-1000) }},
+				'uid': {{ zid | default(-1000) }},
+				'first_name': {{ worldname | tojson }},
+				'name': {{ worldname | tojson }},
+				"sex": 'F',
+				'pic_square': '{{ picture }}'
+			};
+		}
+
+		function getFriendData() {
+			console.log("getFriendData called");
+			inner_getFriendData();
+			return {{ allies | safe | default([]) }};
+		}
+
+		function getAppFriendIds() {
+			console.log("getAppFriendIds called");
+			inner_getAppFriendIds();
+			return {{ app_friends | safe | default([]) }};
+		}
+
+		function onGameLoaded(seen, popp, canvas) {
+			console.log("Game is loaded " + seen + ", " + popp + ", " + canvas)
+			inner_onGameLoaded();
+			return;
+		}
+	</script>
+</head>
+<body>
+	<!-- The world around the game: the game's own ocean, islands, clouds and advisers (templates/img/oyun,
+	     taken out of the game's SWFs as they are: kaynaklar.json) -->
+	<div class="dunya-sahnesi" aria-hidden="true">
+		<img class="bulut bulut-1" src="img/oyun/bulut1.png" alt="">
+		<img class="bulut bulut-2" src="img/oyun/bulut2.png" alt="">
+		<img class="bulut bulut-3" src="img/oyun/bulut3.png" alt="">
+		<img class="ada ada-sol-ust" src="img/oyun/ada-orman.png" alt="">
+		<img class="ada ada-sol-alt" src="img/oyun/ada-kayalik.png" alt="">
+		<img class="ada ada-sag-ust" src="img/oyun/ada-kar.png" alt="">
+		<img class="ada ada-sag-alt" src="img/oyun/ada-lav.png" alt="">
+		<img class="karakter cavus" src="img/oyun/cavus.png" alt="">
+		<img class="karakter komando" src="img/oyun/komando.png" alt="">
+	</div>
+	<header class="baslik">
+		<div class="oyuncu">
+			<div class="seviye" title="Seviye">Sv. <b id="baslik-seviye">{{ baslik.seviye }}</b></div>
+			<div class="oyuncu-metin">
+				<div class="imparatorluk" id="baslik-ad">{{ baslik.ad }}</div>
+				<div class="xp" title="{% if baslik.xp.son %}Sonraki seviyeye {{ baslik.xp.son - baslik.xp.simdi }} XP{% else %}Son seviye{% endif %}">
+					<div class="xp-dolum" style="width: {{ baslik.xp.oran }}%"></div>
+					<span class="xp-yazi" id="baslik-xp">{{ baslik.xp.simdi }}{% if baslik.xp.son %} / {{ baslik.xp.son }}{% endif %} XP</span>
+				</div>
+			</div>
+		</div>
+		<nav class="dugmeler" aria-label="Oyun bağlantıları">
+			<button class="dugme" id="tam-ekran" type="button" onclick="tamEkran()">Tam ekran</button>
+			<a class="dugme" href="/friends.html">Komşularım</a>
+			<a class="dugme" href="/gazillionaire" title="10.000 İmparatorluk Puanı ekler">Puan al</a>
+			<a class="dugme" href="save-editor">Kaydı düzenle</a>
+			<a class="dugme" href="https://empiresandallies.fandom.com/wiki/Empires_%26_Allies_Wiki/Main_2" target="_blank" rel="noopener">Yardım</a>
+			{% if diger_kayitlar %}<select class="dugme" id="kayit-sec" aria-label="Başka imparatorluğa geç" onchange="if (this.value) changeSession(this.value)">
+				<option value="">Başka imparatorluk...</option>
+				{% for k in diger_kayitlar %}<option value="{{ k.session_id }}">{{ k.world_name }} (sv. {{ k.level }})</option>
+				{% endfor %}
+			</select>{% endif %}
+			<button class="dugme" type="button" onclick="newPlayer()">Yeni imparatorluk</button>
+			<form action="wipe_session" method="post" class="satir-ici" onsubmit="return confirm('Bu imparatorluk silinsin mi? Yedeği tutulur; kayıt düzenleyiciden geri getirilebilir.')">
+				<button class="dugme" type="submit">Kaydı sil</button>
+			</form>
+			<button class="dugme cikis" type="button" onclick="logout()">Çıkış</button>
+		</nav>
+	</header>
+	<main class="yerlesim">
+		<div class="cerceve">
+			<div class="oyun-kutusu" id="oyun-kutusu">
+				<div id="game_object" class="oyun-nesnesi">
+					{% block oyun %}{% endblock %}
+				</div>
+				<!-- Loading screen, on top of the game until the client calls onGameLoaded -->
+				<div id="loading_game" class="yukleme"{% block yukleme_gizli %}{% endblock %}>
+					<div class="yukleme-resmi" style="background-image: url('{{ motd | safe }}')"></div>
+					<img class="yukleme-sancak" src="img/oyun/sancak.png" alt="">
+					<div class="yukleme-alt">
+						<p id="loading_message" class="yukleme-mesaji">Flash aranıyor...</p>
+						<div id="progress_bar" class="cubuk"><div id="inner_progress_bar" class="cubuk-dolum"></div></div>
+					</div>
+					<div id="flash_enabler" class="flash-acici">{% block flash_acici %}{% endblock %}</div>
+				</div>
+				{% block yukleme_betigi %}{% endblock %}
+			</div>
+		</div>
+	</main>
+	{% block alt %}{% endblock %}
+	<footer class="alt-bilgi">
+		Raise the Empires Türkçe {{ version | default("") }} · {% block sayfa_baglantisi %}{% endblock %}
+	</footer>
+</body>
+</html>

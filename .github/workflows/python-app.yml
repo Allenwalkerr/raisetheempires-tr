@@ -24,7 +24,8 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install flake8 pytest pytest-cov
+        # pillow: test/oyun_sayfasi_test.py takes the page's pictures out of the game's SWFs again to compare
+        pip install flake8 pytest pytest-cov pillow
         if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
     - name: Set PYTHONPATH

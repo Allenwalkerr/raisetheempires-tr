@@ -47,11 +47,11 @@ Başlatılan program `empires-server.py` depo kökündedir; diğer modüller `su
 | Klasör | İçinde ne var |
 |---|---|
 | `assets/` | İstemci SWF'leri ve oyun verisi. En önemlisi `assets/29oct2012/gameSettings_with_fixes.xml`: birimler, eşyalar, görevler, savaş ayarları. `sol_assets_*`: oyuncuların Flash önbelleğinden toplanmış eski asset'ler. |
-| `templates/` | Oyun sayfası, kayıt düzenleyici, giriş sayfası, JS (`templates/js/session.js` oturum çerezini yazar). |
+| `templates/` | Oyun sayfası, kayıt düzenleyici, giriş sayfası, JS (`templates/js/session.js` oturum çerezini yazar). Oyun sayfalarının (`home.html` Flash, `nodebug.html`, `ruffle.html`) ortak çerçevesi `oyun_cerceve.html` + `css/oyun.css`: oyunun okyanusu, adaları, bulutları, danışmanları; başlıkta seviye ve XP (`sunucu/oyun_sayfasi.py`). Yalnızca oyunun kendi resimleri: `img/oyun/*.png` oyunun SWF'lerinden olduğu gibi çıkarıldı (`img/oyun/kaynaklar.json`, `turkce/araclar/swf_resimleri.py`); test `test/oyun_sayfasi_test.py` her resmi yeniden çıkarıp karşılaştırır. |
 | `mods/` | Modlar. `mods/gameRevision_107829_settings` kapalı kalmalı: mini ve mega serileri siler. |
 | `turkce/` | Türkçe sürüm: `turkce/mod/turkce` (çeviri modu), `turkce/araclar` (araçlar), `turkce/baslatici`, `turkce/kur.py`. |
 | `turkce/araclar/emulator/` | Bulutta oyunu Ruffle ile açıp sınama: `sunucu_emu.py`, `oyun_ac.js`, `kayit_kur.py`, `dayaniklilik.js`; sonuçlar `DENENECEKLER.md`. |
-| `turkce/araclar/` | `abc.py` (istemcinin AVM2 bayt kodunu söker), `ceviri.py` (çeviri çıkar/kontrol/üret), `sozluk.json`, yazı tipi yamaları, `pvp_yenilgi.py` (eksik PvP yenilgi penceresini üretir). |
+| `turkce/araclar/` | `swf_resimleri.py` (SWF içindeki resimleri listeler/çıkarır), `abc.py` (istemcinin AVM2 bayt kodunu söker), `ceviri.py` (çeviri çıkar/kontrol/üret), `sozluk.json`, yazı tipi yamaları, `pvp_yenilgi.py` (eksik PvP yenilgi penceresini üretir). |
 | `test/` | Testler (pytest). Ayrıntı aşağıda. |
 | `docs/` | Bu belgeler ve denetim raporları. |
 | `build-tools/`, `redist/`, `.github/` | Windows kurulum paketi ve GitHub CI (Linux, Python 3.14). `build-tools/empires_inno_setup.iss` tek kurulum dosyasını (`empires-setup.exe`) yapar; Türkçe yamayı (`turkce/mod/turkce`) da kurup açar. CI her dalda testleri çalıştırıp kurulum dosyasını derler; yalnızca `main` birleşmesinde tek bir sürüm yayınlar (`vYYYY.AA.GG.N`, örneğin `v2026.11.12.1`: günün N'inci birleşmesi) ve eski sürümleri siler. Sürüm notlarını `build-tools/surum_notlari.py` birleşen PR başlıklarından yazar. |

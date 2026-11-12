@@ -86,6 +86,7 @@ from state_machine import *
 from logger import socketio, report_tutorial_step, report_world_log, report_other_log
 import copy
 import random
+from oyun_sayfasi import oyunun_resmi_mi, xp_araligi
 
 try:
     from flask_compress import Compress
@@ -255,7 +256,8 @@ def home():
                            worldname=session['user_object']["userInfo"]["worldName"] if 'user_object' in session else "Emperor",
                            picture=get_avatar_pic(),
                            dropdown_items=get_sessions_dropdown_info(saves),
-                           motd=get_motd()
+                           motd=get_motd(),
+                           **game_page_header(saves)
                            )
 
 @app.route("/ruffle.html")
@@ -272,7 +274,8 @@ def ruffle():
                            worldname=session['user_object']["userInfo"]["worldName"] if 'user_object' in session else "Emperor",
                            picture=get_avatar_pic(),
                            dropdown_items=get_sessions_dropdown_info(saves),
-                           motd=get_motd()
+                           motd=get_motd(),
+                           **game_page_header(saves)
                            )
 
 def script_json(value):
@@ -314,7 +317,8 @@ def no_debug():
                            worldname=session['user_object']["userInfo"]["worldName"] if 'user_object' in session else "Emperor",
                            picture=get_avatar_pic(),
                            dropdown_items=get_sessions_dropdown_info(saves),
-                           motd=get_motd()
+                           motd=get_motd(),
+                           **game_page_header(saves)
                            )
 
 
@@ -879,8 +883,23 @@ def get_avatar_pic():
     return avatar_pic
 
 def get_motd():
-    motd = "img/motds/" + random.choice(get_avail_motds())
+    # only the pictures that are the game's own files (oyun_sayfasi.oyunun_resmi_mi); all of them if none is found (no assets/)
+    motds = [m for m in get_avail_motds() if oyunun_resmi_mi(os.path.join(app_base_path, "templates", "img", "motds", m))]
+    motd = "img/motds/" + random.choice(motds or get_avail_motds())
     return motd
+
+
+def game_page_header(saves):
+    """The game page's header (templates/oyun_cerceve.html): the empire's name, level and XP bar, and the other
+    empires to switch to. A new player has no save yet (validate_save allows it; the client starts one): level 1."""
+    user_info = session['user_object']["userInfo"] if 'user_object' in session else None
+    player = user_info["player"] if user_info else {"level": 1, "xp": 0}
+    zid = int(get_zid())
+    return {
+        "baslik": {"ad": user_info["worldName"] if user_info else "Yeni imparatorluk", "seviye": player["level"],
+                   "xp": xp_araligi(player["level"], player["xp"])},
+        "diger_kayitlar": [k for k in get_sessions_dropdown_info(saves) if k["uid"] != zid],
+    }
 
 @app.route("/changelog.txt")
 def change_log():

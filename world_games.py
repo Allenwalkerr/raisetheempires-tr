@@ -119,6 +119,15 @@ def _end(start):
     return start + datetime.timedelta(days=RUN_DAYS)
 
 
+def _over(user):
+    """Whether the games have ended by the server's date, give or take a day of the client's clock. The client sends
+    TGiftBuilding when its own date check (ZGameTimeUtil.getDateStatus on GlobalEngine.getTimer) says the range has
+    run out; a client whose clock is off (Ruffle starts serverTime at 0) sent it on the first day and the server ended
+    the games for good. Refused here, the games end at the next login after the end date (update_world_games)."""
+    start = _state(user).get("start")
+    return bool(start) and _today() >= _end(datetime.date.fromisoformat(start)) - datetime.timedelta(days=1)
+
+
 def _stadiums(world):
     name = lookup_item_by_code(STADIUM)["-name"]
     return [o for o in world.get("objects", []) if o.get("itemName") == name]
@@ -225,7 +234,7 @@ def action_response(step, object_id, params, meta):
         if reward_popup_available():
             data["item"] = {code: 1}
         print("World Games exchange", code)
-    elif code == BOWL and not (_player(user).get("worldGames") or {}).get("done"):
+    elif code == BOWL and not (_player(user).get("worldGames") or {}).get("done") and _over(user):
         data["item"] = {BOWL: end_games(user, True)}
     else:
         print("Ignoring GiftBuilding", code)

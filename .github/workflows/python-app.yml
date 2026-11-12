@@ -62,7 +62,10 @@ jobs:
 
     - name: Surface failing tests
       if: always()
-      uses: pmeier/pytest-results-action@main
+      # only shows the results: a failing test already fails the "Test with pytest" step. Pinned to a commit (it was
+      # @main) and allowed to fail: it crashed once parsing test-results.xml (RangeError) with every test green
+      continue-on-error: true
+      uses: pmeier/pytest-results-action@26894ffc9555e4c5886a50c332c4989158a99ed4  # main on 2026-11-12
       with:
         # A list of JUnit XML files, directories containing the former, and wildcard
         # patterns to process.

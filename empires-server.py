@@ -49,7 +49,9 @@ import pyamf
 
 import client_patches
 import event_buildings
+import black_market
 import pvp_immunity
+import revive_allies
 import titan_lab
 import treasure_vault
 import slot_machine
@@ -1189,7 +1191,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'WorldService.beginQuestBattle':
         resps.append(dummy_response())
     elif reqq.functionName == 'BlackMarketHelperService.tradeForPart':
-        resps.append(dummy_response())
+        resps.append(black_market.trade_response(reqq.params))
     elif reqq.functionName == 'UserService.bookmarksDailySpin':
         resps.append(dummy_response())
     elif reqq.functionName == 'UserService.buyBack':
@@ -1377,7 +1379,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'PVPService.retrieveNeighborRepelChallenge':
         resps.append(neighbor_repel_challenge_response(reqq.params))
     elif reqq.functionName == 'PVPService.reviveAllies':
-        resps.append(dummy_response())
+        resps.append(revive_allies.revive_response(reqq.params))
     elif reqq.functionName == 'WorldService.reviveUnits':
         resps.append(dummy_response())
     elif reqq.functionName == 'WorldService.moveRoad':

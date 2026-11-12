@@ -1195,3 +1195,27 @@ def test_unlocking_a_contract_charges_the_clients_price_and_lists_it_once(server
     assert after["cash"] == 500 - 2 * cost
     assert after["inventory"]["items"].get("U05") == 2
     assert after["unlockedContracts"] == ["U05"]
+
+
+@pytest.mark.parametrize("building, contract", [("Z22", "XR01"), ("R02", "Q22"), ("R02", "Q01")])
+def test_starting_a_contract_pays_cash_only_when_the_item_costs_only_cash(server, building, contract):
+    """DialogState.buy / ResearchDialogState.onUpgradeSelected: Player.buyItem(item, useCash) with useCash =
+    GameItem.usesCashOnly (cash and every resource cost 0), then TSetState {referenceItem}; the client pays locally.
+    XR01 Shields01 (cash 15) and Q22 oil1_EP (coins 0, cash 6) cost cash; Q01 oil1 (coins 100) costs coins."""
+    cost = {k: int(v) for k, v in ITEMS[contract].find("cost").attrib.items()}
+    cash_only = cost.get("cash", 0) > 0 and not any(v for k, v in cost.items() if k != "cash")
+    assert cash_only == (contract != "Q01")
+    object_id = 990501
+    client, sid, _ = player_save(server, lambda user_object: (
+        user_object["userInfo"]["player"].update(cash=500),
+        world_objects(user_object).append({"id": object_id, "itemName": ITEMS[building].get("name"),
+                                           "position": "52,52,0", "referenceItem": None, "state": "8"})))
+    before = stored(server, sid)
+
+    batch(client, ("WorldService.performAction",
+                   ["setState", {"id": object_id, "position": "52,52,0", "itemName": ITEMS[building].get("name")},
+                    [{"referenceItem": contract}]]))
+
+    after = stored(server, sid)
+    assert player(after)["cash"] == 500 - (cost["cash"] if cash_only else 0)
+    assert resources(after)["coins"] == resources(before)["coins"] - (0 if cash_only else cost.get("coins", 0))

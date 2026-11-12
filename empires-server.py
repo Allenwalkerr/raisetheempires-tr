@@ -2226,7 +2226,14 @@ def perform_world_response(params):
                 session['user_object']["userInfo"]["player"]["inventory"]["items"]["VTK"] -= int(ref_item["masteryTokenCost"])
             else:
                 costs = ref_item.get("cost") or {}
-                do_costs({k: v for k, v in costs.items() if k != "-cash"})
+                # DialogState.buy: Player.buyItem(item, useCash = GameItem.usesCashOnly) -- cash when the item costs
+                # cash and no resource (research upgrades XR/XS/TS, the _EP contracts), else its resources. The
+                # client pays it locally only; without this the cash came back after a reload.
+                amount = lambda v: float(str(v or 0).split("|")[0] or 0)  # do_costs reads "a|b" as a
+                if amount(costs.get("-cash")) and not any(amount(v) for k, v in costs.items() if k != "-cash"):
+                    do_costs({"-cash": costs["-cash"]})
+                else:
+                    do_costs({k: v for k, v in costs.items() if k != "-cash"})
         lookup_object(id)["referenceItem"] = reference_item
         event_buildings.after_state_change(lookup_object(id), meta)
 

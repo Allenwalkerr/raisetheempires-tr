@@ -193,6 +193,7 @@ def battle_complete_response(params):
 
     process_consumable_end_turn(active_consumables, baddie_strengths, friendly_strengths, player_turn, baddies,
                                 friendlies)
+    note_deaths(friendlies, friendly_strengths, baddie_strengths)
     handle_win(baddie_strengths, meta, params, friendlies, friendly_strengths)
     handle_loss(friendly_strengths)
 
@@ -269,6 +270,39 @@ def apply_dot_damage(consumable, selected_unit, strengths, units, ally, active_c
             if strengths[selected_unit] <= 0:
                 strengths[selected_unit] = 0
                 print(target_description, selected_unit, "down by consumable")
+
+
+def note_deaths(friendlies, friendly_strengths, baddie_strengths):
+    """What the client keeps of the player's dead units, which only the client used to know: the order they died in
+    (Battle.killUnit sets Fleet.lastUnitLost / lastIndexLost, the unit WorldService.reviveUnits brings back, with the
+    strength Unit.<init> gives it: getStrength) and, when the battle is over, the units it lost (BattleHost.battleOver
+    lostUnits, which BattleBasePopup offers for UserService.buyBack)."""
+    deaths = session.setdefault("battle_deaths", [])
+    known = {death[0] for death in deaths}
+    for index, left in enumerate(friendly_strengths):
+        if left <= 0 and index not in known:
+            deaths.append([index, friendlies[index]["-code"], get_unit_max_strength(friendlies[index], True)])
+    if sum(friendly_strengths) == 0 or sum(baddie_strengths) == 0:
+        session["lost_units"] = [death[1] for death in deaths]
+
+
+def revive_unit(code):
+    """Fleet.reviveFromLost: the unit that died last comes back at its index with its full strength (a revived unit
+    that dies again is the last one again). False when the battle has no such dead unit."""
+    deaths = session.get("battle_deaths") or []
+    battle = session.get("battle")
+    if not battle or not battle[0]:
+        return False
+    for death in reversed(deaths):
+        # survival waves drop the dead from battle[0] (empires-server load_survival_mode_response): an index of an
+        # earlier wave may be gone or name another unit
+        if death[1] == code and death[0] < len(battle[0]) and battle[0][death[0]] <= 0:
+            battle[0][death[0]] = death[2]
+            deaths.remove(death)
+            session["battle_deaths"] = deaths
+            session["battle"] = battle
+            return True
+    return False
 
 
 def handle_loss(friendly_strengths):
@@ -570,6 +604,8 @@ def init_battle(params):
             friendly_strengths = [get_unit_max_strength(friendly, True) for friendly in friendlies]
             active_consumables = []
             defenseshield_upgrade_activate(friendlies, active_consumables)
+            session["battle_deaths"] = []
+            session["lost_units"] = []
             session["battle"] = (friendly_strengths, baddie_strengths, active_consumables,
                                  BattleContext() if not has_battle() else session["battle"][3])
         else:
@@ -1118,6 +1154,7 @@ def assign_consumable_response(params):
             process_consumable_end_turn(active_consumables, baddie_strengths, friendly_strengths, True, baddies,
                                         friendlies)
 
+        note_deaths(friendlies, friendly_strengths, baddie_strengths)
         handle_win(baddie_strengths, meta, params, friendlies, friendly_strengths)
         handle_loss(friendly_strengths)
 

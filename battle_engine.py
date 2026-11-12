@@ -294,7 +294,9 @@ def revive_unit(code):
     if not battle or not battle[0]:
         return False
     for death in reversed(deaths):
-        if death[1] == code and battle[0][death[0]] <= 0:
+        # survival waves drop the dead from battle[0] (empires-server load_survival_mode_response): an index of an
+        # earlier wave may be gone or name another unit
+        if death[1] == code and death[0] < len(battle[0]) and battle[0][death[0]] <= 0:
             battle[0][death[0]] = death[2]
             deaths.remove(death)
             session["battle_deaths"] = deaths

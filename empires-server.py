@@ -2961,10 +2961,13 @@ def buy_back_response(param):
         session["lost_units"] = lost
     item = lookup_item_by_code(code)
     player = session['user_object']["userInfo"]["player"]
+    cost = get_cash_cost(item, 1) if "-cash" in item.get("cost", {}) else 0
+    if player["cash"] < cost:  # BattleBasePopup checks Player.canBuyCash first: a request without the cash is not real
+        print("Ignoring buyBack of", code, ": cash", player["cash"], "<", cost)
+        return dummy_response()
     items = player["inventory"]["items"]
     items[code] = items.get(code, 0) + 1
-    if "-cash" in item.get("cost", {}):
-        player["cash"] -= get_cash_cost(item, 1)
+    player["cash"] -= cost
     return dummy_response()
 
 
@@ -2978,8 +2981,11 @@ def revive_units_response(param):
     player = session['user_object']["userInfo"]["player"]
     for code in param.get("units") or []:
         item = lookup_item_by_code(code)
-        if "-cash" in item.get("cost", {}):
-            player["cash"] -= get_cash_cost(item, multiplier)
+        cost = get_cash_cost(item, multiplier) if "-cash" in item.get("cost", {}) else 0
+        if player["cash"] < cost:  # onClickShowRevivePopup checks Player.canBuyCash first
+            print("Ignoring reviveUnits of", code, ": cash", player["cash"], "<", cost)
+            continue
+        player["cash"] -= cost
         revive_unit(code)
     return dummy_response()
 

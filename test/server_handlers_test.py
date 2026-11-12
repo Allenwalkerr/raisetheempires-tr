@@ -1317,3 +1317,31 @@ def test_a_revived_unit_is_paid_and_fights_again(server):
     assert list(after["battle"][0])[1 - dead] == 1
     answer = batch(client, ("WorldService.resolveBattle", [dict(BATTLE_PARAMS, id=[dead, 0])]))[0]["data"]
     assert (answer["playerUnit"], answer["ps"]) == (dead, rules.strength(codes[dead]))
+
+
+def test_buying_back_without_the_cash_changes_nothing(server):
+    """BattleBasePopup checks Player.canBuyCash before buyBackItems: a buy-back the player cannot pay is not sent by
+    the client, so the server neither takes cash below the price nor gives the unit."""
+    no_discount("U05")
+    client, sid, _ = player_save(server, lambda user_object: user_object["userInfo"]["player"].update(
+        cash=xml_cash("U05") - 1))
+    before = stored(server, sid)
+
+    batch(client, ("UserService.buyBack", [{"uic": "U05", "isSurvivalMode": None, "questId": None}]))
+
+    after = stored(server, sid)
+    assert player(after)["cash"] == xml_cash("U05") - 1
+    assert player(after)["inventory"] == player(before)["inventory"]
+
+
+def test_a_revive_with_a_death_from_an_earlier_wave_does_not_fail(server):
+    """Survival waves drop the dead from the battle's strength list; a death noted with an index of an earlier wave
+    must not make reviveUnits fail (IndexError) or revive another unit."""
+    client, sid = battle_save(server, ["U05"], experiments={"empire_combat_revive_unit": 4})
+    with client.session_transaction() as save:
+        save["battle_deaths"] = [[3, "U01", 100]]  # index 3 does not exist in a one-unit battle
+
+    answers = batch(client, ("WorldService.reviveUnits", [{"fleet": "fleet2_1", "units": ["U01"]}]))
+
+    assert answers[0]["errorType"] == 0
+    assert stored(server, sid)["battle"][0] == [1]

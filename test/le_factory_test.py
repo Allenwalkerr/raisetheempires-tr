@@ -157,7 +157,7 @@ def test_the_facts_the_module_relies_on_are_in_the_game_data():
     assert le_factory.pool() == expected_pool()
 
 
-def test_a_server_without_the_flag_changes_nothing_at_login(server, monkeypatch):
+def test_a_server_without_the_flag_changes_nothing_at_login(server, monkeypatch, login_clock):
     """The same save logs in twice, once with le_factory doing its work and once with it taken out of the login: with
     the flag off the two saves and the two answers are equal; and nothing of the factory is in them."""
     clock(monkeypatch, T0)

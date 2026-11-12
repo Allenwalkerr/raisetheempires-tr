@@ -195,7 +195,7 @@ def test_the_facts_the_module_relies_on_are_in_the_game_data():
     assert ITEMS["Z11"].get("makesDepotStorableItems") == "true"
 
 
-def test_a_server_without_the_flag_changes_nothing(server):
+def test_a_server_without_the_flag_changes_nothing(server, login_clock):
     """Login, a setState with an upgrade and the steps "add" / "placeFromWarehouse" of a warehouse are the old ones:
     the same save goes through the server with warehouses.py doing its work and with the module taken out."""
     runs = []

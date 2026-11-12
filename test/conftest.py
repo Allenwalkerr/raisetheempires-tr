@@ -132,3 +132,21 @@ def pytest_sessionfinish(session, exitstatus):
     if changed:
         print("\nThe tests changed files in the repository folder:", *changed, sep="\n  ")
         session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
+@pytest.fixture
+def login_clock(monkeypatch):
+    """One fixed "now" for the energy refill of every login (game_settings.replenish_energy): it moves lastEnergyCheck
+    in 5-minute steps of the real clock, so a test that logs the same save in twice and compares the two saw them
+    differ by 300 s whenever the logins fell on either side of such a step (it failed in CI)."""
+    import datetime
+    import game_settings
+    frozen = datetime.datetime.now()
+
+    class Clock(datetime.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return frozen
+
+    monkeypatch.setattr(game_settings, "datetime", Clock)
+    return frozen

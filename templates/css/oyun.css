@@ -1,0 +1,191 @@
+/* The game page (templates/oyun_cerceve.html).
+   Pictures: only the game's own, as they are. templates/img/oyun/*.png are taken out of the game's SWFs
+   (templates/img/oyun/kaynaklar.json says from which; turkce/araclar/swf_resimleri.py); the loading pictures in
+   templates/img/motds are byte for byte the game's own. They are only placed, sized and laid over each other:
+   no figure is drawn with CSS. Colours are plain fills and shadows.
+   Chromium 82 (the installer's Flash browser): no flex "gap", no "inset", no "aspect-ratio". */
+
+html, body { margin: 0; padding: 0; }
+
+body {
+	min-height: 100vh;
+	background: #0b0d11;
+	font-family: "Trebuchet MS", Verdana, Arial, sans-serif;
+	color: #fff;
+	overflow-x: hidden;
+}
+
+a { color: inherit; }
+
+/* --- Behind the game: the wall of the game's scenes, the game's advisers in front --- */
+.sahne-duvari {
+	position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; overflow: hidden;
+	background: #0b0d11;
+}
+.duvar-satiri { height: 25vh; overflow: hidden; }
+.serit { height: 100%; white-space: nowrap; animation: serit-kay 260s linear infinite; will-change: transform; }
+.serit img { height: 100%; margin-right: 6px; vertical-align: top; }
+.duvar-satiri-2 .serit { animation-direction: reverse; animation-duration: 300s; }
+.duvar-satiri-3 .serit { animation-duration: 230s; }
+.duvar-satiri-4 .serit { animation-direction: reverse; animation-duration: 280s; }
+/* the strip holds its scenes twice: sliding by half of it brings the same picture back to the same place */
+@keyframes serit-kay {
+	from { transform: translateX(0); }
+	to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) { .serit { animation: none; } }
+
+/* darker towards the middle, so the game stands out against the wall */
+.karartma {
+	position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+	background: rgba(5, 8, 14, 0.55);
+	background: radial-gradient(ellipse at center, rgba(5, 8, 14, 0.88) 0%, rgba(5, 8, 14, 0.72) 40%, rgba(5, 8, 14, 0.42) 80%);
+}
+
+.karakter { position: absolute; bottom: 0; z-index: 2; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.8)); }
+.cavus { left: 30px; height: 330px; }
+.komando { right: 30px; height: 320px; }
+@media (max-width: 1500px) {
+	.cavus { left: -20px; height: 260px; }
+	.komando { right: -20px; height: 250px; }
+}
+@media (max-width: 1300px) { .karakter { display: none; } }
+
+/* --- Header: the command bar --- */
+.baslik, .yerlesim, .gunluk, .alt-bilgi { position: relative; z-index: 3; }
+
+.baslik {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	max-width: 1016px;
+	margin: 10px auto 8px auto;
+	padding: 10px 16px;
+	/* the game's own metal bar (Mech Lab), stretched over the header */
+	background: #20242b url("../img/oyun/metal-serit.png") center / 100% 100% no-repeat;
+	border: 2px solid #0b0d11;
+	border-radius: 8px;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+	box-sizing: border-box;
+}
+
+.oyuncu { display: flex; align-items: center; margin: 2px 0; }
+
+.seviye {
+	margin-right: 12px;
+	padding: 5px 10px;
+	background: #13161b;
+	border: 2px solid #e6b104;
+	border-radius: 6px;
+	font-size: 13px;
+	white-space: nowrap;
+	box-shadow: 0 0 8px rgba(230, 177, 4, 0.45);
+}
+.seviye b { font-size: 22px; color: #ffd84a; }
+
+.imparatorluk { font-size: 21px; font-weight: bold; letter-spacing: 0.5px; text-shadow: 0 2px 3px #000; }
+
+.xp {
+	position: relative;
+	width: 280px;
+	height: 18px;
+	margin-top: 5px;
+	background: #3a2f2e;
+	border: 1px solid #000;
+	border-radius: 9px;
+	overflow: hidden;
+	box-shadow: inset 0 3px 6px -1px #1c1716;
+}
+.xp-dolum { height: 100%; background: #e6b104; box-shadow: inset 0 3px 6px -1px #fae361; }
+.xp-yazi {
+	position: absolute; top: 0; left: 0; right: 0;
+	font-size: 12px; line-height: 18px; text-align: center; font-weight: bold; text-shadow: 0 1px 2px #000;
+}
+
+.dugmeler { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.satir-ici { display: inline; margin: 0; }
+
+.dugme {
+	margin: 3px 0 3px 6px;
+	padding: 6px 10px;
+	background: #2c323b;
+	color: #fff;
+	border: 1px solid #5d6673;
+	border-bottom-color: #14171c;
+	border-radius: 5px;
+	font: bold 13px "Trebuchet MS", Verdana, Arial, sans-serif;
+	text-decoration: none;
+	text-shadow: 0 1px 1px #000;
+	cursor: pointer;
+}
+.dugme:hover, .dugme:focus { background: #3d4652; border-color: #e6b104; }
+select.dugme { background: #2c323b; }
+.dugme.cikis { background: #6b5100; border-color: #e6b104; }
+
+/* --- Game --- */
+.yerlesim { display: flex; justify-content: center; padding: 0 8px; }
+
+.cerceve {
+	padding: 6px;
+	background: #1a1d22;
+	border: 2px solid #0b0d11;
+	border-radius: 8px;
+	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6), inset 0 0 0 1px #4a515c;
+}
+
+.oyun-kutusu { position: relative; width: 1000px; height: 750px; background: #333399; }
+.oyun-nesnesi { width: 1000px; height: 750px; }
+
+/* Full screen: the game box fills the screen, the game keeps its 4:3 shape in the middle */
+.oyun-kutusu:fullscreen { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.oyun-kutusu:-webkit-full-screen { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+
+/* --- Loading screen: one of the game's loading pictures, the game's banner art over it --- */
+.yukleme { position: absolute; top: 0; left: 0; width: 1000px; height: 750px; background: #0b0d11; overflow: hidden; }
+.yukleme[hidden] { display: none; }
+.yukleme-resmi {
+	position: absolute; top: 0; left: 0; width: 1000px; height: 750px;
+	background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+.yukleme-sancak {
+	position: absolute; left: 50%; bottom: 120px; width: 620px; margin-left: -310px;
+	filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.7));
+}
+.yukleme-alt {
+	position: absolute; left: 0; right: 0; bottom: 0;
+	padding: 18px 0 26px 0;
+	background: rgba(11, 13, 17, 0.88);
+	border-top: 2px solid #e6b104;
+	text-align: center;
+}
+.yukleme-mesaji { margin: 0 0 12px 0; font-size: 26px; font-weight: bold; text-shadow: 0 0 6px #000; }
+.cubuk {
+	width: 45%; height: 18px; margin: 0 auto;
+	background: #3a2f2e; border: 1px solid #000; border-radius: 10px; overflow: hidden;
+	box-shadow: inset 0 4px 9px -1px #1c1716;
+}
+.cubuk-dolum {
+	width: 0; height: 100%;
+	background: #e6b104; box-shadow: inset 0 4px 9px -1px #fae361; transition: width 1s linear;
+}
+.flash-acici { position: absolute; left: 350px; top: 420px; width: 300px; }
+
+/* --- Debug log and footer --- */
+.gunluk {
+	max-width: 996px;
+	margin: 14px auto 0 auto;
+	padding: 6px 10px;
+	background: #1a1d22;
+	border: 2px solid #0b0d11;
+	border-radius: 8px;
+	color: #fff;
+}
+.gunluk summary { cursor: pointer; font-weight: bold; }
+.gunluk table { margin: 8px auto 0 auto; color: #000; background: #fff; border-radius: 5px; }
+
+.alt-bilgi {
+	max-width: 600px; margin: 14px auto 18px auto; padding: 6px 10px;
+	background: rgba(11, 13, 17, 0.85); border-radius: 6px;
+	text-align: center; font-size: 13px; text-shadow: 0 1px 2px #000;
+}

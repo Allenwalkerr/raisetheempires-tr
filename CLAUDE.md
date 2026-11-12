@@ -16,6 +16,11 @@ Raise the Empires (2013'te kapanan Zynga oyunu) için Türkçe özel sunucu: Pyt
 - Ana dal: `main` (kullanıcının yerel adı `turkce`). Upstream: `AcidCaos/raisetheempires`.
 - Satır sonlarını koru (bazı dosyalar CRLF, bkz. SORUN-COZUM.md); `sed -i` kullanma.
 
+## Görseller: yalnızca oyunun kendi resimleri
+- Sayfaya ya da oyuna **kendi ürettiğin hiçbir görsel girmez**: çizim, SVG, yapay zekâ resmi, emoji, CSS ile çizilmiş şekil ya da simge yok (kullanıcının kesin kuralı).
+- Yalnızca oyunun kendi resimleri, olduğu gibi kullanılır; birkaçı yan yana ya da üst üste konarak birleştirilebilir. Yeniden çizilmez, değiştirilmez.
+- "Oyunun kendi resmi" = `assets/` içindeki bir dosyayla bayt bayt aynı (ya da oyunun SWF'lerinden olduğu gibi çıkarılmış). `templates/img/` içindeki kökeni belli olmayan resimler (Facebook, RewardVille, `icon.png`, `xp.png`, yükleme çerçevesi...) kullanılmaz. Denetim: `sunucu/oyun_sayfasi.py` `oyunun_resmi_mi`, test `test/oyun_sayfasi_test.py`.
+
 ## Kod ve test
 - Doğru davranışın kaynağı istemcidir: `python turkce/araclar/abc.py assets/ZGame.109338.swf method <Sınıf> <metot>` / `refs <regex>`. Oyun verisi: `assets/29oct2012/gameSettings_with_fixes.xml`.
 - Testler: depo kökünden `PYTHONPATH=. python -m pytest -q test/`. Hepsi geçmeli; sıra karıştırılınca da.

@@ -1,0 +1,18 @@
+{
+ "cavus.png": [
+  "assets/sol_assets_octdict/assets/displays/dialogs/PU_SurvivalModeIntro.swf",
+  26
+ ],
+ "komando.png": [
+  "assets/sol_assets_octdict/assets/displays/miniseries/047/Miniseries047_Dialog.swf",
+  29
+ ],
+ "sancak.png": [
+  "assets/sol_assets_octdict/assets/displays/dialogs/PU_NameNation.swf",
+  22
+ ],
+ "metal-serit.png": [
+  "assets/sol_assets_octdict/assets/displays/screens/MechLabMain.swf",
+  384
+ ]
+}

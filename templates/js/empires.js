@@ -44,14 +44,14 @@ ZYFrameManager = {
 }
 
 function inner_getUserInfo() {
-	document.getElementById("loading_message").innerHTML= "Loading User info...";
+	document.getElementById("loading_message").innerHTML= "Oyuncu bilgisi yükleniyor...";
 	document.getElementById("inner_progress_bar").style.width = "30%";
 	document.getElementById("flash_enabler").style.display = "none";
 }
 
 function inner_getFriendData() {
 	document.getElementById("inner_progress_bar").style.width = "50%";
-	document.getElementById("loading_message").innerHTML= "Loading Friends data...";
+	document.getElementById("loading_message").innerHTML= "Komşular yükleniyor...";
 }
 
 function inner_getAppFriendIds() {

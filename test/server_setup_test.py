@@ -163,3 +163,19 @@ def test_the_features_can_be_turned_on_in_the_ini(monkeypatch, tmp_path):
     assert {name: getattr(init_settings, name) for name in init_settings.FEATURES} == {
         "mayhem": True, "worldgames": False, "lefactory": False, "defensetower": False,
         "neighborhood": True, "warehouses": False}
+
+
+@pytest.mark.parametrize("text", ["[Features]\nneighborhood = evet\n", "neighborhood = true\n[Features\n"])
+def test_a_wrong_features_ini_turns_nothing_on_and_does_not_stop_the_server(monkeypatch, tmp_path, text):
+    """A player edits RaiseTheEmpires.ini by hand: a value that is not true/false, or a file configparser cannot
+    read (no section header), leaves the features off and the server still starts."""
+    import init_settings
+    for name in init_settings.FEATURES:
+        monkeypatch.setattr(init_settings, name, False)
+    (tmp_path / "RaiseTheEmpires.ini").write_text(text, encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["empires-server.py"])
+
+    init_settings.read_ops()
+
+    assert not any(getattr(init_settings, name) for name in init_settings.FEATURES)

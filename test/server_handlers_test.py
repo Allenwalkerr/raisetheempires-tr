@@ -1424,7 +1424,7 @@ def power_xml(code):
     return ITEMS[code].find("consumable")
 
 
-def battle_save(server, inventory_items, mana=100):
+def power_battle_save(server, inventory_items, mana=100):
     def edit(user_object):
         user_object["userInfo"]["player"]["inventory"]["items"].update(inventory_items)
         user_object["userInfo"]["player"]["mana"] = {"value": mana}
@@ -1443,7 +1443,7 @@ def assign_power(code, unit=1):
 
 def test_using_a_power_takes_one_from_the_inventory(server):
     assert power_xml("N04").get("secondary") is None and power_xml("N04").get("mana") is None
-    client, sid = battle_save(server, {"N04": 3})
+    client, sid = power_battle_save(server, {"N04": 3})
 
     answers = batch(client, assign_power("N04"))
 
@@ -1454,7 +1454,7 @@ def test_using_a_power_takes_one_from_the_inventory(server):
 
 
 def test_the_last_power_of_a_code_leaves_a_zero_like_the_client(server):
-    client, sid = battle_save(server, {"N04": 1})
+    client, sid = power_battle_save(server, {"N04": 1})
 
     batch(client, assign_power("N04"))
 
@@ -1465,7 +1465,7 @@ def test_a_secondary_power_takes_mana_and_nothing_from_the_inventory(server):
     code = "N61"
     xml = power_xml(code)
     assert xml.get("secondary") == "1" and xml.get("mana") == "5"
-    client, sid = battle_save(server, {code: 2}, mana=12)
+    client, sid = power_battle_save(server, {code: 2}, mana=12)
 
     answers = batch(client, assign_power(code))
 

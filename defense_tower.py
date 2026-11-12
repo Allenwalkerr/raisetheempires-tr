@@ -38,8 +38,10 @@ What the client does (ZGame.109338.swf; the server only stores what the client d
 What the tower does (area immunity, GameItem.isAreaImmunityBuilding = the XML's area_immunity):
 - PVPManager.updateAreaImmunitySingle puts the rectangle of an active tower (getAreaImmunityRectangle, defenseRangeX
   / defenseRangeY tiles around it) on the island being shown; PVPManager.isValidOccupationLocation /
-  canActivateAreaImmunity refuse an invasion spot that overlaps it. All of that is client code that reads the tower's
-  defenseTowerExpTS from the world objects of the island it loads, so it works for any island this server serves.
+  canActivateAreaImmunity refuse an invasion spot that overlaps it. All of that is client code: updateAreaImmunitySingle
+  asks DefenseTowerDialogState.isActive(), which reads the tower's defenseTowerExpTS (only DefenseTowerDialogState and
+  DefenseTowerImmunityExtend read that field). Whether it works on an island other than the player's own is not
+  tested.
 - TPVPOccupationPlace.onComplete knows the answer error ERR_CANT_INVADE_AREA_IMMUNE (108), the case where the tower
   was switched on after the invader's client had loaded the island. Not done here (see below).
 - On this server nobody invades the player's island: bot_empires.py bots are only invaded (their saves are

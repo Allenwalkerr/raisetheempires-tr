@@ -1,47 +1,7 @@
 {
- "okyanus.png": [
-  "assets/sol_assets_octdict/assets/displays/screens/StrategicMap_v3.swf",
-  708
- ],
- "okyanus2.png": [
-  "assets/sol_assets_octdict/assets/displays/screens/BattleMap02.swf",
-  528
- ],
- "ada-orman.png": [
-  "assets/sol_assets_octdict/assets/game/combat/CombatBackgroundJungleWar.swf",
-  67
- ],
- "ada-kayalik.png": [
-  "assets/sol_assets_octdict/assets/game/combat/CombatBackgroundJungleWar.swf",
-  3
- ],
- "ada-kar.png": [
-  "assets/sol_assets_octdict/assets/game/combat/CombatBackgroundSnow.swf",
-  9
- ],
- "ada-lav.png": [
-  "assets/sol_assets_octdict/assets/game/combat/CombatBackgroundLava.swf",
-  48
- ],
- "bulut1.png": [
-  "assets/sol_assets_octdict/assets/game/combat/CombatBackgroundDefault.swf",
-  25
- ],
- "bulut2.png": [
-  "assets/sol_assets_octdict/assets/game/combat/CombatBackgroundDefault.swf",
-  26
- ],
- "bulut3.png": [
-  "assets/sol_assets_octdict/assets/game/combat/CombatBackgroundDefault.swf",
-  27
- ],
  "cavus.png": [
   "assets/sol_assets_octdict/assets/displays/dialogs/PU_SurvivalModeIntro.swf",
   26
- ],
- "danisman.png": [
-  "assets/sol_assets_octdict/assets/displays/miniseries/041/Miniseries041_Dialog.swf",
-  18
  ],
  "komando.png": [
   "assets/sol_assets_octdict/assets/displays/miniseries/047/Miniseries047_Dialog.swf",
@@ -54,13 +14,5 @@
  "metal-serit.png": [
   "assets/sol_assets_octdict/assets/displays/screens/MechLabMain.swf",
   384
- ],
- "uyari-serit.png": [
-  "assets/sol_assets_octdict/assets/displays/screens/MechLabMain.swf",
-  79
- ],
- "dunya.png": [
-  "assets/sol_assets_octdict/assets/displays/miniseries/031/Miniseries031_Main.swf",
-  7
  ]
 }

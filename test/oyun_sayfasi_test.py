@@ -117,10 +117,14 @@ def test_the_game_pages_show_only_the_games_own_pictures(server, page):
     """The rule of the Turkish edition (CLAUDE.md): no picture made for the page, only the game's own files."""
     html = player_client(server).get(page).get_data(as_text=True)
     pictures = pictures_of(html)
-    assert any(p.endswith("okyanus.png") for p in pictures)  # the stylesheet's background is found by the scan
     assert any(p.startswith("img/oyun/cavus") for p in pictures)  # and the page's own <img>
     own = game_picture_hashes()
+    assert sum("/assets/images/ui/Episodes/" in p for p in pictures) >= 10  # the wall of the game's scenes
     for picture in pictures:
+        if picture.startswith("/assets/"):  # the game's asset folder itself (empires-server.py /assets/ route)
+            path = os.path.join(TOP, "assets", "sol_assets_octdict", "assets", picture[len("/assets/"):])
+            assert os.path.isfile(path), picture
+            continue
         path = os.path.join(TOP, "templates", picture.lstrip("/"))
         assert os.path.isfile(path), picture
         assert hashlib.sha1(open(path, "rb").read()).hexdigest() in own or taken_out_of_the_game(path), picture
@@ -176,3 +180,27 @@ def test_the_loading_screen_picture_is_one_of_the_games_own(monkeypatch):
         hashlib.sha1(open(os.path.join(TOP, "templates", "img", "motds", m), "rb").read()).hexdigest() in own
         for m in offered[0])
     assert len(offered[0]) < len(empires_server.get_avail_motds())  # some of the listed ones are not the game's
+
+
+def test_the_wall_shows_scenes_of_the_games_story_and_loading_folders_each_once():
+    import random
+    rows = oyun_sayfasi.sahne_duvari(random.Random(1))
+    assert len(rows) == oyun_sayfasi.WALL_ROWS
+    shown = sorted(u for row in rows for u in row)
+    root = os.path.join(TOP, "assets", "sol_assets_octdict", "assets")
+    expected = sorted("/assets/%s/%s" % (folder, name)
+                      for folder in ("images/ui/Episodes", "game/motds")
+                      for name in os.listdir(os.path.join(root, *folder.split("/"))) if name.endswith(".png")
+                      and name not in ("MOTD_ChefVille.png", "MOTD_TheVille.png", "MOTD_BkgdBlueCity.png"))
+    assert len(expected) > 70 and len(shown) == oyun_sayfasi.WALL_SCENES == 48
+    assert len(set(shown)) == len(shown) and set(shown) <= set(expected)
+    assert sorted(len(row) for row in rows) == [12, 12, 12, 12]
+
+
+def test_the_wall_never_shows_other_games_adverts(monkeypatch):
+    """MOTD_ChefVille and MOTD_TheVille are in the game's folder but advertise other Zynga games."""
+    monkeypatch.setattr(oyun_sayfasi, "WALL_SCENES", 1000)  # every scene that may be picked
+    shown = [u for row in oyun_sayfasi.sahne_duvari() for u in row]
+    assert os.path.isfile(os.path.join(TOP, "assets", "sol_assets_octdict", "assets", "game", "motds",
+                                       "MOTD_ChefVille.png"))
+    assert len(shown) > 70 and not [u for u in shown if "ChefVille" in u or "TheVille" in u]

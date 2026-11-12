@@ -50,16 +50,16 @@
 	</script>
 </head>
 <body>
-	<!-- The world around the game: the game's own ocean, islands, clouds and advisers (templates/img/oyun,
-	     taken out of the game's SWFs as they are: kaynaklar.json) -->
-	<div class="dunya-sahnesi" aria-hidden="true">
-		<img class="bulut bulut-1" src="img/oyun/bulut1.png" alt="">
-		<img class="bulut bulut-2" src="img/oyun/bulut2.png" alt="">
-		<img class="bulut bulut-3" src="img/oyun/bulut3.png" alt="">
-		<img class="ada ada-sol-ust" src="img/oyun/ada-orman.png" alt="">
-		<img class="ada ada-sol-alt" src="img/oyun/ada-kayalik.png" alt="">
-		<img class="ada ada-sag-ust" src="img/oyun/ada-kar.png" alt="">
-		<img class="ada ada-sag-alt" src="img/oyun/ada-lav.png" alt="">
+	<!-- Behind the game: a wall of the game's own scenes (its story and loading pictures, from assets/ as they
+	     are: oyun_sayfasi.sahne_duvari), its rows sliding slowly; the game's advisers in front (templates/img/oyun,
+	     taken out of the game's SWFs: kaynaklar.json) -->
+	<div class="sahne-duvari" aria-hidden="true">
+		{% for satir in duvar %}<div class="duvar-satiri duvar-satiri-{{ loop.index }}"><div class="serit">
+			{%- for resim in satir %}<img src="{{ resim }}" alt="" decoding="async">{% endfor -%}
+			{#- twice: the strip slides by one copy's width and starts again where it was -#}
+			{%- for resim in satir %}<img src="{{ resim }}" alt="" decoding="async">{% endfor -%}
+		</div></div>
+		{% endfor %}<div class="karartma"></div>
 		<img class="karakter cavus" src="img/oyun/cavus.png" alt="">
 		<img class="karakter komando" src="img/oyun/komando.png" alt="">
 	</div>

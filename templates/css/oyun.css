@@ -9,8 +9,7 @@ html, body { margin: 0; padding: 0; }
 
 body {
 	min-height: 100vh;
-	/* the ocean of the game's strategic map, as it tiles in the game */
-	background: #1d5f8f url("../img/oyun/okyanus.png") repeat;
+	background: #0b0d11;
 	font-family: "Trebuchet MS", Verdana, Arial, sans-serif;
 	color: #fff;
 	overflow-x: hidden;
@@ -18,34 +17,35 @@ body {
 
 a { color: inherit; }
 
-/* --- The world around the game: islands, clouds, advisers --- */
-.dunya-sahnesi { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.dunya-sahnesi img { position: absolute; }
+/* --- Behind the game: the wall of the game's scenes, the game's advisers in front --- */
+.sahne-duvari {
+	position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; overflow: hidden;
+	background: #0b0d11;
+}
+.duvar-satiri { height: 25vh; overflow: hidden; }
+.serit { height: 100%; white-space: nowrap; animation: serit-kay 260s linear infinite; will-change: transform; }
+.serit img { height: 100%; margin-right: 6px; vertical-align: top; }
+.duvar-satiri-2 .serit { animation-direction: reverse; animation-duration: 300s; }
+.duvar-satiri-3 .serit { animation-duration: 230s; }
+.duvar-satiri-4 .serit { animation-direction: reverse; animation-duration: 280s; }
+/* the strip holds its scenes twice: sliding by half of it brings the same picture back to the same place */
+@keyframes serit-kay {
+	from { transform: translateX(0); }
+	to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) { .serit { animation: none; } }
 
-.ada { width: 420px; }
-.ada-sol-ust { left: -90px; top: 120px; }
-.ada-sol-alt { left: -60px; bottom: 60px; width: 400px; }
-.ada-sag-ust { right: -40px; top: 150px; width: 330px; }
-.ada-sag-alt { right: -100px; bottom: 40px; }
+/* darker towards the middle, so the game stands out against the wall */
+.karartma {
+	position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+	background: rgba(5, 8, 14, 0.55);
+	background: radial-gradient(ellipse at center, rgba(5, 8, 14, 0.88) 0%, rgba(5, 8, 14, 0.72) 40%, rgba(5, 8, 14, 0.42) 80%);
+}
 
-.karakter { bottom: 0; z-index: 2; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); }
+.karakter { position: absolute; bottom: 0; z-index: 2; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.8)); }
 .cavus { left: 30px; height: 330px; }
 .komando { right: 30px; height: 320px; }
-
-.bulut { opacity: 0.92; z-index: 1; animation: bulut-gec 140s linear infinite; }
-.bulut-1 { top: 10px; width: 300px; animation-delay: -20s; }
-.bulut-2 { top: 260px; width: 340px; animation-duration: 190s; animation-delay: -110s; }
-.bulut-3 { top: 520px; width: 280px; animation-duration: 160s; animation-delay: -60s; }
-@keyframes bulut-gec {
-	from { transform: translateX(-420px); }
-	to { transform: translateX(110vw); }
-}
-@media (prefers-reduced-motion: reduce) { .bulut { animation: none; left: 5vw; } }
-
-/* Less room beside the game: fewer islands, smaller advisers at the edges; none when there is no room */
-@media (max-width: 1600px) { .ada-sag-ust, .ada-sol-ust { display: none; } }
 @media (max-width: 1500px) {
-	.ada { display: none; }
 	.cavus { left: -20px; height: 260px; }
 	.komando { right: -20px; height: 250px; }
 }
@@ -184,4 +184,8 @@ select.dugme { background: #2c323b; }
 .gunluk summary { cursor: pointer; font-weight: bold; }
 .gunluk table { margin: 8px auto 0 auto; color: #000; background: #fff; border-radius: 5px; }
 
-.alt-bilgi { margin: 14px 0 18px 0; text-align: center; font-size: 13px; text-shadow: 0 1px 2px #000; }
+.alt-bilgi {
+	max-width: 600px; margin: 14px auto 18px auto; padding: 6px 10px;
+	background: rgba(11, 13, 17, 0.85); border-radius: 6px;
+	text-align: center; font-size: 13px; text-shadow: 0 1px 2px #000;
+}

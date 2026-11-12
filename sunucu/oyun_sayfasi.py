@@ -46,3 +46,29 @@ def xp_araligi(level, xp):
         return {"simdi": xp, "bas": start, "son": None, "oran": 100}
     oran = (xp - start) / (end - start) * 100
     return {"simdi": xp, "bas": start, "son": end, "oran": round(max(0, min(oran, 100)), 1)}
+
+
+# The wall of the game's scenes behind the game (oyun_cerceve.html .sahne-duvari): the game's story pictures
+# (images/ui/Episodes) and its loading-screen pictures (game/motds), straight from the game's asset folder (the
+# /assets/ route serves assets/sol_assets_octdict/assets). Left out: other Zynga games' adverts and the plain
+# background picture.
+SCENE_FOLDERS = ("images/ui/Episodes", "game/motds")
+NOT_ON_THE_WALL = {"MOTD_ChefVille.png", "MOTD_TheVille.png", "MOTD_BkgdBlueCity.png"}
+WALL_ROWS = 4
+WALL_SCENES = 48  # of the 75: enough to fill the rows, light enough for the old Flash browser
+
+
+def sahne_duvari(rng=None):
+    """The wall's rows: WALL_ROWS lists of /assets/ addresses, WALL_SCENES of the scenes picked at random, each
+    once (rng: a random.Random; a new pick each time the page opens)."""
+    import random
+    from save_engine import base_path
+    root = os.path.join(base_path(), "assets", "sol_assets_octdict", "assets")
+    scenes = []
+    for folder in SCENE_FOLDERS:
+        path = os.path.join(root, *folder.split("/"))
+        if os.path.isdir(path):
+            scenes += ["/assets/%s/%s" % (folder, name) for name in sorted(os.listdir(path))
+                       if name.lower().endswith(".png") and name not in NOT_ON_THE_WALL]
+    scenes = (rng or random.Random()).sample(scenes, min(WALL_SCENES, len(scenes)))
+    return [scenes[i::WALL_ROWS] for i in range(WALL_ROWS)]

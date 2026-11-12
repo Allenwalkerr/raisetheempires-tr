@@ -86,7 +86,7 @@ from state_machine import *
 from logger import socketio, report_tutorial_step, report_world_log, report_other_log
 import copy
 import random
-from oyun_sayfasi import oyunun_resmi_mi, xp_araligi
+from oyun_sayfasi import oyunun_resmi_mi, xp_araligi, sahne_duvari
 
 try:
     from flask_compress import Compress
@@ -899,6 +899,7 @@ def game_page_header(saves):
         "baslik": {"ad": user_info["worldName"] if user_info else "Yeni imparatorluk", "seviye": player["level"],
                    "xp": xp_araligi(player["level"], player["xp"])},
         "diger_kayitlar": [k for k in get_sessions_dropdown_info(saves) if k["uid"] != zid],
+        "duvar": sahne_duvari(),
     }
 
 @app.route("/changelog.txt")

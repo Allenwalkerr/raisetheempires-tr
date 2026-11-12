@@ -197,7 +197,7 @@ def install_path():
 
 
 def base_path():
-    return Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).parent
+    return Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent.parent
 
 
 def log_path():

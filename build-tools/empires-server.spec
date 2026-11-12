@@ -4,7 +4,7 @@ block_cipher = None
 
 
 a = Analysis(['empires-server.py'],
-             pathex=['C:\\empires'],
+             pathex=['sunucu'],  # the server modules (empires-server.py imports them from sunucu/)
              binaries=[],
              datas=[],
              hiddenimports=['engineio.async_drivers.threading'],

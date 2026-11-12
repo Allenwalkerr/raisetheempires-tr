@@ -2,9 +2,12 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "RaiseTheEmpires"
+; CI gives the release number (/DMyAppVersion=2026.11.12.3); a build by hand is 0.08a
+#ifndef MyAppVersion
 #define MyAppVersion "0.08a"
+#endif
 #define MyAppPublisher "RaiseTheEmpires"
-#define MyAppURL "https://github.com/AcidCaos/raisetheempires"
+#define MyAppURL "https://github.com/lahmacunveayran/raisetheempires-tr"
 #define MyAppExeName "empires-server.exe"
 
 [Setup]

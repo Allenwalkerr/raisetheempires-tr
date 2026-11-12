@@ -1,6 +1,10 @@
 import importlib
 import os
+import sys
 import tempfile
+
+# the server modules are in sunucu/ (empires-server.py puts it on the path the same way when it starts)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sunucu"))
 
 
 def _repo_files(root):

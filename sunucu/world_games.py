@@ -150,7 +150,8 @@ def _place_stadium(world):
 
 def reward_popup_available():
     """WorldGamesRewardPopUp loads PU_WorldGamesPopup.swf; without it the popup never opens (see the docstring)."""
-    return os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), REWARD_POPUP))
+    from save_engine import base_path  # the program's folder: the repository, or the installed exe's folder
+    return os.path.exists(os.path.join(base_path(), REWARD_POPUP))
 
 
 def _take_medals(items, count=EXCHANGE_COST):

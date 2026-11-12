@@ -31,6 +31,10 @@ Bu sayfa projedeki her parçanın ne işe yaradığını ve nerede durduğunu an
 | `world_games.py` | Dünya Oyunları: stadyum, 17 günlük görev, altın madalyayı birimle değiştirme, kupa. Varsayılan kapalı, `--worldgames` ile açılır. |
 | `le_factory.py` | Sınırlı Sürüm Birim Fabrikası (LEF1): haftada 4 birim, parçalarla. Haftalık liste bizim kuralımız, orijinal veri değil. Varsayılan kapalı, `--lefactory` ile açılır. |
 | `warehouses.py` | Birim depoları (WHS1, WHN1, WHA1): birimi depoya koyma (`add`), çıkarma (`placeFromWarehouse`), kademe yükseltme (parçalarla), depo görevleri. Varsayılan kapalı, `--warehouses` ile açılır. |
+| `neighborhood.py` | Mahalle (BB24): evleri binaya taşıma, toplu hasat ve blok bonusu, mürettebat yeri, 2. ve 3. blok parçaları. Varsayılan kapalı, `--neighborhood` ile açılır. |
+| `defense_tower.py` | Savunma Kulesi (DT1/DT2): kule görevleri, enerji içeceğiyle 8 saatlik süre uzatma. Varsayılan kapalı, `--defensetower` ile açılır. |
+| `pvp_immunity.py` | Elçilik kalkanı (IMM): kalkanı başlatma ve komşu yeriyle uzatma. |
+| `parts_building.py` | Parçayla açılan binalar: aşama geçerken parçaları envanterden alır. |
 | `bot_empires.py` | Çevrimdışı küresel PvP için 15 bot imparatorluk; denge ölçümü docstring'de. |
 | `client_patches.py` | İstemciye uygulanan küçük bayt yamaları. |
 
@@ -42,10 +46,11 @@ Bu sayfa projedeki her parçanın ne işe yaradığını ve nerede durduğunu an
 | `templates/` | Oyun sayfası, kayıt düzenleyici, giriş sayfası, JS (`templates/js/session.js` oturum çerezini yazar). |
 | `mods/` | Modlar. `mods/gameRevision_107829_settings` kapalı kalmalı: mini ve mega serileri siler. |
 | `turkce/` | Türkçe sürüm: `turkce/mod/turkce` (çeviri modu), `turkce/araclar` (araçlar), `turkce/baslatici`, `turkce/kur.py`. |
+| `turkce/araclar/emulator/` | Bulutta oyunu Ruffle ile açıp sınama: `sunucu_emu.py`, `oyun_ac.js`, `kayit_kur.py`, `dayaniklilik.js`; sonuçlar `DENENECEKLER.md`. |
 | `turkce/araclar/` | `abc.py` (istemcinin AVM2 bayt kodunu söker), `ceviri.py` (çeviri çıkar/kontrol/üret), `sozluk.json`, yazı tipi yamaları, `pvp_yenilgi.py` (eksik PvP yenilgi penceresini üretir). |
 | `test/` | Testler (pytest). Ayrıntı aşağıda. |
 | `docs/` | Bu belgeler ve denetim raporları. |
-| `build-tools/`, `redist/`, `.github/` | Windows kurulum paketi ve GitHub CI (Linux, Python 3.14). |
+| `build-tools/`, `redist/`, `.github/` | Windows kurulum paketi ve GitHub CI (Linux, Python 3.14). `build-tools/empires_inno_setup.iss` tek kurulum dosyasını (`empires-setup.exe`) yapar; Türkçe yamayı (`turkce/mod/turkce`) da kurup açar. CI her `main` birleşmesinde taslak "Nightly" sürümüne koyar. |
 | `allies/` | Hazır müttefik (komşu) adaları, JSON. |
 
 ## Testler

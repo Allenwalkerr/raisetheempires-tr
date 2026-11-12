@@ -2,6 +2,7 @@
 hosts and sites, the error page of a request that fails outside a call, the save cookie, the form size limit and which
 requests leave the save alone."""
 import json
+import sys
 
 import pytest
 from pyamf import remoting
@@ -144,3 +145,21 @@ def test_a_batch_whose_answer_fails_changes_no_save(server, monkeypatch, gateway
 
     assert response.get_data(as_text=True) == "It went wrong"
     assert raw_record(server, sid) == before
+
+
+def test_the_features_can_be_turned_on_in_the_ini(monkeypatch, tmp_path):
+    """The installed empires-server.exe starts without options: RaiseTheEmpires.ini [Features] name = true turns a
+    feature on, false or a missing key leaves it off, and an option still turns one on."""
+    import init_settings
+    for name in init_settings.FEATURES:
+        monkeypatch.setattr(init_settings, name, False)
+    (tmp_path / "RaiseTheEmpires.ini").write_text("[Features]\nneighborhood = true\nwarehouses = false\n",
+                                                  encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["empires-server.py", "--mayhem"])
+
+    init_settings.read_ops()
+
+    assert {name: getattr(init_settings, name) for name in init_settings.FEATURES} == {
+        "mayhem": True, "worldgames": False, "lefactory": False, "defensetower": False,
+        "neighborhood": True, "warehouses": False}

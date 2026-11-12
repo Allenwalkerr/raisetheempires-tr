@@ -1,3 +1,4 @@
+import configparser
 import getopt
 import sys
 
@@ -19,7 +20,32 @@ defensetower = False  # Defense Tower (defense_tower.py): not tried in the game 
 warehouses = False  # unit Warehouses / depots (warehouses.py): not tried in the game yet, so --warehouses turns it on
 neighborhood = False  # Neighborhood (neighborhood.py): not tried in the game yet, so --neighborhood turns it on
 
+# the features that are off by default; each can be turned on with --name or in RaiseTheEmpires.ini [Features]
+FEATURES = ("mayhem", "worldgames", "lefactory", "defensetower", "neighborhood", "warehouses")
+
+
+def read_features(ini_path="RaiseTheEmpires.ini"):
+    """[Features] of RaiseTheEmpires.ini (read from the working folder, as save_engine reads it): name = true turns a
+    feature on, so the installed empires-server.exe, which is started without options, can use them too."""
+    config = configparser.ConfigParser()
+    try:
+        config.read(ini_path, encoding="utf-8")
+    except (configparser.Error, UnicodeDecodeError) as e:
+        print("Error: cannot read", ini_path, e)
+        return
+    if "Features" not in config:
+        return
+    for name in FEATURES:
+        try:
+            if config["Features"].getboolean(name, fallback=False):
+                globals()[name] = True
+                print("Feature on (RaiseTheEmpires.ini):", name)
+        except ValueError:
+            print("Error: [Features]", name, "must be true or false")
+
+
 def read_ops():
+    read_features()
     global host, port, http_host, http_path, debug, open_browser, crash_log, compression, caching, app_mode, mayhem, worldgames, lefactory, defensetower, neighborhood, warehouses
     try:
         opts, args = getopt.getopt(sys.argv[1:], "", ["debug", "host=", "port=", "http-host=", "http-path=", "no-popup", "no-crash-log", "no-compression", "no-caching", "no-app_mode", "mayhem", "worldgames", "lefactory", "defensetower", "neighborhood", "warehouses"])

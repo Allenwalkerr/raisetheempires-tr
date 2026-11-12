@@ -52,7 +52,13 @@ paketi (Windows), kullanıcının kendi kaydı.
 | F1 | Pencere geçti, saat Ruffle'dan | Seçici açıldı: 4 birim, fiyatlar, "20 karşılığında 1 Ek Gün Al". Kalan süre 75:23:59 görünüyor: Ruffle hatası (aşağıda). |
 | W1 | Doğrulanamadı | Stadyum girişte kondu (60,73). Tıklayınca "Savaş Oyunları sona erdi"; istemci `GiftBuilding` gönderdi, sunucu oyunları kapattı. İstemcinin tarih kararı (`ZGameTimeUtil.getDateStatus`) Ruffle'da neden "bitti" verdi, bulunamadı. Öneri: sunucu bitiş tarihinden önce gelen `GiftBuilding`'i yok saysın. |
 | Hız | Geçti | 85. seviye kayıt (1288 nesne): sunucu istekleri ortanca 161 ms, en uzun 352 ms. Ruffle'ın kendi akıcılığı bulutta ölçülemez (ekran kartı yok). |
-| D2, D3, P1, M4, S1, A2 | Denenmedi | Sırada. |
+| D2 | Geçti | Piyadeye tıkla (taşıma modu, depoda sarı ok) -> depoya tıkla: `add`; birim adadan kalktı, depo `items {U01: 1}`. |
+| A2 | Geçti | Yeniden açılışta (F5) depo "Kapasite: 1/4", içinde "Harbiyeli Askerler"; Mahalle evi, kule süresi, Meclis durumu da kayıtta duruyor. |
+| D3 | Geçti | "Seç" -> adaya bırak: `placeFromWarehouse` bir kez; yeni numaralı tek birim (10893) adada, depo boş. |
+| P1 | Geçti | Elçilik "Tarafsızlık İlan Et" -> "Başla": `immunityStart`; `pvp.immunity` = {expTS: şimdi + ~18 sa (XML "18h"), hIDs: [oyuncu]}. |
+| M4 | Geçti | "2. Blok": yedek parça penceresi (`WeaponCenter_PartsGather.swf`) açıldı, 4 parça 6/6, "Bitir" -> Mahalle 20 -> 21, B655-B658 6 -> 0, bina bir kat büyüdü. Konsolda iki `ZGameButton/onOver` hatası: istemcinin kendi kodu (ofset 64-74 `m_onMouseOutCallback`'e bakıp `m_onMouseOverCallback`'i çağırıyor), zararsız. |
+| S1 | Geçti | Savaş haritası -> San Topaz II -> 3 müttefik -> 4 birim -> "Savaş!": `addFleet`, saldırı 150 -> 27, karşı saldırı 980 -> 797, enerji -1, ganimet. Müttefik Natalie: `assignConsumable` (A0A), sunucu "%20 güç artışı" uyguladı, `resolveBattle`. |
+| Dayanıklılık | Hata yok | 15 dk açık: hata/çökme 0, kare hızı ~6/sn sabit (yazılımla çizim), bellek 2281 -> 3004 MB basamaklı arttı (Ruffle mı oyun mu ayrılamadı, doğrulanamadı). `dayaniklilik.js`. |
 
 **Ruffle saat hatası (sunucunun değil):** `GlobalEngine.updateTimers` (ofset 6) `serverTime`'ı sınıfın kendi
 `getTimer`'ından alır (ad alanı boş; gerçek Flash'ta Unix ms). Ruffle bunu `flash.utils.getTimer`'a (açılıştan beri

@@ -75,5 +75,7 @@ Meclis saldırısı `endTime` 345615 (4 gün + 15 sn). Bu saatler bulutta denene
 - Arazi satın al + F5: geçti. 14 anahtar ve 2.093.333.741 altın (77 genişlemeden sonra oyunun kendi formülü; mağaza
   kutusu sayının sonunu kesiyor) düştü, genişleme 77 -> 78; F5'ten sonra altın ve genişleme aynı. Yeni arazinin
   ekrandaki yeri görüntüden ayırt edilemedi.
-- Bina yerleştir + F5: denenemedi. Konut (Küçük Kır Evi) adanın görünen kısmında hiçbir boş yere sığmadı
-  ("Buraya yerleştirilemez"); para düşmedi, kayıt değişmedi (doğru davranış).
+- Bina yerleştir + F5: geçti. Yer `kayit_kur.py` "bosalt" ile açıldı. Küçük Kır Evi: altın -600, kereste -60
+  (mağaza fiyatı), `Small Cottage` 1. durumda; tıklayınca enerji -1, xp +1, 1 -> 3 (XML `DefaultHouseStateMachine`:
+  1 clickNext 2, 2 energy -1 xp 1 autoNext 3). F5'ten sonra ev aynı yerde ve durumda, para ve enerji aynı.
+  Yer yokken ("Buraya yerleştirilemez") para düşmüyor, kayıt değişmiyor.

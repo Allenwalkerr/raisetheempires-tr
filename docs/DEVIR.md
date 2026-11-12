@@ -1,6 +1,6 @@
 # Devir: son durum ve sıradaki işler
 
-## 00. Son durum (12 Kasım 2026, PR #40'a kadar) — önce bunu oku
+## 00. Son durum (12 Kasım 2026, PR #44'e kadar) — önce bunu oku
 
 Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları günceller. Bir maddenin "açık" görünüp burada yapıldı
 denmesi, burada yazanın geçerli olduğu anlamına gelir.
@@ -11,7 +11,14 @@ belgeler (PR #25), geçiş yedeği ve dosya yazımları (PR #26), kayıt silme v
 başka kayda yazımda kilit (YC-03, PR #29), savaş testlerinin kalan boşlukları (SAV-08, PR #30), komando bonusu ve
 Ödül Merkezi soğuması (PR #31), seferlerin açıklama çevirisi (PR #33), Dünya Oyunları (PR #34), Savunma Kulesi
 (PR #35), Birim Fabrikası (PR #36), dünya işlemlerinin parametre listesi (PR #37), Mahalle (PR #38), birim depoları
-(PR #39), testlerde komşu seviyesinin geri konması (PR #40). Aşağıdaki "Yeni" bölümlerinin hepsi artık `main`'de.
+(PR #39), testlerde komşu seviyesinin geri konması (PR #40). Sonra: devir notu (PR #41), bulutta Ruffle ile oyun sınama düzeneği ve
+sonuçları (PR #42, #43; `turkce/araclar/emulator/`, sonuçlar `DENENECEKLER.md`), savaşta saldırı enerjisinin sunucuda
+da düşmesi (PR #44: önceden yalnızca istemcide düşüyor, F5 geri veriyordu; emülatörde bulundu).
+
+**Emülatör (bulutta, 85. seviye kayıt):** giriş, Kuzgun Saldırısı, Mahalle (ev ekle, hasat, 2. blok), depo (koy, çıkar),
+savunma kulesi, fabrika penceresi, Elçilik kalkanı, savaş ve müttefik, birim/bina/arazi alıp F5 geçti; 15 dk açık
+tutmada hata ve çökme yok. Ruffle'ın saat hatası yüzünden saate bağlı olanlar (fabrika süresi, Meclis saldırısının
+bitişi, Dünya Oyunları) bulutta denenemiyor: kullanıcının oyununda denenmeli. Aşağıdaki "Yeni" bölümlerinin hepsi artık `main`'de.
 
 **Birleşti: Dünya Oyunları, varsayılan kapalı.** `world_games.py`,
 `--worldgames` ile açılır (`python empires-server.py --worldgames`); bayrak kapalıyken kayıtlar değişmez (testle

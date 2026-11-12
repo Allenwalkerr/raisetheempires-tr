@@ -24,6 +24,13 @@ const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
     if (/ERROR|Error #|failed/i.test(t) && !/GL Driver|StatsManager\.count/.test(t)) hatalar.push(t);
   });
   sayfa.on("pageerror", (e) => hatalar.push("SAYFA HATASI " + e.message));
+  // Sunucu istekleri (AMF) ne kadar sürdü: donma/kasma sunucudan mı, ölçmek için.
+  const sureler = [];
+  sayfa.on("requestfinished", (q) => {
+    if (q.method() !== "POST") return;
+    const t = q.timing();
+    if (t.responseEnd > 0) sureler.push(Math.round(t.responseEnd));
+  });
   // Sabit Ruffle sürümü; ses katmanı tıklamaları yuttuğu için gizlenir.
   await sayfa.route("**/ruffle.html", async (r) => {
     const cevap = await r.fetch();
@@ -63,6 +70,10 @@ const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
       await sayfa.mouse.up();
     } else throw new Error("bilinmeyen adım: " + tur);
     console.log("adım:", tur, a.join(","));
+  }
+  if (sureler.length) {
+    const sirali = [...sureler].sort((a, b) => a - b);
+    console.log(`Sunucu istekleri: ${sirali.length}, ortanca ${sirali[Math.floor(sirali.length / 2)]} ms, en uzun ${sirali[sirali.length - 1]} ms`);
   }
   console.log(hatalar.length ? "--- hatalar ---\n" + hatalar.join("\n") : "Konsolda hata yok.");
   await tarayici.close();

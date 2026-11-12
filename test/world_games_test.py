@@ -160,7 +160,7 @@ def test_the_facts_the_module_relies_on_are_in_the_game_data():
     assert XML.find("worldGames").find("requiredDate").get("overrideKey") == world_games.DATE_KEY
 
 
-def test_a_server_without_the_flag_changes_nothing_at_login(server, monkeypatch):
+def test_a_server_without_the_flag_changes_nothing_at_login(server, monkeypatch, login_clock):
     """The same save logs in twice, once with world_games doing its work and once with it taken out of the login: with
     the flag off the two saves and the two answers are equal; and nothing of the games is in them."""
     today(monkeypatch, START)

@@ -266,7 +266,7 @@ def test_the_facts_the_module_relies_on_are_in_the_game_data():
 
 # ---- flag off: nothing changes -----------------------------------------------------------------------------------
 
-def test_a_server_without_the_flag_changes_nothing_at_login(server):
+def test_a_server_without_the_flag_changes_nothing_at_login(server, login_clock):
     """The same save logs in twice, once with neighborhood doing its work and once with it taken out of the login:
     with the flag off the saves and the answers are equal, and neither the experiment nor a quest is in them."""
     runs = []

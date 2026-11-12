@@ -140,7 +140,7 @@ def test_the_facts_the_module_relies_on_are_in_the_game_data():
     assert set(defense_tower.EXPERIMENTS) == {"empire_defense_tower_feature", "empire_defense_tower_2_feature"}
 
 
-def test_a_server_without_the_flag_changes_nothing_at_login(server):
+def test_a_server_without_the_flag_changes_nothing_at_login(server, login_clock):
     """The same save logs in twice, once with defense_tower doing its work and once with it taken out of the login:
     with the flag off the saves and the answers are equal, and no tower experiment or quest is in them."""
     runs = []

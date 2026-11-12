@@ -8,7 +8,9 @@ Bu sayfa projedeki her parçanın ne işe yaradığını ve nerede durduğunu an
 - **Sunucu:** Python 3.12 ve Flask. Zynga'nın sunucusunun yerini tutar. İstemci AMF biçiminde istek gönderir (`/files/empire-s.assets.zgncdn.com/assets/109338/127.0.0.1flashservices/gateway.php`, Ruffle için `/127.0.0.1flashservices/gateway.php`). Sunucu oyuncunun kaydını `save.db`'de tutar.
 - **İstemcinin çoğu işi kendisi yapar.** Sunucu çoğunlukla aynısını kayda yazar. Sunucu yanlış kaydederse oyun o an doğru görünür, sayfa yenilenince (F5) bozulur.
 
-## Kök klasördeki Python dosyaları
+## Sunucunun Python dosyaları
+
+Başlatılan program `empires-server.py` depo kökündedir; diğer modüller `sunucu/` klasöründedir. `empires-server.py` başlarken `sunucu/`'yu Python yoluna ekler; testler (`test/conftest.py`) ve PyInstaller (`build-tools/empires-server.spec`, `pathex`) de aynısını yapar. Bu yüzden modüller birbirini `import battle_engine` diye, klasör adı olmadan içe aktarır.
 
 | Dosya | Ne yapar |
 |---|---|
@@ -37,6 +39,8 @@ Bu sayfa projedeki her parçanın ne işe yaradığını ve nerede durduğunu an
 | `parts_building.py` | Parçayla açılan binalar: aşama geçerken parçaları envanterden alır. |
 | `bot_empires.py` | Çevrimdışı küresel PvP için 15 bot imparatorluk; denge ölçümü docstring'de. |
 | `client_patches.py` | İstemciye uygulanan küçük bayt yamaları. |
+| `black_market.py` | Kara Borsa takası (`tradeForPart`): hurda, nadir kaynak ve altın karşılığı parça. Deneyi kapalı. |
+| `revive_allies.py` | PvP'de ölen müttefikleri nakitle canlandırma (`reviveAllies`). Deneyi kapalı. |
 
 ## Klasörler
 
@@ -50,7 +54,7 @@ Bu sayfa projedeki her parçanın ne işe yaradığını ve nerede durduğunu an
 | `turkce/araclar/` | `abc.py` (istemcinin AVM2 bayt kodunu söker), `ceviri.py` (çeviri çıkar/kontrol/üret), `sozluk.json`, yazı tipi yamaları, `pvp_yenilgi.py` (eksik PvP yenilgi penceresini üretir). |
 | `test/` | Testler (pytest). Ayrıntı aşağıda. |
 | `docs/` | Bu belgeler ve denetim raporları. |
-| `build-tools/`, `redist/`, `.github/` | Windows kurulum paketi ve GitHub CI (Linux, Python 3.14). `build-tools/empires_inno_setup.iss` tek kurulum dosyasını (`empires-setup.exe`) yapar; Türkçe yamayı (`turkce/mod/turkce`) da kurup açar. CI her `main` birleşmesinde taslak "Nightly" sürümüne koyar. |
+| `build-tools/`, `redist/`, `.github/` | Windows kurulum paketi ve GitHub CI (Linux, Python 3.14). `build-tools/empires_inno_setup.iss` tek kurulum dosyasını (`empires-setup.exe`) yapar; Türkçe yamayı (`turkce/mod/turkce`) da kurup açar. CI her dalda testleri çalıştırıp kurulum dosyasını derler; yalnızca `main` birleşmesinde tek bir sürüm yayınlar (`vYYYY.AA.GG.N`, örneğin `v2026.11.12.1`: günün N'inci birleşmesi) ve eski sürümleri siler. Sürüm notlarını `build-tools/surum_notlari.py` birleşen PR başlıklarından yazar. |
 | `allies/` | Hazır müttefik (komşu) adaları, JSON. |
 
 ## Testler

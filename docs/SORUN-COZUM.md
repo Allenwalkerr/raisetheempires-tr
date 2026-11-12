@@ -83,7 +83,7 @@ Bu proje üzerinde çalışırken bulunan, ilk bakışta belli olmayan hatalar v
   - Sebebi: eski kodda (61ac7a8 ve öncesi) 500 işleyicisi çökme günlüğünü metin editöründe açıyordu. Bir test isteği iş parçacığı (thread), testin monkeypatch'i geri alındıktan sonra çökünce editör açılıyordu.
   - Şimdi `conftest.py` bunu bütün koşu için kapatıyor, eşzamanlılık testi de iş parçacıklarını `finally` içinde bekliyor.
   - Eski koda karşı test çalıştırmayın.
-- **Satır sonları:** bu bilgisayarda `core.autocrlf=true`, yani çoğu dosya depoda LF, çalışma kopyasında CRLF. Depoda gerçekten CRLF olan kod dosyaları yalnızca `empires-server.py` ve `battle_engine.py` (kontrol: `git ls-files --eol | grep i/crlf`). `sed -i` kullanılmaz; düzenleyici dosyanın kendi satır sonunu korumalı. Normal `git commit` yeterli; commit'ten önce `git diff --stat` ile dosyanın baştan sona değişmediğine bakın.
+- **Satır sonları:** bu bilgisayarda `core.autocrlf=true`, yani çoğu dosya depoda LF, çalışma kopyasında CRLF. Depoda gerçekten CRLF olan kod dosyaları yalnızca `empires-server.py` ve `sunucu/battle_engine.py` (kontrol: `git ls-files --eol | grep i/crlf`). `sed -i` kullanılmaz; düzenleyici dosyanın kendi satır sonunu korumalı. Normal `git commit` yeterli; commit'ten önce `git diff --stat` ile dosyanın baştan sona değişmediğine bakın.
 - **Testler save.db'yi paylaşır:** `server` fixture'ı her testten sonra save.db'yi boşaltır. Bir test başka oyuncu gerekiyorsa onu kendisi oluşturmalı; önceki testlerin kayıtlarına güvenmemeli. Sunucunun bütün kayıtları dolaşan kodu (`get_saves`) bozuk kayıtları `validate_save` ile atlar.
 - **Yapay zekâ ajanlarının çalışma kopyaları** (`.claude/worktrees/…`) bazen eski bir commit'ten (a499313) açılıyor. İşe başlamadan önce doğru dala sıfırlayın.
 

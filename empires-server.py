@@ -1,4 +1,7 @@
 import os
+import sys
+# the server modules live in sunucu/; empires-server.py stays at the top as the program to start
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "sunucu"))
 import webbrowser
 import functools
 import pickle

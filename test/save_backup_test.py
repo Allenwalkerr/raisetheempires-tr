@@ -275,7 +275,10 @@ def test_the_frozen_program_runs_from_its_exe_folder(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "executable", str(tmp_path / "dist" / "RaiseTheEmpires.exe"))
     assert save_engine.base_path() == tmp_path / "dist"
     monkeypatch.setattr(sys, "frozen", False)
-    assert save_engine.base_path() == Path(save_engine.__file__).parent
+    # from the source the program's folder is the repository's top folder, where empires-server.py and the Flask
+    # templates are (not sunucu/, where save_engine.py is)
+    top = Path(__file__).resolve().parent.parent
+    assert save_engine.base_path() == top and (top / "empires-server.py").exists() and (top / "templates").is_dir()
 
 
 def log_file():
@@ -330,8 +333,9 @@ def test_the_crash_log_is_on_until_the_server_is_set_up(tmp_path):
     in a program of its own: the other tests have set_crash_log(False) (conftest.py)."""
     (tmp_path / "RaiseTheEmpires.ini").write_text("[InstallFolders]\nInstallPath=.\nMyGamesPath=.\n")
     repo = str(Path(__file__).resolve().parent.parent)
+    path = os.path.join(repo, "sunucu") + os.pathsep + repo  # the server modules are in sunucu/
     result = subprocess.run([sys.executable, "-c", "import save_engine; print(repr(save_engine.crash_log))"],
-                            cwd=tmp_path, env=dict(os.environ, PYTHONPATH=repo), capture_output=True, text=True,
+                            cwd=tmp_path, env=dict(os.environ, PYTHONPATH=path), capture_output=True, text=True,
                             timeout=120)
 
     assert result.returncode == 0, result.stderr

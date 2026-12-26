@@ -36,8 +36,8 @@ Adımlar: `["tikla", x, y]`, `["bekle", ms]`, `["resim", ad]`, `["surukle", x1, 
 ## Bilinen tuzaklar
 
 - Türkçe için önce `python turkce/kur.py .` (modu `./mods` altına kurar; `mods/mods.conf` değişir, gönderme).
-- Ruffle `serverTime`'ı yanlış veriyor (açılıştan beri geçen süre): ona dayanan saatler (fabrika, Meclis saldırısı)
-  burada denenemez. Ayrıntı: `DENENECEKLER.md`.
+- Saat: 26 Aralık 2026'ya kadar oyunun saati burada 1970'ten başlıyordu (sebep `ruffle.html`, düzeldi; ayrıntı:
+  `DENENECEKLER.md`). Tarihe bağlı özellikler artık burada denenebilir.
 - Binaları ekranda görmek için `kayit_kur.py` ile bitmiş halde ekle; Kuzgun Saldırısı açılışını atlamak için
   `"oyuncu": {"mayhemEvents": {"DramaStarted": true}}`.
 

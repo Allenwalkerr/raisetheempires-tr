@@ -60,10 +60,11 @@ paketi (Windows), kullanıcının kendi kaydı.
 | S1 | Geçti | Savaş haritası -> San Topaz II -> 3 müttefik -> 4 birim -> "Savaş!": `addFleet`, saldırı 150 -> 27, karşı saldırı 980 -> 797, enerji -1, ganimet. Müttefik Natalie: `assignConsumable` (A0A), sunucu "%20 güç artışı" uyguladı, `resolveBattle`. |
 | Dayanıklılık | Hata yok | 15 dk açık: hata/çökme 0, kare hızı ~6/sn sabit (yazılımla çizim), bellek 2281 -> 3004 MB basamaklı arttı (Ruffle mı oyun mu ayrılamadı, doğrulanamadı). `dayaniklilik.js`. |
 
-**Ruffle saat hatası (sunucunun değil):** `GlobalEngine.updateTimers` (ofset 6) `serverTime`'ı sınıfın kendi
-`getTimer`'ından alır (ad alanı boş; gerçek Flash'ta Unix ms). Ruffle bunu `flash.utils.getTimer`'a (açılıştan beri
-geçen ms) bağlıyor. Bu yüzden Ruffle'da `serverTime`'a dayanan saatler yanlış: fabrika 20775 gün (ekranda 75),
-Meclis saldırısı `endTime` 345615 (4 gün + 15 sn). Bu saatler bulutta denenemez; kullanıcının oyununda denenmeli.
+**Saat hatası (düzeldi, 26 Aralık 2026; Ruffle'ın değil, sayfanın hatasıydı):** `ruffle.html` `serverTime`'ı satır başı
+sekmeleriyle verdiği için oyun onu bulamıyor, saat 1970'ten başlıyordu. 12 Kasım'daki "Ruffle `getTimer`'ı yanlış
+bağlıyor" açıklaması yanlıştı. Aynı kayıt, aynı sunucu: istek `stamp`'i eski sayfada 45130, yenisinde 1798324112072;
+Meclis saldırısı `endTime` artık şimdi + 4 gün (345600 sn). Fabrika süresi (F1) ve Dünya Oyunları (W1) yeni sayfayla
+yeniden denenmedi; ikisinin tuhaf sonucu da büyük olasılıkla bundandı.
 
 **F5 denemeleri (kayıp/hata arandı):**
 - Birim koy + F5: geçti. Mağazadan Ejder Piyadesi (70 nakit): nakit 97494 -> 97424, `infantry11` adada; F5'ten sonra

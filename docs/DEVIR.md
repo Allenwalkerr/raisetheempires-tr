@@ -12,7 +12,7 @@ Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları g�
   (`login_clock`).
 - PR #58: çeviri denetimi, yaklaşık 340 düzeltme.
 
-**Yol haritası (`docs/YOL-HARITASI.md`, `yol-haritasi` dalı):** ölçüme dayalı öncelik sırası; sayıları
+**Yol haritası (`docs/YOL-HARITASI.md`):** ölçüme dayalı öncelik sırası; sayıları
 `docs/denetim/hesap/yol-haritasi/olcum.py` üretir; bağımsız denetimden geçti. Sıradaki işler, sırayla:
 1. Kaydı dosya olarak indir ve başka bilgisayarda yükle (yedek listesi ve geri getirme kayıt düzenleyicide zaten var).
 2. Liderlik tablosu (botlarla).
@@ -23,8 +23,14 @@ Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları g�
 Her iş için önce tasarım notu (yol haritası 5. bölüm).
 
 **Depo olayı (Kasım 2026):** depo GitHub'da silindi, sonra geri getirildi; kullanıcı GitHub adını değiştirdi.
+Güncel adres: `Allenwalkerr/raisetheempires-tr` (eski adres `lahmacunveayran/...` açılmıyor).
 Yeni bir oturum depoya ulaşamazsa: deponun güncel adresi kullanıcıdan alınır, Claude GitHub uygulamasının izni
 yeniden verilir (github.com/apps/claude).
+
+**Gönderilmemiş dallar (26 Aralık 2026):** yol haritası GitHub'a hiç gitmemişti; oturum kaydından yeniden kuruldu.
+Üç eski dal (`arsiv/kayit-mutant`, `arsiv/savas-mutant`, `arsiv/megaseries-guncel`) yalnızca kullanıcıya verilen
+`devir.bundle` dosyasında. Oradaki mutant dallarının test değişikliklerinin çoğu `main`'de; ölçüm raporları
+karşılaştırılmadı.
 
 **Kullanıcıda denenecek (bulutta yapılamaz):** kayıt yedeği (`TurkceOyun\yedekle.py`), son sürümle kurulum,
 oyunda çeviri ve birlik adları, yeni oyun sayfasının eski Flash tarayıcısında (Chromium 82) akıcılığı, saate bağlı

@@ -97,7 +97,7 @@ Puan tek ölçü değil: F'nin içeriği A'dan gelir, C de A ve B'nin üzerine k
 1. **E. İndir/yükle (yapıldı, bkz. DEVIR.md):** kaydı tek tıkla dosya olarak indirme ve başka bilgisayarda yükleme (SHA-256 özetli; yüklemede
    şema ve kimlik denetimi, eski hâl önce yedeğe). Yedek listesi ve geri getirme zaten kayıt düzenleyicide var;
    oyun sayfasından ona daha görünür bir bağlantı yeterli.
-2. **B. Liderlik tablosu:** `leaderboardsVariant` 2 ve girişte `initUser.leaderboards`; `getLeaderboards`'a gerçek
+2. **B. Liderlik tablosu (yapıldı, bkz. DEVIR.md):** `leaderboardsVariant` 2 ve girişte `initUser.leaderboards`; `getLeaderboards`'a gerçek
    cevap: oyuncu ve botlar, tablolar oyunun kendi tanımlarından
    (veride 85 yerde `leaderboardId`: 53 `campaign`, 32 `campaign2`, yani sefer ilerlemesi tabloları). Önce
    istemcinin beklediği yapı bayt kodundan okunur.

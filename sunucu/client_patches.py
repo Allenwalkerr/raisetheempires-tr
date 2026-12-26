@@ -9,6 +9,11 @@ import zlib
 #   pushnan; setlocal 12 .. setlocal 15; pushfalse (0x27) -> pushtrue (0x26); setlocal 5
 PATCHES = [
     (bytes.fromhex("28630c28630d28630e28630f276305"), bytes.fromhex("28630c28630d28630e28630f266305")),
+    # Leaderboard.getAllPlayers starts with [ZGlobal.player.uid] and adds the neighbors. The player's own island is one
+    # of the neighbors here (the server lists every save game), so the player got a second line with 0 points. Start
+    # with an empty list; the server always sends the player's own line.
+    #   getlex ZGlobal; getproperty player; getproperty uid; newarray 1 -> 9 x nop; newarray 0
+    (bytes.fromhex("60b70f669a5666be175601800cd5"), bytes.fromhex("0202020202020202025600800cd5")),
 ]
 
 

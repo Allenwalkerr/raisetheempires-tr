@@ -156,6 +156,7 @@ def test_a_server_without_the_flag_changes_nothing_at_login(server, login_clock)
     def stable(user):  # the id of the player and the neighbours differ from login to login
         user = copy.deepcopy(user)
         user["userInfo"]["player"].pop("uid"), user.pop("neighbors")
+        user.pop("leaderboards", None)  # in the answer only: scores by the ids of the player and the neighbours
         return user
 
     assert stable(data) == stable(without_data)

@@ -82,6 +82,9 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   evler tek tıkla toplanır, dolu bloğa %5 / %7 / %10 altın bonusu verilir (`neighborhood.py`). 2. ve 3. blok için
   gereken parça penceresi (`PU_NeighborhoodParts.swf`) dosyalarda yok; yerine başka binanın parça penceresi
   gönderilir (aynı alanlar, farklı resim). Oyunda henüz denenmedi.
+- **Liderlik tabloları** (`--no-leaderboards` ile kapanır): kupa düğmesi oyunun kendi tablolarını açar. Sen, bu
+  bilgisayardaki öbür kayıtlar ve oyunun müttefikleri sıralanır; yeterli puana ulaşınca ödülünü "Topla" ile alırsın
+  (`leaderboards.py`).
 - **Birim depoları** (deneysel, varsayılan kapalı): sunucu `--warehouses` ile açılınca hava, deniz ve kara depoları
   (WHS1, WHN1, WHA1) mağazada görünür; 23. seviyede görevle de gelir. Adadaki ya da envanterdeki birimi depoya
   sürükleyip koyabilir, tekrar çıkarabilir, parçalarla depoyu büyütebilirsin (`warehouses.py`). Oyunda henüz denenmedi.

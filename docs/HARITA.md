@@ -39,6 +39,7 @@ Başlatılan program `empires-server.py` depo kökündedir; diğer modüller `su
 | `pvp_immunity.py` | Elçilik kalkanı (IMM): kalkanı başlatma ve komşu yeriyle uzatma. |
 | `parts_building.py` | Parçayla açılan binalar: aşama geçerken parçaları envanterden alır. |
 | `bot_empires.py` | Çevrimdışı küresel PvP için 15 bot imparatorluk; denge ölçümü docstring'de. |
+| `leaderboards.py` | Liderlik tabloları (kupa düğmesi): puan sayma, sıralama, ödüller, haftalık sekme değişimi. Varsayılan açık, `--no-leaderboards` ile kapanır. |
 | `client_patches.py` | İstemciye uygulanan küçük bayt yamaları. |
 | `black_market.py` | Kara Borsa takası (`tradeForPart`): hurda, nadir kaynak ve altın karşılığı parça. Deneyi kapalı. |
 | `revive_allies.py` | PvP'de ölen müttefikleri nakitle canlandırma (`reviveAllies`). Deneyi kapalı. |

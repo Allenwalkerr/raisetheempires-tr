@@ -25,7 +25,18 @@ Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları g�
    Bilinen sınırlar: yüklemeden **önceki** sıradan bir yedek geri getirilirse avatar ve Titan savaşı yüklenen dosyanınki
    kalır; elle eksiltilmiş bir dosya (`expansions`, `energy` yok) yüklenir ama girişte açılmaz, öbür kayıtlar etkilenmez.
    Komşular, ana sayfa ve değişiklikler sayfaları da öyle; eski Facebook görünümünde sayfa kalmadı.
-2. Liderlik tablosu (botlarla).
+2. Liderlik tablosu: **yapıldı** (`sunucu/leaderboards.py`, varsayılan açık, `--no-leaderboards` kapatır). Kupa düğmesi
+   oyunun kendi tablolarını açar; oyuncu, bu bilgisayardaki öbür kayıtlar ve oyunun müttefikleri sıralanır.
+   - Puan istemcinin saydığı olaylardan sayılır (`LeaderboardManager`): yok edilen birim, kritik vuruş, güç, XP, siyah
+     kalp, Element Z ve altın harcaması, ustalık, komşu savunması; sefer ve dalga tabloları kayıttan. Eski kayıtlar
+     sefer dışında 0'dan başlar.
+   - **Bizim kuralımız (oyunda ne olduğu bilinmiyor):** müttefiklerin puanı seviyelerine göre sabittir, en yüksek
+     seviyede altın ödülün %60-100'ü. Müttefikler oynamaz, puanları değişmez.
+   - Pencerede 9 sekme var (`LeaderboardScreen.tabs`), oynanabilir tablo 12: her pazartesi (UTC) üç tablo dinlenir,
+     puanları saymaya devam eder. Hâkimiyet tablosu kapalı: sunucu o puanı tutmuyor.
+   - Tabloların bitişi veride 2032: haftalık sıfırlanma yok, her ödül bir kez alınır.
+   - Ruffle'da sekmeler, puanlar, ödül alma ve yeniden açılış denendi (85. seviye kayıt); gerçek Flash'ta denenmedi.
+   - İstemci yaması: oyuncu kendi komşusu olarak da geldiği için ikinci, 0 puanlı satırı çıkıyordu (`client_patches.py`).
 3. Bot akınları: botlar oyuncunun adasını işgal eder (bugün kimse etmiyor).
 4. "Sen yokken" özeti.
 5. Bayram takvimi ve oyunun kendi Türk birlikleri.

@@ -64,6 +64,7 @@ import world_games
 import le_factory
 import defense_tower
 import neighborhood
+import leaderboards
 import warehouses
 import bot_empires
 import megaseries
@@ -300,9 +301,8 @@ def get_allies_id(saves):
             if "appFriendId" in ally and ally["appFriendId"] is not None] + get_sessions_id(saves)
 
 
-def get_allies_info():
-    return [ally["info"] for ally in allies.values() if ally["info"] and ally.get("neighbor")]+ get_sessions_info(
-        get_saves())
+def get_allies_info(saves):
+    return [ally["info"] for ally in allies.values() if ally["info"] and ally.get("neighbor")] + get_sessions_info(saves)
 
 
 @app.route("/nodebug.html")
@@ -727,6 +727,7 @@ def game_settings_file():
     xml = quest_trees.patch_settings_xml(xml, spots)
     # parts events need their dates and some replaced assets, see event_buildings
     xml = event_buildings.patch_settings_xml(xml, event_buildings.served_event())
+    xml = leaderboards.patch_settings_xml(xml)
     return Response(xml, mimetype="text/xml", headers={"Cache-Control": "no-store"})
 
 
@@ -1092,6 +1093,8 @@ def post_gateway():
 # errorType of a call that failed on the server: not Transaction.NO_ERROR, RETRY_TRANSACTION (28) or FORCE_RELOAD (29),
 # so the client gives the answer to that call's transaction (onFault) and goes on with the rest of the batch
 CALL_FAILED = 100
+# calls whose changes are no points on the leaderboards: the login
+NOT_COUNTED = ('UserService.initUser',)
 
 
 def guarded_call(reqq, batch_id):
@@ -1105,7 +1108,10 @@ def guarded_call(reqq, batch_id):
         snapshot = None
     try:
         with defer_save_writes():
+            before = leaderboards.totals()
             response = call_response(reqq, batch_id)
+            if reqq.functionName not in NOT_COUNTED:
+                leaderboards.count_changes(before)
             # a value the save game can't hold fails this call now, not the whole batch when the save is written
             encode = getattr(getattr(app.session_interface, "serializer", None), "encode", None)
             if encode is not None:
@@ -1308,7 +1314,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'UserService.clearIncentive':
         resps.append(dummy_response())
     elif reqq.functionName == 'UserService.collectLeaderboards':
-        resps.append(dummy_response())
+        resps.append(leaderboards.collect_response(reqq.params[0]))
     elif reqq.functionName == 'PVPService.completeSocialRepel':
         resps.append(dummy_response())
     elif reqq.functionName == 'UserService.crewNeighborPoll':
@@ -1346,7 +1352,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'FeedService.getFeed':
         resps.append(dummy_response())
     elif reqq.functionName == 'UserService.getLeaderboards':
-        resps.append(dummy_response())
+        resps.append(leaderboards.get_response(reqq.params[0], get_saves()))
     elif reqq.functionName == 'PVPService.getNeighborVisitChallenges':
         resps.append(neighbor_invader_response(reqq.params[0]))
     elif reqq.functionName == 'UserService.getPrisonerInfo':
@@ -1748,7 +1754,7 @@ def init_user():
                       }
 
         },
-        "neighbors": get_allies_info(),
+        "neighbors": get_allies_info(get_saves()),
         "unlockedResource": {"aluminum": 3, "copper": 4, "gold": 5, "iron": 6},
         "showBookmark": True,
         "firstDay": True,
@@ -1840,6 +1846,7 @@ def init_user():
 # Q0516 ? start
 def user_response():
     new_quests = []
+    saves = get_saves()
     if 'user_object' in session:
         print("Loading user from save")
         if not validate_save(session):
@@ -1859,7 +1866,7 @@ def user_response():
 
         qc = session['quests']
 
-        user["neighbors"] = get_allies_info()
+        user["neighbors"] = get_allies_info(saves)
 
         meta = {"newPVE": 0, "QuestComponent": [e for e in session['quests'] if e["complete"] == False]}
 
@@ -1961,6 +1968,7 @@ def user_response():
     defense_tower.update_defense_tower(user, new_quests, meta)
     neighborhood.update_neighborhood(user, new_quests, meta)
     warehouses.update_warehouses(user, new_quests, meta)
+    leaderboards.update_leaderboards(user)
     handle_quest_progress(meta, progress_inventory_count())
     handle_quest_progress(meta, progress_neighbor_count())
     handle_quest_progress(meta, progress_upgrades_count())
@@ -1987,7 +1995,8 @@ def user_response():
     merge_quest_progress(new_quests, session['quests'], "session quest")
     user_response = {"errorType": 0, "userId": get_zid(), "metadata": meta,
                      # {"name": "Q0531", "complete":False, "expired":False,"progress":[0],"completedTasks":0},{"name": "QW120", "complete":False, "expired":False,"progress":[0],"completedTasks":0}
-                     "data": user}
+                     # not kept in the save game: the client asks for it again when it opens the leaderboards
+                     "data": {**user, "leaderboards": leaderboards.results(saves)} if settings.leaderboards else user}
     return user_response
 
 

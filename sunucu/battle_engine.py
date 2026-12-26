@@ -14,6 +14,7 @@ from save_engine import get_saves, store_session
 import bot_empires
 import bounty_center
 import titan_lab
+import leaderboards
 
 
 class StaleBattleReference(Exception):
@@ -166,6 +167,11 @@ def battle_complete_response(params):
             print("Attacking for", damage , "damage, enemy hp:", baddie_strengths[enemy_unit_id], roll, "after seed", get_seed_w(),get_seed_z(), repr(init_seed))
             if damage > 0:
                 doBattleRewards(hit_type, baddie_attack_strength, damage, friendly_strength, glancing=not hit)
+            # LeaderboardManager.onUnitKilled / onUnitHit: the player's own attacks, not the kills of a power
+            if hit_type in ("kill", "criticalkill"):
+                leaderboards.add_points("unitsKilled")
+            if hit_type in ("criticalhit", "criticalkill"):
+                leaderboards.add_points("criticalHits")
             handle_quest_progress(meta, progress_battle_damage_count("battleDamage", damage, friendlies[player_unit_id], baddies[enemy_unit_id]))
 
         elif damage > 0 and is_shielded(ally_target, active_consumables) == True:
@@ -358,6 +364,7 @@ def handle_win(baddie_strengths, meta, params, friendlies, friendly_strengths):
             tokens_after = get_min_island_mastery_from_battle()
             if tokens_after > tokens_before:
                 do_rewards("Mastery Token", {"_type": "item", "_item": "VTK", "_count": "1"}, meta)
+                leaderboards.add_points("campaignMastery")
 
         elif "attackHostId" in params:
             print("challenge won")
@@ -369,6 +376,7 @@ def handle_win(baddie_strengths, meta, params, friendlies, friendly_strengths):
                 neighbor_repelled(session["fleets"]["FleetName"])
             elif session["fleets"]["FleetName"]["status"] == 4096:
                 print("survival won")
+                leaderboards.survival_won(session["fleets"]["FleetName"]["playerLevel"])
             else:
                 print("repel won")
                 del session['user_object']["pvp"]["invaders"]["u" + session["fleets"]["FleetName"]["uid"]]
@@ -380,6 +388,7 @@ def handle_win(baddie_strengths, meta, params, friendlies, friendly_strengths):
                     neighbor_repelled(enemy_fleet)
                 elif session["fleets"]["FleetName"]["status"] == 4096:
                     print("survival with consumable won")
+                    leaderboards.survival_won(session["fleets"]["FleetName"]["playerLevel"])
                 else:
                     print("repel with consumable won")
                     del session['user_object']["pvp"]["invaders"]["u" + enemy_fleet['uid']]
@@ -395,6 +404,7 @@ def neighbor_repelled(enemy_fleet):
               str(save['user_object']["userInfo"]["player"]["uid"]) == str(enemy_fleet.get("invaded_uid"))]
     save['user_object']["pvp"]["invaders"]["u" + str(enemy_fleet.get("uid"))]["dID"] = get_zid()
     store_session(save)
+    leaderboards.add_points("whiteKnightRepels")
 
 
 def invasion_complete(enemy_fleet_uid, params, friendlies, friendly_strengths):
@@ -1066,6 +1076,8 @@ def assign_consumable_response(params):
         targeted = True
         enemy_turn = is_affected_by_consumable(("AI", None), {"consumable":{}}, active_consumables)
         handle_quest_progress(meta, progress_useGeneral_consumable(selected_consumable,enemy_turn))
+        if not enemy_turn and "-secondary" not in selected_consumable["consumable"]:  # LeaderboardManager.onUnitPowerUsed
+            leaderboards.add_points("powerUpAddict")
 
 
 

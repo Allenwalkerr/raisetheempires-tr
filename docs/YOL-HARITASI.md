@@ -8,24 +8,32 @@ Doğrulanamayan her şey "doğrulanamadı" diye yazılıdır.
 ## 1. Ne bulduk
 
 ### 1.1 Oyunun savunma yarısı karşısında tehdit olmadan duruyor
-Oyuncunun kendi adasına hiçbir kod işgal yazmıyor. `pvp.invaders`'a yeni işgal yazan tek satır
-`empires-server.py` `occupation_place_response` içinde (ölçüm 5): o da oyuncunun **saldırdığı** adaya yazar.
-`sunucu/defense_tower.py` başındaki not da aynısını söylüyor: "no bot code writes to pvp.invaders of the player".
-Sonuç: Savunma Kulesi, Elçilik kalkanı, işgali püskürtme, mürettebatla savunma, kalkan (`pvp_immunity`) çalışıyor
-ama oyuncuyu tehdit eden kimse yok. Oyunun çekirdek döngüsünün (kur, büyüt, saldır, **savun**) bir ayağı eksik.
+Hiçbir bot oyuncunun adasını işgal etmiyor. `pvp.invaders`'a yeni işgal yazan tek satır `empires-server.py`
+`occupation_place_response` içinde (ölçüm 5): o da **saldırılan** adaya yazar. Oyuncunun kendi adası yalnızca aynı
+bilgisayardaki ikinci bir kayıt ona saldırırsa işgal edilir. `sunucu/defense_tower.py` başındaki not da aynısını
+söylüyor: "no bot code writes to pvp.invaders of the player". Kuzgun Saldırısı (`--mayhem`) bir etkinlik saldırısıdır,
+işgal yazmaz. Sonuç: işgali püskürtme, mürettebatla savunma, kalkan (`pvp_immunity`) ve bayrakla açılan Savunma
+Kulesi var, ama oyuncuyu düzenli olarak tehdit eden kimse yok. Oyunun çekirdek döngüsünün (kur, büyüt, saldır,
+**savun**) bir ayağı eksik.
 
-### 1.2 İstemcinin 198 sunucu çağrısından 110'u boş cevaplanıyor
-- İstemci 198 farklı AMF çağrısı yapıyor; sunucunun 196'sında dalı var (eksik: iki "reklam izle" çağrısı).
-- 196 dalın 110'u yalnızca `dummy_response()` dönüyor. Bunların bir kısmı zararsız "gördüm" bildirimi; ama 54'ü veri
-  ya da işlem bekleyen türden (`get…`, `load…`, `buy…`, `complete…`). Bütün sistemler bu yüzden kapalı: İttifak
-  (17 çağrı), Dünya Hakimiyeti (5), Ölüm Maçı (4), Mini oyun (4), liderlik tablosu, esir kampı, gizemli birim...
-- Liderlik tablosu özel bir durum: istemci her açılışta ister (`TInitUser` → `LeaderboardManager.init` →
-  `TGetLeaderBoard`), sunucu boş döner.
+### 1.2 İstemcinin 198 sunucu çağrısından 113'ü boş cevaplanıyor
+- İstemci 198 farklı AMF çağrısı yapıyor; sunucunun 196'sında dalı var. Dalı olmayan iki "reklam izle" çağrısı da
+  sondaki `else` ile boş cevap alıyor.
+- 111 dal yalnızca `dummy_response()` dönüyor; dalsızlarla birlikte 113 çağrı boş cevaplanıyor. Bunların bir kısmı
+  zararsız "gördüm" bildirimi; bir kısmı ise bütün bir sistemin verisi: İttifak (17 çağrı), Dünya Hakimiyeti (5),
+  Ölüm Maçı (4), Mini oyun (4), liderlik tablosu, esir kampı, gizemli birim...
+- Liderlik tablosu: girişte istemci tabloları yalnızca `leaderboardsVariant` 2 iken kaydeder
+  (`TInitUser.internalInitUser` → `LeaderboardManager.register`); sunucu 0 gönderiyor (`empires-server.py`
+  `"leaderboardsVariant": 0`). Tabloyu sunucudan isteyen tek yer tablo ekranının açılışı
+  (`LeaderboardScreen.onLoadComplete` → `LeaderboardManager.init` → `TGetLeaderBoard`); cevap boş.
 
-### 1.3 İstemcide 148 deney anahtarı var, sunucu 19'unu açıyor
-Zynga özellikleri `ExperimentsManager`'daki anahtarlarla açıp kapatıyordu. 148 sabitin 19'u girişte gönderiliyor
-(`empires-server.py`, `"experiments"`). Çoğu küçük fiyat ya da görünüm denemesi; ama bazıları bütün bir sistemin
-ana anahtarı (`empire_domination_master`, `empire_prisoncamp_master`, `empire_buildable_zcollider_master`...).
+### 1.3 İstemcide 148 deney anahtarı var, çoğu kapalı
+Zynga özellikleri `ExperimentsManager`'daki anahtarlarla açıp kapatıyordu. Girişteki sabit blok 19 anahtar
+gönderiyor (`empires-server.py`, `"experiments"`); `sunucu/` altında 14 modül (etkinlik binaları, Ödül Merkezi,
+Hazine, slot makinesi, mini seriler ve bayrakla açılanlar) ayrıca kendi anahtarlarını ekliyor. Girişte toplam kaç
+anahtarın açık olduğu ölçülmedi (doğrulanamadı). Kapalı olanların çoğu küçük fiyat ya da görünüm denemesi; ama
+bazıları bütün bir sistemin ana anahtarı (`empire_domination_master`, `empire_prisoncamp_master`,
+`empire_buildable_zcollider_master`...); bunların hiçbiri sunucu kodunda geçmiyor.
 
 ### 1.4 Hangi sistem açılabilir: kod, dosya ve veri
 Ölçüm 3: sistemin istemci kodu, kodun düz metin olarak istediği pencere dosyaları ve arşivde olup olmadıkları.
@@ -50,15 +58,17 @@ ana anahtarı (`empire_domination_master`, `empire_prisoncamp_master`, `empire_b
 gün bulunursa yeniden değerlendirilir. Sınır: dosya sayımı yalnızca kodda düz metin geçen yolları kapsar.
 
 Dünya Hakimiyeti'nin kuralları oyunun verisinde eksiksiz: 150 rütbe eşiği (`<dominance><rank requiredDominance>`),
-kazanç tabloları (`dominanceGainWin`, `dominanceGainRevenge`, `dominanceCapParticipation`) ve 31 ayrı denge değeri
-(`DominanceMinLevel`, `DominationDefaultDefenceForce0..2`, kayıp yüzdeleri...). Kuralları uydurmamız gerekmiyor.
+kazanç tabloları (`dominanceGainWin`, `dominanceGainRevenge`, `dominanceCapParticipation`) ve 27 ayrı denge değeri
+(`DominanceMinLevel`, `DominationDefaultDefenceForce0..2`, kayıp yüzdeleri...; ayrıca 4 simge yolu). Kuralları uydurmamız gerekmiyor.
 Not: 2012 haberleri en yüksek rütbeyi 100 diye yazıyor [1]; bizim verimizde 150 rütbe var. Geçerli olan oyunun verisi.
 
 ### 1.5 Elimizde hazır temel var
 - `sunucu/bot_empires.py`: savaş motoruyla ölçülerek dengelenmiş botlar (oyuncunun seviyesindeki bota karşı
   yaklaşık %50 kazanma; `docs/denetim/hesap/savas/bot_denge.py`). Hakimiyet rakipleri ve akınlar bunun üzerine kurulur.
-- `sunucu/save_engine.py`: her kayıt için son 20 yedek (`backups.db`), ama ekranı yok.
-- 599 test, emülatör düzeneği (`turkce/araclar/emulator/`), bayrakla açılan özellikler (`RaiseTheEmpires.ini`).
+- `sunucu/save_engine.py`: her kayıt için son 20 yedek (`backups.db`); kayıt düzenleyici (`/save-editor`, sayfada
+  "Kaydı düzenle") yedekleri tarihle listeliyor, geri getiriyor (önce şimdiki hâli yedekliyor) ve silinen kaydı geri
+  getiriyor. Eksik olan: kaydı dosya olarak indirip başka bilgisayarda yüklemek.
+- 757 test (pytest toplaması, parametreli olanlar dahil), emülatör düzeneği (`turkce/araclar/emulator/`), bayrakla açılan özellikler (`RaiseTheEmpires.ini` `[Features]`, `sunucu/init_settings.py`).
 
 ## 2. Nasıl sıraladık
 
@@ -68,8 +78,8 @@ yayın kaydı; 0,3–1,0), **Emek** (tahmini çalışma oturumu: 1, 2, 3, 5, 8).
 
 | Kod | Aday | Etki | Güven | Emek | Puan |
 |---|---|---|---|---|---|
-| E | Yedek "zaman makinesi" + indir/yükle | 3 | 1,0 | 2 | 15,0 |
-| B | Liderlik tablosu (botlarla) | 3 | 0,8 | 2 | 12,0 |
+| E | Kaydı dosya olarak indir/yükle | 2 | 1,0 | 1 | 20,0 |
+| B | Liderlik tablosu (botlarla) | 3 | 0,7 | 2 | 10,5 |
 | F | "Sen yokken" + imparatorluk günlüğü | 3 | 1,0 | 3 | 10,0 |
 | A | Bot akınları: oyuncu işgal edilir | 5 | 0,8 | 5 | 8,0 |
 | D | Bayram takvimi + Türk birimleri + sezon paketleri | 4 | 0,6 | 3 | 8,0 |
@@ -84,10 +94,11 @@ Puan tek ölçü değil: F'nin içeriği A'dan gelir, C de A ve B'nin üzerine k
 ## 3. Yol haritası
 
 ### Faz 1: Güven ve hızlı kazanç
-1. **E. Yedek zaman makinesi:** `backups.db`'deki yedekleri tarih listesiyle gösteren sayfa; seçileni geri getirme
-   (önce şimdiki hâlin yedeği). Yanına tek tıkla indir/yükle (SHA-256 özetli dosya; socialempires-tr `kayit_yedek.py`
-   gibi, ama bizdeki yedek veritabanının üzerine).
-2. **B. Liderlik tablosu:** `getLeaderboards`'a gerçek cevap: oyuncu ve botlar, tablolar oyunun kendi tanımlarından
+1. **E. İndir/yükle:** kaydı tek tıkla dosya olarak indirme ve başka bilgisayarda yükleme (SHA-256 özetli; yüklemede
+   şema ve kimlik denetimi, eski hâl önce yedeğe). Yedek listesi ve geri getirme zaten kayıt düzenleyicide var;
+   oyun sayfasından ona daha görünür bir bağlantı yeterli.
+2. **B. Liderlik tablosu:** `leaderboardsVariant` 2 ve girişte `initUser.leaderboards`; `getLeaderboards`'a gerçek
+   cevap: oyuncu ve botlar, tablolar oyunun kendi tanımlarından
    (veride 85 yerde `leaderboardId`: 53 `campaign`, 32 `campaign2`, yani sefer ilerlemesi tabloları). Önce
    istemcinin beklediği yapı bayt kodundan okunur.
 
@@ -106,7 +117,7 @@ Puan tek ölçü değil: F'nin içeriği A'dan gelir, C de A ve B'nin üzerine k
 5. **D.** Bayram takvimi: Ramazan ve Kurban hesapla (Diyanet ölçütü), milli bayramlar sabit.
    - Bayramda oyunun kendi Türk içeriği: UL40 Türk Piyadesi, UA48 Türk F16, BB16 Türk Ordusu Karargâhı, DB07.
      Veride Türk binasının fiyat ve parça deney anahtarları da var (`empire_buildable_turk_building_price/_parts`).
-   - Mevsimde oyunun kendi `Season_*` paketleri; Sınırlı Seri Fabrikası'nın dönüşü takvime bağlanır.
+   - Mevsimde oyunun kendi `Season_*` içeriği (veride öğelerin özelliği olarak); Sınırlı Seri Fabrikası'nın dönüşü takvime bağlanır.
    - Önce: mağazada görünürlüğün nasıl belirlendiği bayt kodundan okunur (doğrulanamadı).
 
 ### Faz 4: Büyük sistem
@@ -131,7 +142,7 @@ Puan tek ölçü değil: F'nin içeriği A'dan gelir, C de A ve B'nin üzerine k
 | Bot dünyası haber şeridinde yaşıyor | Botlar oyunun kendi işgal sistemiyle adana gelir (A); savaş motoruyla ölçülmüş denge zaten var. |
 | Bot yardımı günde bir | Bizde parça isteği anında ve sınırsız (`part_request_response`); A'dan sonra bot komşuların günlük sınırlı yardımına çevrilir. Oyunun kendi sınırları XML'den okunur. |
 | Kendi bayram hedefleri | Oyunun kendi sezon paketleri, etkinlik binaları ve Türk içeriğiyle (D). |
-| Günlük yedek, indir/yükle | Var olan `backups.db`'nin üzerine tarih seçmeli geri dönüş (E). |
+| Günlük yedek, indir/yükle | Tarihli yedek ve geri getirme bizde zaten var (kayıt düzenleyici); eksik olan dosya olarak indir/yükle (E). |
 | Haftalık turnuva, Elo | Oyunun kendi liderlik tablosu (B) ve Dünya Hakimiyeti rütbesi (C): uydurma bir sıralama yerine oyunun yayınlanmış sistemleri. |
 | "Sen yokken" | Gerçek akınlardan beslenir (F, A'dan sonra). |
 
@@ -149,6 +160,8 @@ Puan tek ölçü değil: F'nin içeriği A'dan gelir, C de A ve B'nin üzerine k
 ## 6. Doğrulanamayanlar
 - Akın: istemcinin oyuncunun kendi adasında işgalciyi göstermesi (emülatörde denenecek).
 - Türk birimlerinin mağazada görünürlüğü; hız seçicinin mümkün olup olmadığı.
+- Girişte toplam kaç deney anahtarının açık olduğu (yalnızca sabit blok ve ekleyen modüller sayıldı).
+- Arşivde olmayan pencerelerin başka bir SWF'nin içinde simge olarak bulunup bulunmadığı (yalnızca dosya adları arandı).
 - Süper maden, Gizemli birim, Harikalar, Z-Çarpıştırıcı'nın yayınlanıp yayınlanmadığı (kaynak bulunamadı).
 - Web kaynaklarına yalnızca arama özetleriyle bakıldı; sayfaların tamamı bu oturumun ağından açılamadı.
 

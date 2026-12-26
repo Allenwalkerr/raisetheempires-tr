@@ -1076,7 +1076,12 @@ def assign_consumable_response(params):
         targeted = True
         enemy_turn = is_affected_by_consumable(("AI", None), {"consumable":{}}, active_consumables)
         handle_quest_progress(meta, progress_useGeneral_consumable(selected_consumable,enemy_turn))
-        if not enemy_turn and "-secondary" not in selected_consumable["consumable"]:  # LeaderboardManager.onUnitPowerUsed
+
+    if selected_consumable is not None and not enemy_turn:
+        # LeaderboardManager.onUnitPowerUsed, sent by ApplyWeaponToFleet.unitSelected only: the powers with a weapon
+        # (BattleConsumable.createEffect), those of the allies too
+        power = selected_consumable["consumable"]
+        if "-secondary" not in power and (power.get("-diweapon") or power.get("-dotweapon")):
             leaderboards.add_points("powerUpAddict")
 
 

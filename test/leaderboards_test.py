@@ -22,6 +22,7 @@ import battle_reward_test as fights
 import event_buildings
 import init_settings
 import leaderboards
+import quest_engine
 import quest_trees
 from session_layer_test import INIT_USER, batch, new_save, quiet, stored
 
@@ -123,6 +124,18 @@ def test_broken_points_of_another_save_do_not_break_the_board():
         assert leaderboards.save_score(save, XP) == 0
 
 
+def test_a_broken_campaign_of_another_save_scores_0():
+    save = save_with(8)
+    world = save["user_object"]["userInfo"]["world"]
+    for broken in (None, [], {}, {"active": None}, {"active": [1]}, {"active": {"C003": None}},
+                   {"active": {"C003": {"status": None}}}):
+        world["campaign"] = broken
+        assert leaderboards.save_score(save, "campaign") == 0
+    world["campaign"] = {"active": {"C000": {"status": 99 << 20}}}  # more islands than C000 has: its last one
+    [c000] = [i for i in ROOT.find("items").findall("item") if i.get("code") == "C000"]
+    assert leaderboards.save_score(save, "campaign") == int(c000.findall("island")[-1].get("globalIslandIndex"))
+
+
 # --- the points -----------------------------------------------------------------------------------------------------
 
 def test_changes_of_a_call_count():
@@ -140,6 +153,22 @@ def test_changes_of_a_call_count():
         user["userInfo"]["world"]["resources"].update(coins=9000)
         leaderboards.count_changes(before)
         assert points() == {XP: 30, INFAMY: 2, MANA: 4, COINS: 600}
+
+
+def test_a_coin_reward_in_the_same_call_does_not_hide_what_was_spent():
+    """onResourceUpdated comes for each change: 500 spent count, the 1000 of the quest it completes do not."""
+    with app.test_request_context():
+        user = session["user_object"] = user_with()
+        session["quests"] = []
+        resources = user["userInfo"]["world"]["resources"]
+        resources["coins"] = 2000
+        for expected in (500, 1000):  # the reward of one call is not taken for one of the next
+            before = leaderboards.totals()
+            resources["coins"] -= 500
+            if expected == 500:
+                quest_engine.do_rewards("Quest", {"_type": "coins", "_count": "1000"}, {})
+            leaderboards.count_changes(before)
+            assert points() == {COINS: expected}
 
 
 @pytest.mark.parametrize("roll, left, expected", [
@@ -166,6 +195,27 @@ def test_kills_and_critical_hits_of_the_enemy_do_not_count(monkeypatch):
         fights.count_reward_rolls(monkeypatch)
         assert battle_engine.battle_complete_response(dict(fights.PARAMS))["data"]["ps"] == 0
         assert points() == {}
+
+
+@pytest.mark.parametrize("weapon", [True, False])
+def test_the_power_of_an_ally_counts_if_it_has_a_weapon(monkeypatch, weapon):
+    """BattleConsumable.createEffect: with a diweapon or dotweapon ApplyWeaponToFleet, which sends UNIT_POWER_USED,
+    without one AddToFleet, which does not. N04 is an air strike, N74 a stun without a weapon."""
+    code = "N04" if weapon else "N74"
+    [power] = [i.find("consumable") for i in ROOT.find("items").findall("item") if i.get("code") == code]
+    assert bool(power.get("diweapon") or power.get("dotweapon")) == weapon
+    monkeypatch.setattr(battle_engine, "lookup_items_by_type_and_subtype",
+                        lambda *args: [battle_engine.lookup_item_by_code(code)])
+    for params in ({"name": "-1", "code": "A0A"}, {"name": "fleet3_1", "code": code}):
+        with app.test_request_context():
+            fights.setup(monkeypatch, ["U05"], ["U01", "U01"], level=80,
+                         battle=([100], [30, 30], [], battle_engine.BattleContext()))
+            fights.player()["tutorialProgress"] = ""
+            fights.player()["inventory"]["items"][code] = 1
+            fights.fixed_rolls(monkeypatch, 0.5)
+            fights.count_reward_rolls(monkeypatch)
+            battle_engine.assign_consumable_response(dict(fights.PARAMS, id=0, ch=0, level=0, **params))
+            assert points() == ({POWERS: 1} if weapon else {}), params
 
 
 def test_a_power_counts_but_not_its_kill(monkeypatch):
@@ -316,6 +366,18 @@ def test_login_window_and_reward_through_the_server(server):
     assert save["user_object"]["userInfo"]["world"]["leaderboard"] == {XP: 1 << 28}
     assert save["leaderboards"] == {XP: 600}  # neither the login nor the reward gives points
     assert "leaderboards" not in save["user_object"]  # the results are not kept
+
+
+def test_a_reward_stays_taken_after_the_next_login(server):
+    client, sid = new_save(server, user_object=user_with(level=30), quests=[],
+                           save_version=__import__("empires-server").version, leaderboards={XP: 600})
+    take = ("UserService.collectLeaderboards", [{"id": XP, "index": 0, "cr": 0}])
+    login = ("UserService.initUser", ["", 0])
+    batch(client, login, take)
+    second = batch(client, login, take)[0]["data"]
+    save = stored(server, sid)["user_object"]["userInfo"]
+    assert second["userInfo"]["world"]["leaderboard"] == save["world"]["leaderboard"] == {XP: 1 << 28}
+    assert save["player"]["inventory"]["items"][xml_rewards(XP)[0].get("item")] == 1
 
 
 def test_a_call_that_costs_coins_counts_and_a_failed_one_does_not(server, monkeypatch):

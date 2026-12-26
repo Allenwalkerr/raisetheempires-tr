@@ -30,6 +30,8 @@ Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları g�
    - Puan istemcinin saydığı olaylardan sayılır (`LeaderboardManager`): yok edilen birim, kritik vuruş, güç, XP, siyah
      kalp, Element Z ve altın harcaması, ustalık, komşu savunması; sefer ve dalga tabloları kayıttan. Eski kayıtlar
      sefer dışında 0'dan başlar.
+   - Bilinen sınır: birliğin Element Z ile saldırısı (PT birimleri) ve Mech Lab harcaması sunucuda düşülmüyor (eski
+     eksik), Element Z tablosunda da sayılmıyor; pencere açılınca o puanlar geri gider.
    - **Bizim kuralımız (oyunda ne olduğu bilinmiyor):** müttefiklerin puanı seviyelerine göre sabittir, en yüksek
      seviyede altın ödülün %60-100'ü. Müttefikler oynamaz, puanları değişmez.
    - Pencerede 9 sekme var (`LeaderboardScreen.tabs`), oynanabilir tablo 12: her pazartesi (UTC) üç tablo dinlenir,

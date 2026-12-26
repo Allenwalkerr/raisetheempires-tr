@@ -17,7 +17,7 @@ import re
 import time
 import zlib
 
-from flask import session
+from flask import g, session
 
 from game_settings import game_settings
 from quest_engine import do_rewards
@@ -85,6 +85,7 @@ def totals():
     if not settings.leaderboards or not info:
         return None
     player = info["player"]
+    g.rewarded_coins = 0  # quest_engine.do_rewards adds to it
     return {"xp": player.get("xp", 0), "infamy": player.get("socialXpBad", 0),
             "elementZConsumed": (player.get("mana") or {}).get("value", 0),
             "resources": dict(info["world"].get("resources") or {})}
@@ -93,9 +94,12 @@ def totals():
 def count_changes(before):
     """The client counts each change of the player's experience, black hearts, Element Z and resources, wherever it
     comes from. So does this, from the difference one call of the game made."""
+    rewarded = g.get("rewarded_coins", 0)
     after = totals()
     if before is None or after is None:
         return
+    # a reward in the same call (the quest a purchase completes) does not make less of what was spent
+    after["resources"]["coins"] = after["resources"].get("coins", 0) - rewarded
     add_points("xp", after["xp"] - before["xp"])
     add_points("infamy", after["infamy"] - before["infamy"])
     add_points("elementZConsumed", before["elementZConsumed"] - after["elementZConsumed"])  # used, not won
@@ -105,11 +109,14 @@ def count_changes(before):
 
 def campaign_score(save, board_type):
     """The globalIslandIndex of the last island won (LeaderboardManager.onCampaignBattleWon)."""
-    active = ((save["user_object"]["userInfo"]["world"].get("campaign") or {}).get("active")) or {}
+    campaign = save["user_object"]["userInfo"]["world"].get("campaign")
+    active = campaign.get("active") if isinstance(campaign, dict) else None
     best = 0
-    for code, state in active.items():
+    # a broken save of another player must not stop the login of this one
+    for code, state in active.items() if isinstance(active, dict) else ():
         map_type, islands = ISLANDS.get(code, (None, []))
-        won = min(int(state.get("status", 0)) >> 20, len(islands))  # the island to play next, see set_active_island
+        status = _number(state.get("status")) if isinstance(state, dict) else 0
+        won = min(status >> 20, len(islands))  # the island to play next, see set_active_island
         if map_type == board_type and won > 0:
             best = max(best, islands[won - 1])
     return best

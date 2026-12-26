@@ -1,7 +1,7 @@
 import math
 from functools import reduce
 
-from flask import session
+from flask import g, session
 
 from game_settings import game_settings, lookup_item_by_code, lookup_state_machine, replenish_energy, lookup_yield, \
     allies, get_sessions_friends, lookup_items_by_unit_class, lookup_energy_cap
@@ -506,6 +506,7 @@ def do_rewards(label, raw_rewards, meta, inc_modifier=lambda a: a, item_modifier
     world = session['user_object']["userInfo"]["world"]
     resources = world['resources']
     resources['coins'] += int(inc.get('coins', 0))
+    g.rewarded_coins = g.get("rewarded_coins", 0) + int(inc.get('coins', 0))  # for leaderboards.count_changes
     resources['energy'] += int(inc.get('energy', 0)) #which one?  #repleenish!!
     resources['oil'] += int(inc.get('oil', 0))
     resources['wood'] += int(inc.get('wood', 0))

@@ -252,6 +252,41 @@ def test_hook_spots_are_free_land_next_to_buildings():
         assert not cells & taken
 
 
+def test_hook_spots_are_found_between_horizontal_roads():
+    # ROADS_WORLD with x and y swapped, so the spots are swapped too
+    world = {"sizeX": 30, "sizeY": 30, "roadData": ["5,5|20,5", "5,9|20,9"], "objects": []}
+
+    assert quest_trees.hook_spots(world) == [(6, 6), (11, 6), (16, 6)]
+
+
+def test_hook_spots_skip_taken_tiles():
+    # One more road tile at 7,8 lies in the spots (6,6)..(6,8). It is in the ring of (6,9), 11 land cells, so that one
+    # comes first; then (6,14) with 10; (6,4) and (6,19) have 6 each. (6,5) is too close to (6,9).
+    world = dict(ROADS_WORLD, roadData=ROADS_WORLD["roadData"] + ["7,8|7,8"])
+
+    assert quest_trees.hook_spots(world) == [(6, 9), (6, 14), (6, 4), (6, 19)]
+
+
+def test_hook_spots_keep_away_from_water():
+    # pirateship01 is a 1x1 water item (canBuildOn WV). At 3,10 it is 3 tiles left of x=6, within reach of the spots
+    # with y-3 <= 10 <= y+5, so y 5..13.
+    # Left are (6,14) with 10 land cells and (6,4) and (6,19) with 6.
+    world = dict(ROADS_WORLD, objects=[{"itemName": "pirateship01", "position": "3,10,0"}])
+
+    assert quest_trees.hook_spots(world) == [(6, 14), (6, 4), (6, 19)]
+
+
+@pytest.mark.parametrize("roads", [
+    ["2,0|2,20", "0,10|2,10"],      # (-1,7): 5 cells of the long road and 2 of the short one, but x=-1 is off the map
+    ["0,2|20,2", "10,0|10,2"],      # the same for y=-1
+    ["27,0|27,20", "27,10|29,10"],  # (28,7) would reach x=30, the map ends at 29
+    ["0,27|20,27", "10,27|10,29"],  # the same for y
+])
+def test_hook_spots_stay_on_the_map(roads):
+    # on the map no spot touches more than the 5 cells of the long road
+    assert quest_trees.hook_spots({"sizeX": 30, "sizeY": 30, "roadData": roads, "objects": []}) == []
+
+
 def test_patch_settings_puts_free_spots_first():
     hook = xml_trees()[TREE].find("hook").get("item")
     xml = '<questTrees><questTree id="%s"><hook item="%s"><pos>1,1</pos></hook></questTree></questTrees>' % (TREE, hook)

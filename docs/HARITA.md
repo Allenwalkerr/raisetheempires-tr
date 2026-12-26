@@ -83,6 +83,7 @@ Başlatılan program `empires-server.py` depo kökündedir; diğer modüller `su
 | `docs/denetim/hesap/` | Denetimlerde kullanılan ölçüm betikleri (yeniden çalıştırılabilir) |
 | `docs/SORUN-COZUM.md` | Bilinen tuzaklar, hata ve çözümleri |
 | `docs/DEVIR.md` | Son durum, açık işler, yeni oturuma devir |
+| `docs/YOL-HARITASI.md` | Sıradaki işlerin ölçüme dayalı sırası (sayılar: `docs/denetim/hesap/yol-haritasi/olcum.py`) |
 
 ## Git düzeni
 

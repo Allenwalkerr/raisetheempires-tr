@@ -90,7 +90,7 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
 
 ### Kolay yol: tek kurulum dosyası (Windows)
 
-Bu deponun [Releases](https://github.com/lahmacunveayran/raisetheempires-tr/releases/latest) sayfasından
+Bu deponun [Releases](https://github.com/Allenwalkerr/raisetheempires-tr/releases/latest) sayfasından
 `empires-setup.exe` dosyasını indirip çalıştırın. Python gerekmez. Kurulum paketi:
 
 - sunucuyu (`empires-server.exe`) ve oyun dosyalarını kurar;
@@ -100,6 +100,9 @@ Bu deponun [Releases](https://github.com/lahmacunveayran/raisetheempires-tr/rele
 Releases sayfasında her zaman tek bir sürüm vardır: en son hâli. `main` dalına her birleşmede yenisi yayınlanır
 (numarası tarihtir, örneğin `v2026.11.12.1`) ve eskisi kaldırılır. Sürüm notunda o sürümde nelerin değiştiği yazar.
 Güncellemeden önce kaydınızı yedekleyin (`Belgeler\My Games\RaiseTheEmpires\save.db`).
+
+**Başka bilgisayarda sürdürmek:** oyun sayfasındaki "Kaydı indir" kaydınızı tek dosya (`.rtekayit`) olarak indirir.
+Öbür bilgisayarda giriş sayfasındaki "Kayıt dosyasından yükle" ile açın; oradaki kayıtlara dokunmaz.
 
 Varsayılan kapalı özellikler (Mahalle, birim depoları, Savunma Kulesi, Dünya Oyunları, Birim Fabrikası, Kuzgun
 Saldırısı) kurulum klasöründeki `RaiseTheEmpires.ini` dosyasının `[Features]` bölümünden açılır: örneğin

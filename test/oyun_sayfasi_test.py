@@ -46,7 +46,7 @@ def taken_out_of_the_game(path):
     import sys
     sys.path.insert(0, os.path.join(TOP, "turkce", "araclar"))
     import swf_resimleri
-    name = os.path.relpath(path, os.path.dirname(SOURCES))
+    name = os.path.relpath(path, os.path.dirname(SOURCES)).replace(os.sep, "/")
     sources = json.load(open(SOURCES, encoding="utf-8"))
     if name not in sources:
         return False
@@ -107,17 +107,22 @@ def pictures_of(page_html):
     found = re.findall(r'<img[^>]*\ssrc="([^"]+)"', page_html)
     found += re.findall(r'<link[^>]*rel="[^"]*icon[^"]*"[^>]*href="([^"]+)"', page_html)
     found += re.findall(r"url\(['\"]?([^'\")]+)['\"]?\)", page_html)
-    css = open(os.path.join(TOP, "templates", "css", "oyun.css"), encoding="utf-8").read()
-    found += [os.path.normpath(os.path.join("css", u)) for u in re.findall(r"url\(['\"]?([^'\")]+)['\"]?\)", css)]
+    for name in re.findall(r'href="css/(oyun|sayfa)\.css"', page_html):
+        css = open(os.path.join(TOP, "templates", "css", name + ".css"), encoding="utf-8").read()
+        found += [os.path.normpath(os.path.join("css", u)) for u in re.findall(r"url\(['\"]?([^'\")]+)['\"]?\)", css)]
     return found
 
 
-@pytest.mark.parametrize("page", PAGES)
+@pytest.mark.parametrize("page", PAGES + ("/login.html", "/new.html", "/save-editor"))
 def test_the_game_pages_show_only_the_games_own_pictures(server, page):
     """The rule of the Turkish edition (CLAUDE.md): no picture made for the page, only the game's own files."""
     html = player_client(server).get(page).get_data(as_text=True)
     pictures = pictures_of(html)
-    assert any(p.startswith("img/oyun/cavus") for p in pictures)  # and the page's own <img>
+    figure = "subay-pano" if page == "/save-editor" else "cavus"
+    assert any(p.startswith("img/oyun/" + figure) for p in pictures)  # and the page's own <img>
+    assert "img/avatars/2_PincusCP_100.png" in pictures or page != "/new.html"
+    assert "img/oyun/cerceve.png" in pictures or page in PAGES  # the panels' frame, from sayfa.css
+    assert not re.search(r"<svg|<canvas", html, re.I)
     own = game_picture_hashes()
     assert sum("/assets/images/ui/Episodes/" in p for p in pictures) >= 10  # the wall of the game's scenes
     for picture in pictures:
@@ -133,7 +138,8 @@ def test_the_game_pages_show_only_the_games_own_pictures(server, page):
 
 def test_every_picture_taken_out_of_the_swfs_is_the_games_bitmap_as_it_is():
     folder = os.path.dirname(SOURCES)
-    pictures = sorted(f for f in os.listdir(folder) if f.endswith(".png"))
+    pictures = sorted([f for f in os.listdir(folder) if f.endswith(".png")] +
+                      ["../avatars/" + f for f in os.listdir(os.path.join(folder, "..", "avatars")) if f != "blank.png"])
     assert pictures and sorted(json.load(open(SOURCES, encoding="utf-8"))) == pictures
     for picture in pictures:
         assert taken_out_of_the_game(os.path.join(folder, picture)), picture

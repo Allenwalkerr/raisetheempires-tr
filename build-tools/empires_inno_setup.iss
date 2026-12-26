@@ -7,7 +7,7 @@
 #define MyAppVersion "0.08a"
 #endif
 #define MyAppPublisher "RaiseTheEmpires"
-#define MyAppURL "https://github.com/lahmacunveayran/raisetheempires-tr"
+#define MyAppURL "https://github.com/Allenwalkerr/raisetheempires-tr"
 #define MyAppExeName "empires-server.exe"
 
 [Setup]

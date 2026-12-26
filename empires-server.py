@@ -34,7 +34,7 @@ if os.name == 'nt':
 from save_engine import db, save_database_uri, log_path, lookup_objects_save_by_position, get_all_sessions, \
     store_session, validate_save, InvalidSaveException, set_crash_log, my_games_path, install_path, base_path, \
     move_nested_backups, list_backups, load_backup, convert_pickled_saves, defer_save_writes, backup_snapshot, \
-    list_deleted_backups, load_deleted_backup, drop_backup, DELETE_BACKUP_MESSAGE
+    list_deleted_backups, load_deleted_backup, drop_backup, DELETE_BACKUP_MESSAGE, get_dict
 from save_migration import migrate, is_0_08a_preview
 from builtins import print
 from time import sleep
@@ -68,6 +68,7 @@ import warehouses
 import bot_empires
 import megaseries
 import mod_engine
+import kayit_dosyasi
 import quest_trees
 from battle_engine import battle_complete_response, spawn_fleet, next_campaign_response, assign_consumable_response, \
     get_active_island_by_map, set_active_island_by_map, format_player_fleet, \
@@ -86,6 +87,7 @@ from state_machine import *
 from logger import socketio, report_tutorial_step, report_world_log, report_other_log
 import copy
 import random
+import secrets
 from oyun_sayfasi import oyunun_resmi_mi, xp_araligi, sahne_duvari
 
 try:
@@ -380,9 +382,9 @@ def get_sessions_info(saves):
             "socialLevelBad": save['user_object']["userInfo"]["player"]["socialLevelBad"],
             "profilePic": "img/avatars/" + (save['profilePic'] if 'profilePic' in save and save['profilePic'] is not None else "blank.png"),
             "dominanceRank": 1,
-            "pvpNumOccupiers": len([k for k, v in save['user_object']["pvp"]["invaders"].items() if k != "pve"]),
-            "pvpNumOccupiersNotDefended": len([k for k, v in save['user_object']["pvp"]["invaders"].items() if k != "pve"]),
-            "pvpInfo": next((v for k, v in save['user_object']["pvp"]["invaders"].items() if k == "u" + str(get_zid())), None),
+            "pvpNumOccupiers": len([k for k in get_dict(save, "user_object", "pvp", "invaders") if k != "pve"]),
+            "pvpNumOccupiersNotDefended": len([k for k in get_dict(save, "user_object", "pvp", "invaders") if k != "pve"]),
+            "pvpInfo": get_dict(save, "user_object", "pvp", "invaders").get("u" + str(get_zid())),
             "tending": {
                 "actions": 3
             }
@@ -558,7 +560,11 @@ def save_editor():
     incomplete_quests = [e["name"] for e in session.get('quests', []) if e["complete"] == False]
     complete_quests = [e["name"] for e in session.get('quests', []) if e["complete"]]
 
-    return render_template("save-editor.html", savegame=json.dumps(
+    valid = validate_save(session, False)
+    return render_template("save-editor.html", duvar=sahne_duvari(), version=version,
+                           baslik=game_page_header([])["baslik"] if valid else None,
+                           kaynaklar=get_dict(session, 'user_object', 'userInfo', 'world', 'resources'),
+                           oyuncu=get_dict(session, 'user_object', 'userInfo', 'player'), savegame=json.dumps(
         {
             'user_object': session['user_object'] if 'user_object' in session else None,
             'profilePic': session['profilePic'] if 'profilePic' in session else None,
@@ -572,7 +578,7 @@ def save_editor():
             'original_save_version': session['original_save_version'] if 'original_save_version' in session else None,
         }, default=lambda o: '<not serializable>', sort_keys=False, indent=2), uid=get_zid(), backups=backups,
                            deleted_backups=deleted_backups,
-                           valid=validate_save(session, False),
+                           valid=valid,
                            quest_names={q: v for q, v in quest_titles.items() if q not in complete_quests and q not in incomplete_quests},
                            incomplete_quest_names={q: v for q, v in quest_titles.items() if q in incomplete_quests},
                            complete_quest_names={q: v for q, v in quest_titles.items() if q in complete_quests}
@@ -616,7 +622,12 @@ def save_savegame():
     if not isinstance(save_game.get('quests'), list) or not validate_save(save_game):
         return "Not saved: the save game is not valid (user_object or quests is wrong or missing)", 400
 
-    create_backup(message)
+    whole_save = bool((undeletes or restores) and save_game.get('whole_save'))  # see whole_save_snapshot
+    create_backup(message, whole_save_snapshot() if whole_save else None)
+    if whole_save:
+        session.clear()
+        session.update({k: v for k, v in save_game.items() if k not in ('whole_save', 'replaced_on', 'message')})
+        session['saved_on'] = datetime.now().timestamp()
     session['saved'] = str(session.get('saved', "")) + "edit"
     session['user_object'] = save_game['user_object']
     if 'profilePic' in session and 'profilePic' in save_game :
@@ -634,6 +645,49 @@ def save_savegame():
     response = make_response(redirect('/home.html'))
     return response
     # return ('', 400)
+
+
+@app.route("/save-editor/indir", methods=['GET'])
+def download_save():
+    """The whole save game as a file (kayit_dosyasi), to play on with it on another computer."""
+    if 'user_object' not in session or not validate_save(session):
+        return "İndirilecek geçerli bir kayıt yok.", 404
+    now = datetime.now()
+    response = Response(kayit_dosyasi.dosya_yap(session, now), mimetype="application/octet-stream",
+                        headers={"Cache-Control": "no-store"})
+    response.headers.set("Content-Disposition", "attachment", filename=kayit_dosyasi.dosya_adi(session, now))
+    return response
+
+
+def whole_save_snapshot():
+    """A backup snapshot of the whole save game, for when all of it is replaced: an ordinary backup (backup_snapshot)
+    leaves out the avatar, the Mech Lab and others, which would stay the other save's after a restore."""
+    save = {k: v for k, v in session.items() if k not in kayit_dosyasi.KAYIT_DISI}
+    return copy.deepcopy(dict(save, whole_save=True))
+
+
+@app.route("/save-editor/yukle", methods=['POST'])
+def upload_save():
+    """A file of download_save: replaces this save game (backed up first), or with the field "yeni" (the login page)
+    becomes a new empire next to the saves that are here."""
+    upload = request.files.get("dosya")
+    try:
+        save_game = kayit_dosyasi.dosya_oku(upload.read(kayit_dosyasi.EN_BUYUK_DOSYA + 1) if upload else b"", version,
+                                            decode_objects)
+    except kayit_dosyasi.KayitDosyasiHatasi as error:
+        return "Yüklenmedi, kayıtlarınıza dokunulmadı: " + str(error), 400
+
+    if request.form.get("yeni"):
+        session.sid = secrets.token_urlsafe(32)  # the save this browser had open stays in save.db as it is
+    elif 'user_object' in session:
+        create_backup("before loading a save file", whole_save_snapshot())
+    session.clear()
+    session.update(save_game)
+    session['saved_on'] = datetime.now().timestamp()
+    # the uid comes from the session id (get_zid): with the file's own, a save loaded next to its original would be
+    # taken for the same player in the lists of saves until its first login
+    session['user_object']["userInfo"]["player"]["uid"] = get_zid()
+    return redirect('/home.html')
 
 
 def format_backup_message(backup):
@@ -700,7 +754,8 @@ def friends_page():
 @app.route("/login.html")
 def login_page():
     saves = get_saves()
-    return render_template("login.html", version=version, release_date=release_date, dropdown_items=get_sessions_dropdown_info(saves))
+    return render_template("login.html", version=version, release_date=release_date, dropdown_items=get_sessions_dropdown_info(saves),
+                           duvar=sahne_duvari())
 
 def get_avail_avatars():
     # list(set([u for u in fetch_urls() if u.endswith('.png')]))
@@ -869,7 +924,7 @@ def get_avail_motds():
 @app.route("/new.html")
 def new_player_page():
     saves = get_saves()
-    return render_template("new.html", version=version, release_date=release_date, avatars=get_avail_avatars())
+    return render_template("new.html", version=version, release_date=release_date, avatars=get_avail_avatars(), duvar=sahne_duvari())
 
 @app.route("/chooseavatar/<path:path>", methods=['GET', 'POST'])
 def choose_avatar(path):

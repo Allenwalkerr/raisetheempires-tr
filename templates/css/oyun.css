@@ -120,7 +120,7 @@ a { color: inherit; }
 	cursor: pointer;
 }
 .dugme:hover, .dugme:focus { background: #3d4652; border-color: #e6b104; }
-select.dugme { background: #2c323b; }
+select.dugme { background: #2c323b; max-width: 120px; }
 .dugme.cikis { background: #6b5100; border-color: #e6b104; }
 
 /* --- Game --- */

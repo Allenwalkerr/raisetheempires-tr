@@ -319,7 +319,7 @@ def test_a_deleted_save_is_restored_from_the_save_editor_of_a_new_session(server
     # after deleting the player gets a session of its own, which knows nothing of the old save's id
     fresh, fresh_sid = new_save(server, quests=[])
     page = fresh.get("/save-editor").get_data(as_text=True)
-    assert 'name="undelete1" value="Restore this deleted save game"' in page  # the first (only) backup has id 1
+    assert 'name="undelete1" value="Bu silinen kaydı geri getir"' in page  # the first (only) backup has id 1
 
     response = fresh.post("/save-editor", data={"undelete1": "Restore this deleted save game"})
 

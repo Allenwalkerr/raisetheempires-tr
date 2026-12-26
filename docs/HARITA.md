@@ -16,6 +16,7 @@ Başlatılan program `empires-server.py` depo kökündedir; diğer modüller `su
 |---|---|
 | `empires-server.py` | Ana sunucu (~3300 satır). Flask rotaları, AMF ağ geçidi, `performAction` adımları, satın alma, pazar, kayıt düzenleyici (`/save-editor`), site dışı istek koruması, 500 sayfası. `configure_app(app)` sunucunun kurulumudur; testler de onu kullanır. |
 | `save_engine.py` | Kaydın yüklenmesi ve yazılması, kayıt kilidi, yedekler (`backups.db`, en fazla 20), kayıt doğrulama, eski pickle kayıtların çevrilmesi, çökme günlüğü. |
+| `kayit_dosyasi.py` | Kaydı dosya olarak indirme ve yükleme (`/save-editor/indir`, `/save-editor/yukle`): dosya biçimi, SHA-256, denetimler. |
 | `save_migration.py` | Eski sürüm kayıtlarını yeni sürüme taşır (0.02a → … → 0.08a). |
 | `battle_engine.py` | Savaş hesabı: zar, hasar, kritik ve sıyırma vuruşları, destek eşyaları (consumable), yapay zekânın hamlesi, ödüller. İstemcinin `BattleAI`, `Battle`, `CombatChain`, `UnitItem` kodlarını izler. |
 | `state_machine.py` | Binaların ve nesnelerin durum makineleri (inşaat, üretim, tıklama). |
@@ -83,10 +84,11 @@ Başlatılan program `empires-server.py` depo kökündedir; diğer modüller `su
 | `docs/denetim/hesap/` | Denetimlerde kullanılan ölçüm betikleri (yeniden çalıştırılabilir) |
 | `docs/SORUN-COZUM.md` | Bilinen tuzaklar, hata ve çözümleri |
 | `docs/DEVIR.md` | Son durum, açık işler, yeni oturuma devir |
+| `docs/YOL-HARITASI.md` | Sıradaki işlerin ölçüme dayalı sırası (sayılar: `docs/denetim/hesap/yol-haritasi/olcum.py`) |
 
 ## Git düzeni
 
-- **Depo:** `lahmacunveayran/raisetheempires-tr`, uzak adı `tr`.
+- **Depo:** `Allenwalkerr/raisetheempires-tr`, uzak adı `tr`.
 - **Ana dal:** `main`; yerelde adı `turkce`.
 - **İş akışı:** her iş kendi dalında yapılır. "gönder" denince dal push edilir ve Türkçe bir PR açılır. Birleştirmeyi kullanıcı yapar.
 - **Commit ve PR'larda yapay zekâ ibaresi kullanılmaz.**

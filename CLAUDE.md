@@ -1,7 +1,7 @@
 # Bu depoda çalışan yapay zekâ için kurallar
 
 Raise the Empires (2013'te kapanan Zynga oyunu) için Türkçe özel sunucu: Python/Flask sunucu + orijinal Flash istemci.
-Önce oku: `docs/HARITA.md` (proje haritası), `docs/SORUN-COZUM.md` (bilinen tuzaklar), `docs/DEVIR.md` (son durum, açık işler).
+Önce oku: `docs/HARITA.md` (proje haritası), `docs/SORUN-COZUM.md` (bilinen tuzaklar), `docs/DEVIR.md` (son durum, açık işler), `docs/YOL-HARITASI.md` (sıradaki işler).
 
 ## Kullanıcıyla
 - Türkçe ve basit konuş; kullanıcı programcı değil, git/GitHub'da yeni.

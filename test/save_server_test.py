@@ -5,6 +5,7 @@ The expected values are written out here from the input and from what each route
 in empires-server.py), never read from the server's own lists (SAVE_CHANGING_PATH_PREFIXES, BACKUP_KEYS)."""
 import copy
 import html
+import io
 import json
 import os
 import re
@@ -13,6 +14,7 @@ from datetime import datetime
 import pytest
 
 empires_server = __import__('empires-server')
+import kayit_dosyasi
 import logger
 import save_engine
 from battle_engine import BattleContext
@@ -124,6 +126,8 @@ SAVE_CHANGING = [
     ("GET", "/remove_quest/Q0516", "/remove_quest/<value>"),
     ("GET", "/save-editor", "/save-editor"),  # moves the backup chain out of the save; shows the whole save
     ("POST", "/save-editor", "/save-editor"),  # replaces the save
+    ("GET", "/save-editor/indir", "/save-editor/indir"),  # hands out the whole save
+    ("POST", "/save-editor/yukle", "/save-editor/yukle"),  # replaces the save
     ("GET", "/chooseavatar/evil.png", "/chooseavatar/<path:path>"),
     ("GET", "/login.html", "/login.html"),  # lists the saves to switch to, by their session ids
     ("GET", "/new.html", "/new.html"),  # starts a new save
@@ -144,6 +148,9 @@ GAME_CALLS = {"/127.0.0.1flashservices/gateway.php",
 
 def send(client, method, url, headers=None):
     data = edited_save_form() if (method, url) == ("POST", "/save-editor") else None
+    if url == "/save-editor/yukle":
+        file = kayit_dosyasi.dosya_yap(a_save(), datetime.fromtimestamp(T0))
+        data = {"dosya": (io.BytesIO(file), "a.rtekayit")}
     return client.open(url, method=method, headers=headers or {}, data=data)
 
 
@@ -234,15 +241,15 @@ def test_the_save_editor_shows_every_part_of_the_save(server):
 
 
 def test_the_save_editor_says_when_the_save_is_corrupt(server):
-    """save-editor.html shows 'Your savegame is corrupt.' when validate_save fails; the editor checks the save as a
-    save game (validate_save(session, False)), so no save at all is not one either ("Your save game is required to
-    have a user object key", the page's own text)."""
+    """save-editor.html shows 'Kayıt bozuk ya da yok.' when validate_save fails; the editor checks the save as a
+    save game (validate_save(session, False)), so no save at all is not one either (the page itself says that "user_object" is
+    needed)."""
     good, _ = new_save(server, user_object=copy.deepcopy(INIT_USER), quests=[])
     bad, _ = new_save(server, user_object={"userInfo": {"worldName": "No player"}}, quests=[])
 
-    assert "Your savegame is corrupt." not in editor_page(good)
-    assert "Your savegame is corrupt." in editor_page(bad)
-    assert "Your savegame is corrupt." in editor_page(server.test_client())
+    assert "Kayıt bozuk ya da yok." not in editor_page(good)
+    assert "Kayıt bozuk ya da yok." in editor_page(bad)
+    assert "Kayıt bozuk ya da yok." in editor_page(server.test_client())
 
 
 def test_the_save_editor_links_the_quests_by_their_state(server):
@@ -323,7 +330,7 @@ def test_a_backup_restored_in_the_save_editor_brings_the_save_back(server, clock
               "save_version": "edited"}
     assert client.post("/save-editor", data={"savegame": json.dumps(edited), "message": "e"}).status_code == 302
     page = editor_page(client)
-    listed = re.findall(r"(\d\d \w\w\w \d{4} [\d:]+ - \d\d \w\w\w \d{4} [\d:]+ @\S* .*?) <a", page)
+    listed = re.findall(r"(\d\d \w\w\w \d{4} [\d:]+ - \d\d \w\w\w \d{4} [\d:]+ @\S* .*?)</span>", page)
     # newest first: the edit's backup (the save after the seed change), then the seed's (the first save)
     assert listed == [local(T0 + 1000) + " - " + local(T0 + 2000) + " @0.08a.first before e",
                       local(T0) + " - " + local(T0 + 1000) + " @0.08a.first seed"]

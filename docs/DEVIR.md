@@ -1,6 +1,54 @@
 # Devir: son durum ve sıradaki işler
 
-## 00. Son durum (12 Kasım 2026, PR #54'e kadar) — önce bunu oku
+## 00. Son durum (24 Kasım 2026, PR #58'e kadar ve yol haritası) — önce bunu oku
+
+Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları günceller.
+
+**12 Kasım'dan sonra birleşenler:**
+- PR #55: devir notu.
+- PR #56: yeni oyun sayfası (`templates/oyun_cerceve.html`, `sunucu/oyun_sayfasi.py`). Yalnızca oyunun kendi
+  resimleri; arkada oyunun sahne duvarı; başlıkta seviye ve XP çubuğu.
+- PR #57: birlik adları ve hedef etiketleri (`test/birim_adlari_test.py`); giriş testlerinde saat sabitlendi
+  (`login_clock`).
+- PR #58: çeviri denetimi, yaklaşık 340 düzeltme.
+
+**Yol haritası (`docs/YOL-HARITASI.md`):** ölçüme dayalı öncelik sırası; sayıları
+`docs/denetim/hesap/yol-haritasi/olcum.py` üretir; bağımsız denetimden geçti. Sıradaki işler, sırayla:
+1. Kaydı dosya olarak indir ve başka bilgisayarda yükle: **yapıldı** (`kayit-indir-yukle` dalı). Kaydın tamamı taşınır
+   (yedeklerin tutmadığı avatar ve Titan savaşı da). Dosyaya girmeyenler: yedekler ve bütün kayıtların ortak kullandığı
+   dosyalar (`bot_empires.json`, `event_buildings.json`: bot işgalleri ve süren etkinlik öbür bilgisayarınkidir).
+   İki sunucuyla tarayıcıda ve Ruffle'da denendi (85. seviye kayıt); Windows'ta, eski Chromium 82'de denenmedi.
+   Yüklemeden önceki yedek kaydın tamamını tutar (`whole_save`); öbür yedekler eskisi gibi avatarı ve Titan savaşını
+   tutmaz. "Daha yeni sürüm" uyarısı `version` yazısına bakar; o yazı yükseltilmedikçe yeni sürümün kaydı ayırt edilmez.
+   Aynı dalda giriş, yeni imparatorluk ve kayıt düzenleyici sayfaları oyun sayfasının görünümüne geçti
+   (`templates/sayfa.html`, `css/sayfa.css`); resimlerin hepsi oyunun SWF'lerinden (`img/oyun/kaynaklar.json`).
+   Bilinen sınırlar: yüklemeden **önceki** sıradan bir yedek geri getirilirse avatar ve Titan savaşı yüklenen dosyanınki
+   kalır; elle eksiltilmiş bir dosya (`expansions`, `energy` yok) yüklenir ama girişte açılmaz, öbür kayıtlar etkilenmez.
+   Eski görünümde kalanlar: `friends.html`, `index.html`, `releases.html`.
+2. Liderlik tablosu (botlarla).
+3. Bot akınları: botlar oyuncunun adasını işgal eder (bugün kimse etmiyor).
+4. "Sen yokken" özeti.
+5. Bayram takvimi ve oyunun kendi Türk birlikleri.
+6. Dünya Hakimiyeti.
+Her iş için önce tasarım notu (yol haritası 5. bölüm).
+
+**Depo olayı (Kasım 2026):** depo GitHub'da silindi, sonra geri getirildi; kullanıcı GitHub adını değiştirdi.
+Güncel adres: `Allenwalkerr/raisetheempires-tr` (eski adres `lahmacunveayran/...` açılmıyor).
+Yeni bir oturum depoya ulaşamazsa: deponun güncel adresi kullanıcıdan alınır, Claude GitHub uygulamasının izni
+yeniden verilir (github.com/apps/claude).
+
+**Gönderilmemiş dallar (26 Aralık 2026):** yol haritası GitHub'a hiç gitmemişti; oturum kaydından yeniden kuruldu.
+Üç eski dal (`arsiv/kayit-mutant`, `arsiv/savas-mutant`, `arsiv/megaseries-guncel`) yalnızca kullanıcıya verilen
+`devir.bundle` dosyasında. Oradaki mutant dallarının test değişikliklerinin çoğu `main`'de; ölçüm raporları
+karşılaştırılmadı.
+
+**Kullanıcıda denenecek (bulutta yapılamaz):** kayıt yedeği (`TurkceOyun\yedekle.py`), son sürümle kurulum,
+oyunda çeviri ve birlik adları, yeni oyun sayfasının eski Flash tarayıcısında (Chromium 82) akıcılığı, saate bağlı
+özellikler.
+
+**Kardeş depo:** socialempires-tr için aynı yol haritası çalışmasının istemi kullanıcıya dosya olarak verildi.
+
+## 01. Durum (12 Kasım 2026, PR #54'e kadar)
 
 Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları günceller. Bir maddenin "açık" görünüp burada yapıldı
 denmesi, burada yazanın geçerli olduğu anlamına gelir.

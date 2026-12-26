@@ -224,15 +224,15 @@ jobs:
       - name: Download Chromium 82 x86
         run: |
           mkdir chromium_x86
-          curl -L -o chromium_x86.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Win/740177/chrome-win.zip
-          unzip chromium_x86.zip -d chromium_x86
+          curl -fL -o chromium_x86.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Win/740177/chrome-win.zip
+          /c/Windows/System32/tar.exe -xf chromium_x86.zip -C chromium_x86  # the runner has no unzip
         shell: bash
 
       - name: Download Chromium 82 x64
         run: |
           mkdir chromium_x64
-          curl -L -o chromium_x64.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Win_x64/740173/chrome-win.zip
-          unzip chromium_x64.zip -d chromium_x64
+          curl -fL -o chromium_x64.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/Win_x64/740173/chrome-win.zip
+          /c/Windows/System32/tar.exe -xf chromium_x64.zip -C chromium_x64  # the runner has no unzip
         shell: bash
 
       - name: Compile .ISS to .EXE Installer

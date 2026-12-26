@@ -241,7 +241,7 @@ MAX_ADMIN_ID = 123
 
 @app.route("/")
 def index():
-    return render_template("index.html", version=version, release_date=release_date)
+    return render_template("index.html", version=version, release_date=release_date, duvar=sahne_duvari())
 
 
 @app.route("/home.html")
@@ -744,12 +744,13 @@ def quest_settings_file():
 
 @app.route("/releases.html")
 def releases():
-    return render_template("releases.html", version=version)
+    return render_template("releases.html", version=version, duvar=sahne_duvari())
 
 @app.route("/friends.html")
 def friends_page():
     saves = get_saves()
-    return render_template("friends.html", version=version, release_date=release_date, dropdown_items=get_sessions_dropdown_info(saves), zid=str(get_zid()))
+    return render_template("friends.html", version=version, release_date=release_date, dropdown_items=get_sessions_dropdown_info(saves), zid=str(get_zid()),
+                           duvar=sahne_duvari())
 
 @app.route("/login.html")
 def login_page():

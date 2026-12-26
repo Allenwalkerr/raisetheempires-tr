@@ -24,7 +24,7 @@ Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları g�
    (`templates/sayfa.html`, `css/sayfa.css`); resimlerin hepsi oyunun SWF'lerinden (`img/oyun/kaynaklar.json`).
    Bilinen sınırlar: yüklemeden **önceki** sıradan bir yedek geri getirilirse avatar ve Titan savaşı yüklenen dosyanınki
    kalır; elle eksiltilmiş bir dosya (`expansions`, `energy` yok) yüklenir ama girişte açılmaz, öbür kayıtlar etkilenmez.
-   Eski görünümde kalanlar: `friends.html`, `index.html`, `releases.html`.
+   Komşular, ana sayfa ve değişiklikler sayfaları da öyle; eski Facebook görünümünde sayfa kalmadı.
 2. Liderlik tablosu (botlarla).
 3. Bot akınları: botlar oyuncunun adasını işgal eder (bugün kimse etmiyor).
 4. "Sen yokken" özeti.

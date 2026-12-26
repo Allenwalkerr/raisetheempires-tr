@@ -113,12 +113,12 @@ def pictures_of(page_html):
     return found
 
 
-@pytest.mark.parametrize("page", PAGES + ("/login.html", "/new.html", "/save-editor"))
+@pytest.mark.parametrize("page", PAGES + ("/login.html", "/new.html", "/save-editor", "/friends.html", "/", "/releases.html"))
 def test_the_game_pages_show_only_the_games_own_pictures(server, page):
     """The rule of the Turkish edition (CLAUDE.md): no picture made for the page, only the game's own files."""
     html = player_client(server).get(page).get_data(as_text=True)
     pictures = pictures_of(html)
-    figure = "subay-pano" if page == "/save-editor" else "cavus"
+    figure = "subay-pano" if page in ("/save-editor", "/releases.html") else "cavus"
     assert any(p.startswith("img/oyun/" + figure) for p in pictures)  # and the page's own <img>
     assert "img/avatars/2_PincusCP_100.png" in pictures or page != "/new.html"
     assert "img/oyun/cerceve.png" in pictures or page in PAGES  # the panels' frame, from sayfa.css

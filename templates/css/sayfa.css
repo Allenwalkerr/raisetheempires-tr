@@ -64,6 +64,10 @@ h3 { font-size: 15px; color: #ffd84a; }
 .avatarlar a:hover, .avatarlar a:focus { background: #3d4652; border-color: #e6b104; }
 .avatarlar img { display: block; width: 100%; max-width: 100px; margin: 0 auto; }
 
+div.kayit:hover { background: #2c323b; border-color: #5d6673; }
+.video { position: relative; height: 0; margin-bottom: 12px; padding-top: 56.25%; background: #13161b; }
+.video iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
 /* --- Save editor --- */
 .duzenleyici { position: relative; z-index: 3; max-width: 1036px; margin: 0 auto; }
 .baslik-puan { width: 54px; height: 54px; margin-right: 12px; }
@@ -109,6 +113,7 @@ textarea {
 	flex: 1 1 260px; min-width: 0; margin: 0 10px 0 0; padding: 9px;
 	background: #13161b; color: #fff; border: 1px solid #5d6673; border-radius: 5px; font: inherit;
 }
+.degisiklikler { max-height: 62vh; overflow: auto; font: 13px/1.5 Consolas, "Courier New", monospace; white-space: pre-wrap; }
 #backup-list h3 { margin-top: 16px; }
 .yedek { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #3a414c; font-size: 14px; }
 .yedek span { min-width: 0; margin-right: 12px; overflow-wrap: anywhere; }

@@ -299,16 +299,21 @@ def hook_spots(world, count=HOOK_SPOTS):
         cells = _cells(min(x1, x2), min(y1, y2), abs(x2 - x1) + 1, abs(y2 - y1) + 1)
         taken |= cells
         land |= cells
+    # Only look at free spots next to land: trying every tile of the map was the slowest part of the login.
+    # Widened per direction, first x then y, so that cells shared by neighbours are only handled once.
+    blocked = {(x - i, y) for x, y in taken for i in range(HOOK_SIZE)}
+    blocked = {(x, y - j) for x, y in blocked for j in range(HOOK_SIZE)}
+    near_land = {(x - i, y) for x, y in land for i in range(-1, HOOK_SIZE + 1)}
+    near_land = {(x, y - j) for x, y in near_land for j in range(-1, HOOK_SIZE + 1)}
+    end_x, end_y = int(world.get("sizeX", 200)) - HOOK_SIZE, int(world.get("sizeY", 200)) - HOOK_SIZE
     candidates = []
-    for x in range(int(world.get("sizeX", 200)) - HOOK_SIZE):
-        for y in range(int(world.get("sizeY", 200)) - HOOK_SIZE):
-            spot = _cells(x, y, HOOK_SIZE, HOOK_SIZE)
-            if spot & taken:
-                continue
-            ring = _cells(x - 1, y - 1, HOOK_SIZE + 2, HOOK_SIZE + 2) - spot
-            surrounding = len(ring & land)
-            if surrounding >= 6 and not (_cells(x - 3, y - 3, HOOK_SIZE + 6, HOOK_SIZE + 6) & water):
-                candidates.append((-surrounding, x, y))
+    for x, y in near_land - blocked:
+        if not (0 <= x < end_x and 0 <= y < end_y):
+            continue
+        # the spot itself is free, so all land in this square lies around it
+        surrounding = len(_cells(x - 1, y - 1, HOOK_SIZE + 2, HOOK_SIZE + 2) & land)
+        if surrounding >= 6 and not (_cells(x - 3, y - 3, HOOK_SIZE + 6, HOOK_SIZE + 6) & water):
+            candidates.append((-surrounding, x, y))
     spots, used = [], set()
     for _, x, y in sorted(candidates):
         spot = _cells(x - 1, y - 1, HOOK_SIZE + 2, HOOK_SIZE + 2)  # keep spots apart, hooks may not overlap

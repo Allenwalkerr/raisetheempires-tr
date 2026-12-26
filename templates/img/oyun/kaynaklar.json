@@ -14,5 +14,149 @@
  "metal-serit.png": [
   "assets/sol_assets_octdict/assets/displays/screens/MechLabMain.swf",
   384
+ ],
+ "puan.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  195
+ ],
+ "para.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  242
+ ],
+ "odun.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  7
+ ],
+ "petrol.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  108
+ ],
+ "aluminyum.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  316
+ ],
+ "bakir.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  234
+ ],
+ "altin.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  173
+ ],
+ "demir.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  143
+ ],
+ "uranyum.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  20
+ ],
+ "yildiz.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  72
+ ],
+ "yildizlar.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  69
+ ],
+ "kimse.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  89
+ ],
+ "sandik.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  13
+ ],
+ "kronometre.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  68
+ ],
+ "gorev.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  88
+ ],
+ "cekic.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  156
+ ],
+ "plan.png": [
+  "assets/sol_assets_octdict/assets/game/GeneralAssetGroup_UI.swf",
+  296
+ ],
+ "subay-pano.png": [
+  "assets/sol_assets_octdict/assets/displays/miniseries/044/Miniseries044_Dialog.swf",
+  1
+ ],
+ "cerceve.png": [
+  "assets/sol_assets_octdict/assets/displays/screens/MechLabMain.swf",
+  442
+ ],
+ "uyari-plakasi.png": [
+  "assets/sol_assets_octdict/assets/displays/screens/MechLabMain.swf",
+  79
+ ],
+ "kagit.png": [
+  "assets/sol_assets_octdict/assets/displays/miniseries/034/Miniseries034_Main.swf",
+  33
+ ],
+ "../avatars/2_PincusCP_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  2
+ ],
+ "../avatars/4_NavyCP_04_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  4
+ ],
+ "../avatars/5_NavyCP_03_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  5
+ ],
+ "../avatars/6_NavyCP_02_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  6
+ ],
+ "../avatars/7_NavyCP_01_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  7
+ ],
+ "../avatars/8_HansCP_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  8
+ ],
+ "../avatars/9_ArtCP_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  9
+ ],
+ "../avatars/10_ArmyCP_04_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  10
+ ],
+ "../avatars/11_ArmyCP_03_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  11
+ ],
+ "../avatars/12_ArmyCP_02_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  12
+ ],
+ "../avatars/13_ArmyCP_01_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  13
+ ],
+ "../avatars/14_AirForceCP_04_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  14
+ ],
+ "../avatars/15_AirForceCP_03_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  15
+ ],
+ "../avatars/16_AirForceCP_02_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  16
+ ],
+ "../avatars/17_AirForceCP_01_100.png": [
+  "assets/sol_assets_octdict/assets/game/characters/mercs/merc_cards.swf",
+  17
  ]
 }

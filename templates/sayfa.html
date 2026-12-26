@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+{#- The pages outside the game (login.html, new.html, save-editor.html) in the game page's look.
+    Pictures: only the game's own (templates/img/oyun/kaynaklar.json). CSS: what Chromium 82 supports. -#}
+<html lang="tr">
+<head>
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title id="pageTitle">{% block baslik_yazisi %}{% endblock %} · Empires &amp; Allies</title>
+	<link rel="stylesheet" href="css/oyun.css"/>
+	<link rel="stylesheet" href="css/sayfa.css"/>
+	<script src="js/session.js"></script>
+</head>
+<body>
+	{% include 'duvar.html' %}
+		{% block karakter %}{% endblock %}
+	</div>
+	{% block icerik %}{% endblock %}
+	<footer class="alt-bilgi">Raise the Empires Türkçe {{ version | default("") }} · <a href="/">Ana sayfa</a></footer>
+</body>
+</html>

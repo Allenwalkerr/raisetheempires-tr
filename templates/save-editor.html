@@ -1,224 +1,120 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<!-- Meta -->
-	<meta charset="utf-8"/>
-	<!-- Title and Icon -->
-	<title id="pageTitle">Empires &amp; Allies</title>
-	<link rel="shortcut icon" href="img/icon.png"/>
-	<link rel="icon" type="image/png" href="img/icon.png"/>
-	<!-- CSS -->
-	<link rel="stylesheet" href="css/facebook.css"/>
-</head>
-<body class="ego_wide canvas center_fixed_width_app fbx UIPage_LoggedOut liquid hideBanner Locale_en_US">	
-	<div class="-cx-PRIVATE-fbLayout__root">
-		<br>
-		<br>
-		<br>
-		<div id="globalContainer" class="uiContextualLayerParent">
-			<div id="content" class="fb_content clearfix">
-				<div>
-					<div id="mainContainer">
-						<div id="contentCol" class="clearfix hasRightCol">
-							<div id="contentArea" role="main" aria-describedby="pageTitle">
-								<form action="/save-editor" method="post">
-									<div class="mvl ptm uiInterstitial canvas_error_page uiBoxWhite" title="" style="margin-left: 70px; margin-right: 50px">
-										<!-- HEAD TITLE -->
-										<div class="uiHeader uiHeaderBottomBorder mhl mts uiHeaderPage interstitialHeader">
-											<div class="clearfix uiHeaderTop">
-												<div>
-													<img src="img/epoints.png" height="18px" style="margin-left: 5px;">
-													<h2 class="uiHeaderTitle" aria-hidden="true" style="margin-left: 2px; display: inline-block;">
-														<a href="/" style="text-decoration: none;">Empires &amp; Allies </a> ~ Save Editor
-													</h2>
-													<p style="display: inline; margin-left: 10px;">uid: {{uid | default("ERROR")}}</p>
-												</div>
-												
-											</div>
-										</div>
-										<!-- CONTENT -->
-										<div class="phl ptm uiInterstitialContent">
-									        <div>
-												<!-- Corruption warning -->
-												{% if not valid %}
-												<div style="color: crimson; font-size: 40px;"><b>Your savegame is corrupt.</b></div>
-												<div style="color: crimson; font-size: 20px;">Restore a backup or fix your error. Your save game is required to have a "user object" key, beneath that a "userInfo" key and a "player" key with all needed attributes.</div>
-												<br>
-												{% endif %}
-												<!-- Resources -->
-												<br><br>
-												<div style="border: 2px ; border-radius: 7px; padding: 5px 5px; background-color: #f1f1f1;">
-													<h3>Resources</h3><br>
-
-													<a class="inputaux uiButton" href="/gazillionaire">
-														<img style="width:25px; display: inline;" src="img/epoints.png">
-														<p style="display: inline;">+10.000 Empire Points</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/world/resources/coins/int/100000">
-														<img style="width:25px; display: inline;" src="img/Coins_96.png">
-														<p style="display: inline;">100.000 Coins</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/world/resources/wood/int/100000">
-														<img style="width:25px; display: inline;" src="img/WoodStack_01_96.png">
-														<p style="display: inline;">100.000 Wood</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/world/resources/oil/int/100000">
-														<img style="width:25px; display: inline;" src="img/Oil_96.png">
-														<p style="display: inline;">100.000 Oil</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/world/resources/aluminum/int/100000">
-														<img style="width:25px; display: inline;" src="img/Aluminum_60.png">
-														<p style="display: inline;">100.000 Aluminum</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/world/resources/copper/int/100000">
-														<img style="width:25px; display: inline;" src="img/Copper_60.png">
-														<p style="display: inline;">100.000 Cooper</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/world/resources/gold/int/100000">
-														<img style="width:25px; display: inline;" src="img/Gold_60.png">
-														<p style="display: inline;">100.000 Gold</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/world/resources/iron/int/100000">
-														<img style="width:25px; display: inline;" src="img/Iron_60.png">
-														<p style="display: inline;">100.000 Iron</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/world/resources/uranium/int/100000">
-														<img style="width:25px; display: inline;" src="img/Uranium_60.png">
-														<p style="display: inline;">100.000 Uranium</p>
-													</a>
-												</div>
-												<br>
-												<!-- Level -->
-												<div style="border: 2px ; border-radius: 7px; padding: 5px 5px; background-color: #f1f1f1;">
-													<h3>Level</h3>
-													<p style="display: inline-block;">First, click to reach level 85:</p>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/player/level/int/85">
-														<div style="position:relative; text-align:center; display: inline-block;" title="Gain levels (click XP below next)">
-															<img src="img/xp.png" style="width:30px;">
-															<div style="position:absolute; top:40%; left:50%; transform: translate(-50%, -50%); color:black;">
-																85
-															</div>
-														</div>
-														<p style="display: inline;">Level 85</p>
-													</a>
-													<p style="display: inline-block;">After, match your XP:</p>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/player/xp/int/234454">
-														<div style="position:relative; text-align:center; display: inline-block;" title="Matching XP (after clicking levels)">
-															<img src="img/xp.png" style="width:30px;">
-															<div style="position:absolute; top:40%; left:10%; transform: translate(-25%, -40%); color:black;">
-																<img src="img/xp.png" style="width:30px;">
-															</div>
-														</div>
-														<p style="display: inline;">Level 85 XP</p>
-													</a>
-												</div>
-												<br>
-												<!-- Player Ore -->
-												<div style="border: 2px ; border-radius: 7px; padding: 5px 5px; background-color: #f1f1f1;">
-													<h3>Player Ore</h3><br>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/player/playerResourceType/int/3">
-														<img style="width:25px; display: inline;" src="img/Aluminum_60.png">
-														<p style="display: inline;">Aluminum</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/player/playerResourceType/int/4">
-														<img style="width:25px; display: inline;" src="img/Copper_60.png">
-														<p style="display: inline;">Cooper</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/player/playerResourceType/int/5">
-														<img style="width:25px; display: inline;" src="img/Gold_60.png">
-														<p style="display: inline;">Gold</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/player/playerResourceType/int/6">
-														<img style="width:25px; display: inline;" src="img/Iron_60.png">
-														<p style="display: inline;">Iron</p>
-													</a>
-													<a class="inputaux uiButton" href="/patch/user_object/userInfo/player/playerResourceType/int/7">
-														<img style="width:25px; display: inline;" src="img/Uranium_60.png">
-														<p style="display: inline;">Uranium</p>
-													</a>
-												</div>
-												<br>
-												<!-- Quests -->
-												<div style="border: 2px ; border-radius: 7px; padding: 5px 5px; background-color: #f1f1f1;">
-													<div style="overflow: auto;">
-														<div style="width: 25%; float: left; max-height: 200px; overflow: auto;">
-															<h2>Unlock quests</h2><br>
-															{% for key, value in quest_names | dictsort  %}
-															<a href="/unlock_quest/{{ key }}">{{value}} ({{ key }})</a><br>
-															{% endfor %}
-														</div>
-														<div style="width: 25%; float: left; max-height: 200px; overflow: auto;">
-															<h2>Complete current quests</h2><br>
-															{% for key, value in incomplete_quest_names | dictsort  %}
-															<a href="/complete_quest/{{ key }}">{{value}} ({{ key }})</a><br>
-															{% endfor %}
-														</div>
-														<div style="width: 25%; float: left; max-height: 200px; overflow: auto;">
-															<h2>Remove current quests</h2><br>
-															{% for key, value in incomplete_quest_names | dictsort  %}
-															<a href="/remove_quest/{{ key }}">{{value}} ({{ key }})</a><br>
-															{% endfor %}
-														</div>
-														<div style="width: 24%; float: left; max-height: 200px; overflow: auto;">
-															<h2>Remove completed quests</h2><br>
-															{% for key, value in complete_quest_names | dictsort  %}
-															<a href="/remove_quest/{{ key }}">{{value}} ({{ key }})</a><br>
-															{% endfor %}
-														</div>
-													</div>
-												</div>
-												<br>
-												<!-- Raw editor -->
-												<h3>Raw editor</h3><br>
-									        	<div>
-											        <textarea rows="30" cols="135" name="savegame" >{{ savegame | default("ERROR: No savegame present!")}}</textarea><br>
-													<input type="text" size="135" name="message" placeholder="What did you change?"><br />
-											        <span style="color: crimson"><b>Warning:</b> This can corrupt your savegame!</span>
-													<span style="color: gray"><b>Psst:</b> Want to become a <a href="gazillionaire">gazillionaire</a> instead? Or want to <a href="deprogress">deprogress</a> your battle map?</span>
-												</div>
-												<!-- Danger Zone -->
-												<br><br><h3>Danger Zone</h3><br>
-												<button class="inputaux uiButton" type="button" name="exit_button" onclick="if (confirm('Delete this save game? A backup is kept; the save editor can restore it.')) { this.form.action = 'wipe_session'; this.form.submit(); } return false">
-													<span class="uiButtonText" style="color: crimson">Delete save game</span>
-												</button>
-											</div>
-										</div>
-										<div class="uiInterstitialBar uiBoxGray topborder">
-											<div class="clearfix">
-												<div class="rfloat">
-													<a class="inputaux uiButton" href="home.html" role="button" name="exit_button">
-														<span class="uiButtonText">Cancel</span>
-													</a>
-													<a class="uiButton uiButtonConfirm" href="home.html" role="button" name="try_again_button">
-														<input type="submit" value="Save changes">
-													</a>
-												</div>
-												<div class="pts">
-												</div>
-											</div>
-										</div>
-									</div>
-									<div class="mvl ptm uiInterstitial canvas_error_page uiInterstitialLarge uiBoxWhite" id="backup-list" style=" padding: 9px">
-										<h2 class="uiHeaderTitle" aria-hidden="true"> Backups:</h2>
-										{% for backup in backups %}
-										{{ backup }} <a class="inputaux uiButton" href="#" role="button" name="exit_button">
-														<input type="submit" name="restore{{ backups.index(backup) }}" value="Restore this backup">
-													</a>
-													<br />
-										{% endfor %}
-										<h2 class="uiHeaderTitle" aria-hidden="true"> Deleted save games:</h2>
-										{% for backup_id, backup in deleted_backups %}
-										{{ backup }} <input type="submit" name="undelete{{ backup_id }}" value="Restore this deleted save game">
-													<br />
-										{% endfor %}
-									</div>
-								</form>
-							</div>
+{% extends "sayfa.html" %}
+{% block baslik_yazisi %}Kaydı düzenle{% endblock %}
+{% block karakter %}<img class="karakter subay-pano" src="img/oyun/subay-pano.png" alt="">{% endblock %}
+{% macro sayi(n) %}{% if n is number and n - n == 0 %}{# not Infinity or NaN #}{{ "{:,}".format(n | int).replace(",", ".") }}{% else %}0{% endif %}{% endmacro %}
+{% macro gorevler(baslik, yol, liste) %}
+					<div class="gorev-listesi">
+						<h3>{{ baslik }}</h3>
+						<div class="gorev-kaydir">
+							{% for key, value in liste | dictsort %}
+							<a href="/{{ yol }}/{{ key }}">{{ value }} <small>{{ key }}</small></a>
+							{% else %}<p class="soluk">Yok</p>
+							{% endfor %}
 						</div>
 					</div>
-				</div>
+{% endmacro %}
+{% block icerik %}
+	<header class="baslik">
+		<div class="oyuncu">
+			<img class="baslik-puan" src="img/oyun/puan.png" alt="">
+			{% if baslik %}<div class="seviye" title="Seviye">Sv. <b>{{ baslik.seviye }}</b></div>{% endif %}
+			<div>
+				<h1 class="imparatorluk">Kaydı düzenle{% if baslik %}: {{ baslik.ad }}{% endif %}</h1>
+				<div class="soluk">Oyuncu no: {{ uid | default("ERROR") }}</div>
 			</div>
 		</div>
-	</div>
-</body>
-</html>
+		<nav class="dugmeler"><a class="dugme cikis" href="home.html">Oyuna dön</a></nav>
+	</header>
+	<main class="duzenleyici">
+		{% if not valid %}
+		<section class="panel uyari" id="bozuk-kayit">
+			<h2>Kayıt bozuk ya da yok.</h2>
+			<p>Aşağıdan bir yedeği geri getirin, kayıt dosyası yükleyin ya da hatayı düzeltin. Kayıtta "user_object", onun içinde "userInfo" ve gerekli bilgileriyle "player" bulunmalıdır.</p>
+		</section>
+		{% endif %}
+		<section class="panel" id="kayit-dosyasi">
+			<h2><img src="img/oyun/sandik.png" alt="">Kayıt dosyası</h2>
+			<div class="dosya-satiri">
+				{% if valid %}<a class="dugme ana" href="/save-editor/indir" download>Kaydı dosya olarak indir</a>{% endif %}
+				<form class="dosya-formu" action="/save-editor/yukle" method="post" enctype="multipart/form-data" onsubmit="return confirm('Şimdiki kaydın yerine dosyadaki kayıt gelsin mi? Şimdiki kaydın yedeği alınır.')">
+					<input type="file" name="dosya" accept=".rtekayit" required aria-label="Kayıt dosyası">
+					<input class="dugme" type="submit" value="Dosyadan yükle">
+				</form>
+			</div>
+			<p class="soluk">Oyunu başka bir bilgisayarda sürdürmek içindir. Orada giriş sayfasından da yüklenebilir.</p>
+		</section>
+		{% if oyuncu %}{# also when the save is not valid: they can repair it #}
+		<section class="panel">
+			<h2><img src="img/oyun/para.png" alt="">Kaynaklar</h2>
+			<div class="kutucuklar">
+				<a class="kutucuk" href="/gazillionaire"><img src="img/oyun/puan.png" alt=""><b>İmparatorluk Puanı</b><small>Şimdi {{ sayi(oyuncu.cash) }}</small><span>10.000 ekle</span></a>
+				{% for anahtar, resim, ad in [("coins", "para", "Para"), ("wood", "odun", "Odun"), ("oil", "petrol", "Petrol"), ("aluminum", "aluminyum", "Alüminyum"), ("copper", "bakir", "Bakır"), ("gold", "altin", "Altın"), ("iron", "demir", "Demir"), ("uranium", "uranyum", "Uranyum")] %}
+				<a class="kutucuk" href="/patch/user_object/userInfo/world/resources/{{ anahtar }}/int/100000"><img src="img/oyun/{{ resim }}.png" alt=""><b>{{ ad }}</b><small>Şimdi {{ sayi(kaynaklar[anahtar]) }}</small><span>100.000 yap</span></a>
+				{% endfor %}
+			</div>
+		</section>
+		<div class="yan-yana">
+			<section class="panel">
+				<h2><img src="img/oyun/yildiz.png" alt="">Seviye</h2>
+				<p class="soluk">Önce seviyeyi, sonra XP'yi ayarlayın.</p>
+				<div class="kutucuklar">
+					<a class="kutucuk" href="/patch/user_object/userInfo/player/level/int/85"><img src="img/oyun/yildiz.png" alt=""><b>1. Seviye</b><small>Şimdi {{ oyuncu.level }}</small><span>85 yap</span></a>
+					<a class="kutucuk" href="/patch/user_object/userInfo/player/xp/int/234454"><img src="img/oyun/yildizlar.png" alt=""><b>2. XP</b><small>Şimdi {{ sayi(oyuncu.xp) }}</small><span>234.454 yap</span></a>
+				</div>
+			</section>
+			<section class="panel">
+				<h2><img src="img/oyun/cekic.png" alt="">Adanın madeni</h2>
+				<p class="soluk">Adanın çıkardığı maden türü.</p>
+				<div class="kutucuklar">
+					{% for no, resim, ad in [(3, "aluminyum", "Alüminyum"), (4, "bakir", "Bakır"), (5, "altin", "Altın"), (6, "demir", "Demir"), (7, "uranyum", "Uranyum")] %}
+					<a class="kutucuk{% if oyuncu.playerResourceType == no %} secili{% endif %}" href="/patch/user_object/userInfo/player/playerResourceType/int/{{ no }}"><img src="img/oyun/{{ resim }}.png" alt=""><b>{{ ad }}</b><span>{% if oyuncu.playerResourceType == no %}Şimdiki{% else %}Seç{% endif %}</span></a>
+					{% endfor %}
+				</div>
+			</section>
+		</div>
+		{% endif %}
+		<section class="panel">
+			<h2><img src="img/oyun/gorev.png" alt="">Görevler</h2>
+			<div class="gorevler">
+				{{- gorevler("Görev aç", "unlock_quest", quest_names) }}
+				{{- gorevler("Süren görevi tamamla", "complete_quest", incomplete_quest_names) }}
+				{{- gorevler("Süren görevi kaldır", "remove_quest", incomplete_quest_names) }}
+				{{- gorevler("Biten görevi kaldır", "remove_quest", complete_quest_names) }}
+			</div>
+		</section>
+		<form action="/save-editor" method="post">
+			<section class="panel">
+				<h2><img src="img/oyun/plan.png" alt="">Ham kayıt</h2>
+				<p>Dikkat: buradaki yanlış bir değişiklik kaydı bozabilir. Kaydederken şimdiki hâlin yedeği alınır.</p>
+				<textarea rows="30" cols="135" name="savegame" >{{ savegame | default("ERROR: No savegame present!")}}</textarea>
+				<div class="kaydet-satiri">
+					<input class="yazi" type="text" name="message" placeholder="Ne değiştirdiniz?" aria-label="Ne değiştirdiniz?">
+					<input class="dugme ana" type="submit" value="Değişiklikleri kaydet">
+				</div>
+			</section>
+			<section class="panel" id="backup-list">
+				<h2><img src="img/oyun/kronometre.png" alt="">Yedekler</h2>
+				{% for backup in backups %}
+				<div class="yedek"><span>{{ backup }}</span><input class="dugme" type="submit" name="restore{{ loop.index0 }}" value="Bu yedeği geri getir"></div>
+				{% else %}<p class="soluk">Henüz yedek yok.</p>
+				{% endfor %}
+				{% if deleted_backups %}
+				<h3>Silinen kayıtlar</h3>
+				{% for backup_id, backup in deleted_backups %}
+				<div class="yedek"><span>{{ backup }}</span><input class="dugme" type="submit" name="undelete{{ backup_id }}" value="Bu silinen kaydı geri getir"></div>
+				{% endfor %}
+				{% endif %}
+			</section>
+			<section class="panel">
+				<div class="tehlike">
+					<img src="img/oyun/uyari-plakasi.png" alt="">
+					<div>
+						<h2>Tehlikeli bölge</h2>
+						<a class="dugme" href="deprogress" onclick="return confirm('Savaş haritasında bir ada geri gidilsin mi? Yedek alınır.')">Savaş haritasını geri al</a>
+						<button class="dugme sil" type="button" onclick="if (confirm('Bu kayıt silinsin mi? Bir yedek kalır; kayıt düzenleyiciden geri getirilebilir.')) { this.form.action = 'wipe_session'; this.form.submit(); } return false">Kaydı sil</button>
+					</div>
+				</div>
+			</section>
+		</form>
+	</main>
+{% endblock %}

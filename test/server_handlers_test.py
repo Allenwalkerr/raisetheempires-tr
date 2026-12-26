@@ -595,7 +595,7 @@ def test_pillaging_marks_the_time_in_the_invaded_save(server):
 
 def test_a_corrupt_save_of_someone_else_does_not_stop_a_pillage(server):
     """Calls that look for another player's save go through every save in save.db (get_saves). A save that is not a
-    save game by validate_save (here one with no player, the save editor's 'Your savegame is corrupt.' case) is
+    save game by validate_save (here one with no player, the save editor's 'Kayıt bozuk ya da yok.' case) is
     skipped there, as the friend list and the save dropdown already skip it (get_sessions_info,
     get_sessions_dropdown_info), so it does not break the call of another player."""
     new_save(server, user_object={"userInfo": {"worldName": "No player"}}, quests=[])

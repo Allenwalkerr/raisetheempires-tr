@@ -7,6 +7,7 @@ others came with the upstream project and their origin is not known, so they are
 """
 import functools
 import hashlib
+import math
 import os
 
 from game_settings import game_settings
@@ -38,7 +39,7 @@ def xp_araligi(level, xp):
     """The header's XP bar: XP now, the level's start and the next level's requiredXP (gameSettings <levels>, the
     same table the client and state_machine level up by), and how full the bar is in % (0 to 100). At the last
     level the bar is full."""
-    level, xp = int(level), int(xp)
+    level, xp = int(level), int(xp) if math.isfinite(xp) else 0  # a wrong edit can leave Infinity or NaN
     required = {int(lv["-num"]): int(lv["-requiredXP"]) for lv in game_settings['settings']['levels']['level']}
     start = required.get(level, 0)
     end = required.get(level + 1)

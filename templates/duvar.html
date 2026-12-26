@@ -1,0 +1,8 @@
+{#- The wall of the game's scenes behind a page (duvar: oyun_sayfasi.sahne_duvari); the page adds its figures and closes the div. -#}
+	<div class="sahne-duvari" aria-hidden="true">
+		{% for satir in duvar %}<div class="duvar-satiri duvar-satiri-{{ loop.index }}"><div class="serit">
+			{%- for resim in satir %}<img src="{{ resim }}" alt="" decoding="async">{% endfor -%}
+			{#- twice: the strip slides by one copy's width and starts again where it was -#}
+			{%- for resim in satir %}<img src="{{ resim }}" alt="" decoding="async">{% endfor -%}
+		</div></div>
+		{% endfor %}<div class="karartma"></div>

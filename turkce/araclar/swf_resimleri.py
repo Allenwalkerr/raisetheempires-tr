@@ -50,7 +50,10 @@ def picture(code, data, tables=None):
     """The bitmap of a tag as a Pillow image."""
     from PIL import Image
     if code == 6:
-        return Image.open(io.BytesIO(_jpeg(tables or b"")[:-2] + _jpeg(data[2:])[2:])).convert("RGB")
+        jpeg = _jpeg(data[2:])
+        if tables:  # the SWF's shared tables go in front; without them the picture holds its own
+            jpeg = _jpeg(tables)[:-2] + jpeg[2:]
+        return Image.open(io.BytesIO(jpeg)).convert("RGB")
     if code == 21:
         return Image.open(io.BytesIO(_jpeg(data[2:]))).convert("RGB")
     if code == 35:

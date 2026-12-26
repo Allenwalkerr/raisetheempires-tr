@@ -14,7 +14,17 @@ Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları g�
 
 **Yol haritası (`docs/YOL-HARITASI.md`):** ölçüme dayalı öncelik sırası; sayıları
 `docs/denetim/hesap/yol-haritasi/olcum.py` üretir; bağımsız denetimden geçti. Sıradaki işler, sırayla:
-1. Kaydı dosya olarak indir ve başka bilgisayarda yükle (yedek listesi ve geri getirme kayıt düzenleyicide zaten var).
+1. Kaydı dosya olarak indir ve başka bilgisayarda yükle: **yapıldı** (`kayit-indir-yukle` dalı). Kaydın tamamı taşınır
+   (yedeklerin tutmadığı avatar ve Titan savaşı da). Dosyaya girmeyenler: yedekler ve bütün kayıtların ortak kullandığı
+   dosyalar (`bot_empires.json`, `event_buildings.json`: bot işgalleri ve süren etkinlik öbür bilgisayarınkidir).
+   İki sunucuyla tarayıcıda ve Ruffle'da denendi (85. seviye kayıt); Windows'ta, eski Chromium 82'de denenmedi.
+   Yüklemeden önceki yedek kaydın tamamını tutar (`whole_save`); öbür yedekler eskisi gibi avatarı ve Titan savaşını
+   tutmaz. "Daha yeni sürüm" uyarısı `version` yazısına bakar; o yazı yükseltilmedikçe yeni sürümün kaydı ayırt edilmez.
+   Aynı dalda giriş, yeni imparatorluk ve kayıt düzenleyici sayfaları oyun sayfasının görünümüne geçti
+   (`templates/sayfa.html`, `css/sayfa.css`); resimlerin hepsi oyunun SWF'lerinden (`img/oyun/kaynaklar.json`).
+   Bilinen sınırlar: yüklemeden **önceki** sıradan bir yedek geri getirilirse avatar ve Titan savaşı yüklenen dosyanınki
+   kalır; elle eksiltilmiş bir dosya (`expansions`, `energy` yok) yüklenir ama girişte açılmaz, öbür kayıtlar etkilenmez.
+   Eski görünümde kalanlar: `friends.html`, `index.html`, `releases.html`.
 2. Liderlik tablosu (botlarla).
 3. Bot akınları: botlar oyuncunun adasını işgal eder (bugün kimse etmiyor).
 4. "Sen yokken" özeti.

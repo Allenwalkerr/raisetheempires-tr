@@ -94,7 +94,7 @@ Puan tek ölçü değil: F'nin içeriği A'dan gelir, C de A ve B'nin üzerine k
 ## 3. Yol haritası
 
 ### Faz 1: Güven ve hızlı kazanç
-1. **E. İndir/yükle:** kaydı tek tıkla dosya olarak indirme ve başka bilgisayarda yükleme (SHA-256 özetli; yüklemede
+1. **E. İndir/yükle (yapıldı, bkz. DEVIR.md):** kaydı tek tıkla dosya olarak indirme ve başka bilgisayarda yükleme (SHA-256 özetli; yüklemede
    şema ve kimlik denetimi, eski hâl önce yedeğe). Yedek listesi ve geri getirme zaten kayıt düzenleyicide var;
    oyun sayfasından ona daha görünür bir bağlantı yeterli.
 2. **B. Liderlik tablosu:** `leaderboardsVariant` 2 ve girişte `initUser.leaderboards`; `getLeaderboards`'a gerçek

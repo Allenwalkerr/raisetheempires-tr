@@ -53,13 +53,7 @@
 	<!-- Behind the game: a wall of the game's own scenes (its story and loading pictures, from assets/ as they
 	     are: oyun_sayfasi.sahne_duvari), its rows sliding slowly; the game's advisers in front (templates/img/oyun,
 	     taken out of the game's SWFs: kaynaklar.json) -->
-	<div class="sahne-duvari" aria-hidden="true">
-		{% for satir in duvar %}<div class="duvar-satiri duvar-satiri-{{ loop.index }}"><div class="serit">
-			{%- for resim in satir %}<img src="{{ resim }}" alt="" decoding="async">{% endfor -%}
-			{#- twice: the strip slides by one copy's width and starts again where it was -#}
-			{%- for resim in satir %}<img src="{{ resim }}" alt="" decoding="async">{% endfor -%}
-		</div></div>
-		{% endfor %}<div class="karartma"></div>
+	{% include 'duvar.html' %}
 		<img class="karakter cavus" src="img/oyun/cavus.png" alt="">
 		<img class="karakter komando" src="img/oyun/komando.png" alt="">
 	</div>
@@ -79,9 +73,10 @@
 			<a class="dugme" href="/friends.html">Komşularım</a>
 			<a class="dugme" href="/gazillionaire" title="10.000 İmparatorluk Puanı ekler">Puan al</a>
 			<a class="dugme" href="save-editor">Kaydı düzenle</a>
+			<a class="dugme" href="/save-editor/indir" download title="Oyunu başka bir bilgisayarda sürdürmek için kaydı dosya olarak indirir">Kaydı indir</a>
 			<a class="dugme" href="https://empiresandallies.fandom.com/wiki/Empires_%26_Allies_Wiki/Main_2" target="_blank" rel="noopener">Yardım</a>
 			{% if diger_kayitlar %}<select class="dugme" id="kayit-sec" aria-label="Başka imparatorluğa geç" onchange="if (this.value) changeSession(this.value)">
-				<option value="">Başka imparatorluk...</option>
+				<option value="">Ada değiştir</option>
 				{% for k in diger_kayitlar %}<option value="{{ k.session_id }}">{{ k.world_name }} (sv. {{ k.level }})</option>
 				{% endfor %}
 			</select>{% endif %}

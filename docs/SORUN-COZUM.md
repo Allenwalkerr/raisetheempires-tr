@@ -31,6 +31,9 @@ Bu proje üzerinde çalışırken bulunan, ilk bakışta belli olmayan hatalar v
 - **İstemcide tarihler:** `new Date("MM/DD/YYYY")` yerel saatle gece yarısıdır.
   - `requiredDate overrideKey` ZRTManager'a soruyor; çevrimdışı null döner, bu yüzden silinir.
   - `*_with_fixes.xml` etkinlik bitişlerini 2032'ye itiyor; bu da gün sayaçlarını bozuyor.
+- **Ruffle sayfasında oyunun saati 1970'ten başlıyordu:** `templates/ruffle.html` `parameters` metni satır başı
+  sekmeleriyle başladığı için ilk parametrenin adı `serverTime` olmuyordu (Ruffle metni adres sorgusu gibi okur). Tarihe
+  bağlı her şey yanlıştı. Metin tek satır olmalı (`test/oyun_sayfasi_test.py`). `home.html` (Flash) etkilenmemişti.
 - **500 sayfası durum kodu:** sunucunun 500 sayfası `It went wrong` metnini **HTTP 200** durumuyla döndürür (Flask, hata işleyicisinin döndürdüğü metne durum koymaz). Bu yüzden testte yalnızca durum koduna bakmak yetmez, gövdeye de bakılır.
 
 ## Asset'ler (SWF ve resimler)

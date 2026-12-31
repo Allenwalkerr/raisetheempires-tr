@@ -122,7 +122,7 @@ def _end(start):
 def _over(user):
     """Whether the games have ended by the server's date, give or take a day of the client's clock. The client sends
     TGiftBuilding when its own date check (ZGameTimeUtil.getDateStatus on GlobalEngine.getTimer) says the range has
-    run out; a client whose clock is off (Ruffle starts serverTime at 0) sent it on the first day and the server ended
+    run out; a client whose clock is off (Ruffle's was, see ruffle.html) sent it on the first day and the server ended
     the games for good. Refused here, the games end at the next login after the end date (update_world_games)."""
     start = _state(user).get("start")
     return bool(start) and _today() >= _end(datetime.date.fromisoformat(start)) - datetime.timedelta(days=1)

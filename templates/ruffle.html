@@ -23,14 +23,10 @@
 														allowFullscreen: true,
 														quality: "high",
 														//autoplay: true,
-														parameters: '\
-															serverTime={{time}}\
-															&is_staging=true\
-															&debugMode=true\
-															&generateSchema=1\
-															&sn_app_url=\
-															&app_url=http://{{ request.host }}/127.0.0.1\
-															&stats=1'
+														// one line: with the tabs of this file in front of it the name of the first one is not serverTime,
+															// and the game's clock starts in 1970
+															parameters: 'serverTime={{time}}&is_staging=true&debugMode=true&generateSchema=1&sn_app_url=' +
+																'&app_url=http://{{ request.host }}/127.0.0.1&stats=1'
 													}).then(() => {
 														console.info("Ruffle successfully loaded the file");
 													}).catch((e) => {

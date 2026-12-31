@@ -217,6 +217,7 @@ def test_a_server_without_the_flag_changes_nothing(server, login_clock):
         user["userInfo"]["player"].pop("uid"), user.pop("neighbors")
         for world_object in user["userInfo"]["world"]["objects"]:
             world_object.pop("lastUpdated", None)  # the time of the click
+        user.pop("leaderboards", None)  # in the answer only: scores by the ids of the player and the neighbours
         return user
 
     def differences(a, b, path=""):

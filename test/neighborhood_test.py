@@ -283,6 +283,7 @@ def test_a_server_without_the_flag_changes_nothing_at_login(server, login_clock)
         user = copy.deepcopy(user)
         user["userInfo"]["player"].pop("uid"), user.pop("neighbors")
         user["userInfo"]["player"].pop("lastEnergyCheck")
+        user.pop("leaderboards", None)  # in the answer only: scores by the ids of the player and the neighbours
         return user
 
     assert stable(data) == stable(without_data)

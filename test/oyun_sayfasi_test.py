@@ -6,6 +6,8 @@ import hashlib
 import json
 import os
 import re
+import time
+import urllib.parse
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -175,6 +177,18 @@ def test_ruffle_is_pinned_to_the_version_the_emulator_tests():
     page = open(os.path.join(TOP, "templates", "ruffle.html"), encoding="utf-8").read()
     assert re.findall(r'src="(https://unpkg\.com/@ruffle-rs/ruffle[^"]*)"', page) == [
         "https://unpkg.com/@ruffle-rs/ruffle@0.7.1/ruffle.js"]
+
+
+def test_ruffle_gets_every_parameter_under_the_name_the_game_reads(server):
+    """Ruffle reads `parameters` like a query string. GlobalEngine.parseFlashVars looks for serverTime: with white space
+    in front of the name it is another parameter, and the game's clock (GlobalEngine.getTimer) starts in 1970."""
+    page = server.test_client().get("/ruffle.html").get_data(as_text=True)
+    [literal] = re.findall(r"parameters:\s*((?:'(?:[^'\\]|\\.|\\\n)*'[\s+]*)+)", page)
+    text = "".join(re.findall(r"'((?:[^'\\]|\\.|\\\n)*)'", literal)).replace("\\\n", "")
+    values = dict(urllib.parse.parse_qsl(text, keep_blank_values=True))
+    assert set(values) == {"serverTime", "is_staging", "debugMode", "generateSchema", "sn_app_url", "app_url", "stats"}
+    assert abs(float(values["serverTime"]) - time.time()) < 60
+    assert values["app_url"] == "http://localhost/127.0.0.1"
 
 
 def test_the_loading_screen_picture_is_one_of_the_games_own(monkeypatch):

@@ -103,13 +103,12 @@ Puan tek ölçü değil: F'nin içeriği A'dan gelir, C de A ve B'nin üzerine k
    istemcinin beklediği yapı bayt kodundan okunur.
 
 ### Faz 2: Çekirdek döngüyü tamamlamak
-3. **A. Bot akınları:** botlar oyuncunun adasına işgal yerleştirir; oyuncu oyunun kendi püskürtme akışıyla savunur.
+3. **A. Bot akınları (yapıldı, bkz. DEVIR.md):** botlar oyuncunun adasına işgal yerleştirir; oyuncu oyunun kendi püskürtme akışıyla savunur.
    Savunma Kulesi, kalkan, mürettebat ve Elçilik bununla anlam kazanır. Kurallar:
    - saatte en çok bir akın (socialempires-tr KAR-30'un dersi), kalkan varken akın yok;
    - yağma oranı ve tavanı oyunun verisinden;
    - bayrakla kapalı başlar; "akın sıklığı" ayarı;
-   - önce kanıt: istemcinin kendi adasında işgalciyi nasıl gösterdiği emülatörde denenir. Bugün bunu yalnızca ikinci
-     bir yerel kaydın saldırısı tetikliyor (doğrulanamadı: emülatörde denenmedi).
+   - önce kanıt: istemcinin kendi adasında işgalciyi nasıl gösterdiği emülatörde denendi (bayrak, pencere, savaş çalışıyor).
 4. **F. "Sen yokken" ve günlük:** dönüşte akınlar, kazanılan/kaybedilen, üretimi hazır binalar. Yalnızca gerçek
    olaylar, yalnızca oyunun resimleri.
 

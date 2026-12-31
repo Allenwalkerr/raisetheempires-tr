@@ -44,11 +44,10 @@ What the tower does (area immunity, GameItem.isAreaImmunityBuilding = the XML's 
   tested.
 - TPVPOccupationPlace.onComplete knows the answer error ERR_CANT_INVADE_AREA_IMMUNE (108), the case where the tower
   was switched on after the invader's client had loaded the island. Not done here (see below).
-- On this server nobody invades the player's island: bot_empires.py bots are only invaded (their saves are
-  rebuilt from the bot state), no bot code writes to pvp.invaders of the player, and occupation_place_response writes
-  an invasion into the save of the island the player attacks. A second local save that invades the first one is the
-  only case, and then the invader's own client reads the tower from the served island and refuses the spot. So the
-  tower has no effect on gameplay here except its timer, the quests below and the look of the island. The
+- Bots raid the player's island only with --botraids (bot_raids.py): they keep off the 4x4 square of an active tower,
+  and the buildings it touches, as the client's rule for a place to invade does. Against the invasion of a second
+  local save the tower does not help: GMPVPOccupationPlace.doHandleClick sends the occupation of a protected place all
+  the same and leaves the refusal to the server, which does not check it (see below). The
   defense-tower repel calls (acceptDefenseTowerRepel, rejectDefenseTowerRepel; an invasion entry whose defender is
   PVPManager.DEFENSE_TOWER_FAKE_USER_ID) need such an invasion and stay the empty answers of empires-server.py.
 

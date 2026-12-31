@@ -39,6 +39,8 @@ Başlatılan program `empires-server.py` depo kökündedir; diğer modüller `su
 | `pvp_immunity.py` | Elçilik kalkanı (IMM): kalkanı başlatma ve komşu yeriyle uzatma. |
 | `parts_building.py` | Parçayla açılan binalar: aşama geçerken parçaları envanterden alır. |
 | `bot_empires.py` | Çevrimdışı küresel PvP için 15 bot imparatorluk; denge ölçümü docstring'de. |
+| `bot_raids.py` | Bot akınları: girişte, en çok 4 saatte bir, bir bot oyuncunun adasında yer işgal eder. Varsayılan kapalı, `--botraids` ile açılır; sıklık `RaiseTheEmpires.ini` `[Raids] hours`. |
+| `occupation.py` | Oyuncunun kendi adasındaki işgalin etkisi: iki kat enerji, püskürtme ödülü, yardımcı ekibiyle püskürtme. |
 | `leaderboards.py` | Liderlik tabloları (kupa düğmesi): puan sayma, sıralama, ödüller, haftalık sekme değişimi. Varsayılan açık, `--no-leaderboards` ile kapanır. |
 | `client_patches.py` | İstemciye uygulanan küçük bayt yamaları. |
 | `black_market.py` | Kara Borsa takası (`tradeForPart`): hurda, nadir kaynak ve altın karşılığı parça. Deneyi kapalı. |

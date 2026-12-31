@@ -75,8 +75,8 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   henüz denenmedi.
 - **Savunma Kulesi** (deneysel, varsayılan kapalı): sunucu `--defensetower` ile açılınca 10. seviyede görevle Savunma
   Kulesi 1, 25. seviyede Kule 2 gelir; kule enerji içeceği (B48) kullanılarak ya da 5 nakitle 8'er saat çalıştırılır
-  (`defense_tower.py`). Gerçek parayla satılan Kule 3 gelmez. Bu sunucuda kimse adana saldırmadığı için kulenin
-  koruması oyunda bir şey değiştirmez; sayaç ve görevler çalışır. Oyunda henüz denenmedi.
+  (`defense_tower.py`). Gerçek parayla satılan Kule 3 gelmez. Kule çalışırken bot akınları (aşağıda) çevresindeki 4x4
+  kareye ve o karenin değdiği binalara inmez. Oyunda henüz denenmedi.
 - **Mahalle (Neighborhood)** (deneysel, varsayılan kapalı): sunucu `--neighborhood` ile açılınca 18. seviyede görevle
   Mahalle binası gelir (75000 altın); içine evler taşınır (3 blok, blok başına 5 yer, 5. yer mürettebatla açılır),
   evler tek tıkla toplanır, dolu bloğa %5 / %7 / %10 altın bonusu verilir (`neighborhood.py`). 2. ve 3. blok için
@@ -85,6 +85,13 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
 - **Liderlik tabloları** (`--no-leaderboards` ile kapanır): kupa düğmesi oyunun kendi tablolarını açar. Sen, bu
   bilgisayardaki öbür kayıtlar ve oyunun müttefikleri sıralanır; yeterli puana ulaşınca ödülünü "Topla" ile alırsın
   (`leaderboards.py`).
+- **Bot akınları** (varsayılan kapalı, `--botraids` ile açılır): 8. seviyeden sonra, sen yokken bir bot imparatorluk
+  adanda 5x5 karelik bir yeri işgal eder. Bayrağa tıklayıp "Saldır" dersen oyunun kendi savaşı açılır; kazanınca 1000
+  altın, 10 odun, 10 petrol ve her madenden 1 alırsın. İşgal altındaki binalarda işler iki kat enerji ister;
+  adandan bir şey alınmaz, dokunmazsan işgal 2 gün dolunca oyuna sonraki girişinde kalkar. Akın yalnızca oyuna girerken,
+  en çok 4 saatte bir gelir (özelliği açtıktan sonraki ilk girişte gelmez); `RaiseTheEmpires.ini`
+  içinde `[Raids]` başlığı altında `hours = 8` gibi bir satırla sıklığı değiştirebilirsin (en az 1). Elçilik kalkanı
+  ve oyundaki küresel PvP'yi kapatma düğmesi akını önler, çalışan Savunma Kulesi yalnızca çevresini korur (`bot_raids.py`, `occupation.py`).
 - **Birim depoları** (deneysel, varsayılan kapalı): sunucu `--warehouses` ile açılınca hava, deniz ve kara depoları
   (WHS1, WHN1, WHA1) mağazada görünür; 23. seviyede görevle de gelir. Adadaki ya da envanterdeki birimi depoya
   sürükleyip koyabilir, tekrar çıkarabilir, parçalarla depoyu büyütebilirsin (`warehouses.py`). Oyunda henüz denenmedi.
@@ -107,7 +114,7 @@ Güncellemeden önce kaydınızı yedekleyin (`Belgeler\My Games\RaiseTheEmpires
 **Başka bilgisayarda sürdürmek:** oyun sayfasındaki "Kaydı indir" kaydınızı tek dosya (`.rtekayit`) olarak indirir.
 Öbür bilgisayarda giriş sayfasındaki "Kayıt dosyasından yükle" ile açın; oradaki kayıtlara dokunmaz.
 
-Varsayılan kapalı özellikler (Mahalle, birim depoları, Savunma Kulesi, Dünya Oyunları, Birim Fabrikası, Kuzgun
+Varsayılan kapalı özellikler (Bot akınları, Mahalle, birim depoları, Savunma Kulesi, Dünya Oyunları, Birim Fabrikası, Kuzgun
 Saldırısı) kurulum klasöründeki `RaiseTheEmpires.ini` dosyasının `[Features]` bölümünden açılır: örneğin
 `neighborhood = true`. Bunlar oyunda henüz tam denenmedi; açmadan önce kaydınızı yedekleyin.
 

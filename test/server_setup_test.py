@@ -162,7 +162,7 @@ def test_the_features_can_be_turned_on_in_the_ini(monkeypatch, tmp_path):
 
     assert {name: getattr(init_settings, name) for name in init_settings.FEATURES} == {
         "mayhem": True, "worldgames": False, "lefactory": False, "defensetower": False,
-        "neighborhood": True, "warehouses": False}
+        "neighborhood": True, "warehouses": False, "botraids": False}
 
 
 @pytest.mark.parametrize("text", ["[Features]\nneighborhood = evet\n", "neighborhood = true\n[Features\n"])

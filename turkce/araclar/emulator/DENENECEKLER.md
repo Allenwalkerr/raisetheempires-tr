@@ -60,6 +60,12 @@ paketi (Windows), kullanıcının kendi kaydı.
 | S1 | Geçti | Savaş haritası -> San Topaz II -> 3 müttefik -> 4 birim -> "Savaş!": `addFleet`, saldırı 150 -> 27, karşı saldırı 980 -> 797, enerji -1, ganimet. Müttefik Natalie: `assignConsumable` (A0A), sunucu "%20 güç artışı" uyguladı, `resolveBattle`. |
 | Dayanıklılık | Hata yok | 15 dk açık: hata/çökme 0, kare hızı ~6/sn sabit (yazılımla çizim), bellek 2281 -> 3004 MB basamaklı arttı (Ruffle mı oyun mu ayrılamadı, doğrulanamadı). `dayaniklilik.js`. |
 
+**Bot akınları (31 Aralık 2026, `--botraids`): geçti.** Akın vakti gelmiş kayıtla girişte bot kendiliğinden geldi. İşgal
+kameranın baktığı yere taşınıp (54,54) düşman tek U01'e indirilerek savaş sonuna kadar oynandı: bayrakta botun adı ve
+resmi, "Saldır / Yardım iste", savaş, "kuvvetleri topraklarından sürüldü"; altın +1000, odun +10, petrol +10, alüminyum
++1 ekranda ve kayıtta aynı, bayrak kalktı. İşgal alanındaki ağacı kesmek: oyunun "ek enerji harcar" uyarısı, enerji
+46 -> 44 iki tarafta da. Savaşın kapanması için yere düşen yıldızın toplanması gerekiyor (üstüne tıkla).
+
 **Saat hatası (düzeldi, 26 Aralık 2026; Ruffle'ın değil, sayfanın hatasıydı):** `ruffle.html` `serverTime`'ı satır başı
 sekmeleriyle verdiği için oyun onu bulamıyor, saat 1970'ten başlıyordu. 12 Kasım'daki "Ruffle `getTimer`'ı yanlış
 bağlıyor" açıklaması yanlıştı. Aynı kayıt, aynı sunucu: istek `stamp`'i eski sayfada 45130, yenisinde 1798324112072;

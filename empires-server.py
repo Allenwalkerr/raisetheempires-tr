@@ -64,7 +64,9 @@ import world_games
 import le_factory
 import defense_tower
 import neighborhood
+import bot_raids
 import leaderboards
+import occupation
 import warehouses
 import bot_empires
 import megaseries
@@ -1316,7 +1318,7 @@ def call_response(reqq, batch_id):
     elif reqq.functionName == 'UserService.collectLeaderboards':
         resps.append(leaderboards.collect_response(reqq.params[0]))
     elif reqq.functionName == 'PVPService.completeSocialRepel':
-        resps.append(dummy_response())
+        resps.append(occupation.complete_social_repel(reqq.params[0]))
     elif reqq.functionName == 'UserService.crewNeighborPoll':
         resps.append(dummy_response())
     elif reqq.functionName == 'UserService.crewZMCEvent':
@@ -1969,6 +1971,7 @@ def user_response():
     neighborhood.update_neighborhood(user, new_quests, meta)
     warehouses.update_warehouses(user, new_quests, meta)
     leaderboards.update_leaderboards(user)
+    bot_raids.update_raids(user)
     handle_quest_progress(meta, progress_inventory_count())
     handle_quest_progress(meta, progress_neighbor_count())
     handle_quest_progress(meta, progress_upgrades_count())

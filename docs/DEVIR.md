@@ -39,7 +39,18 @@ Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları g�
    - Tabloların bitişi veride 2032: haftalık sıfırlanma yok, her ödül bir kez alınır.
    - Ruffle'da sekmeler, puanlar, ödül alma ve yeniden açılış denendi (85. seviye kayıt); gerçek Flash'ta denenmedi.
    - İstemci yaması: oyuncu kendi komşusu olarak da geldiği için ikinci, 0 puanlı satırı çıkıyordu (`client_patches.py`).
-3. Bot akınları: botlar oyuncunun adasını işgal eder (bugün kimse etmiyor).
+3. Bot akınları: **yapıldı** (`sunucu/bot_raids.py`, `sunucu/occupation.py`; varsayılan kapalı, `--botraids` ya da
+   `[Features] botraids = true`). Girişte, son akından en az 4 saat sonra (`[Raids] hours`, en az 1), bir bot adada
+   5x5 karelik yer işgal eder; oyunun kendi bayrağı, penceresi ve savaşıyla püskürtülür.
+   - Oyunun verisinden: en az 8. seviye (`GlobalPVPMinLevel`), seviyeye göre en çok 1-3 işgal (`pvpOccupationLimits`),
+     süre 2 gün (`GlobalPVPInvasionDuration`), iki kat enerji (`PVPActionPenaltyEnergyMult`), ödül `manualDefend`
+     (İvmelenme Merkezi çalışırken x3, MI6 ile +1). Kalkan ve küresel PvP'den çıkma akını önler, çalışan kule çevresini korur.
+   - **Bizim kuralımız:** akının girişte ve 4 saatte bir gelmesi (`PVPPillageCooldown` süresi) ve bir binaya inmesi.
+   - İstemcide kurbandan kaynak alan bir kural bulunmadı, bu yüzden akın oyuncudan bir şey almaz.
+   - Bayraktan bağımsız üç düzeltme (ikinci bir yerel kaydın işgalinde de geçerli): işgalde iki kat enerji, püskürtme
+     ödülü ve yardımcı ekibi dolunca işgalin kalkması kayda yazılıyor; önceden yalnızca ekranda oluyordu.
+   - Ruffle'da denendi (85. seviye kayıt): bayrak, botun adı ve resmi, savaş, zafer penceresi, enerji ve ödül ekranda ve
+     kayıtta aynı. Ekip toplayarak püskürtme, süre bitimi ve kule yalnızca testle; gerçek Flash'ta denenmedi.
 4. "Sen yokken" özeti.
 5. Bayram takvimi ve oyunun kendi Türk birlikleri.
 6. Dünya Hakimiyeti.
@@ -229,7 +240,7 @@ değişmez (testle sabit). Her kanıt `warehouses.py` başındaki açıklamada (
 **Gerçekten açık kalanlar:**
 - Kullanıcının bilgisayarında (bulutta yapılamaz): kaydı yedekle (`TurkceOyun\yedekle.py`), kurulumu son `main`'e
   güncelle, oyunda dene (yol bedeli, kalkan, ziyaretçi hızlandırması, pazar, etkinlikler ve bayraklı özellikler:
-  `--mayhem`, `--worldgames`, `--lefactory`, `--defensetower`, `--neighborhood`, `--warehouses`; her birinin
+  `--mayhem`, `--worldgames`, `--lefactory`, `--defensetower`, `--neighborhood`, `--warehouses`, `--botraids`; her birinin
   denenecekleri yukarıda kendi bölümünde),
   Natlies'e söz verilen kurulum paketi denemesi (`tur3/inceleme/OZET.md`).
 - Yapıldı: CEK-07 (silme yalnızca onaylı POST, silinen kayıt kayıt düzenleyiciden geri getiriliyor; PR #27), CEK-12

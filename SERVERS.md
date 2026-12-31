@@ -37,6 +37,7 @@ python empires-server.py --host <host_IP> --port <port_number>
 |``--defensetower``         | Turns on the Defense Tower: quests that give towers 1 and 2, the 8 hour timer run with energy drinks (`defense_tower.py`) | Default: off<br /> Not tried in game yet |
 |``--neighborhood``         | Turns on the Neighborhood: houses moved into a building with 3 blocks, harvested together with a coin bonus for full blocks (`neighborhood.py`); blocks 2 and 3 need `PU_NeighborhoodParts.swf`, which is not in the assets: another building's parts window is served in its place | Default: off<br /> Not tried in game yet |
 |``--warehouses``           | Turns on the unit Warehouses (air, navy, army depots): store units, take them out, upgrade the tiers with parts (`warehouses.py`) | Default: off<br /> Not tried in game yet |
+|``--botraids``             | Turns on the bot raids: while the player is away a bot empire occupies a part of the island (`bot_raids.py`); `hours = N` under `[Raids]` in `RaiseTheEmpires.ini` sets the least time between two raids (at least 1) | Default: off, 4 hours |
 
 
 :fax: Setup your router and firewall configuration

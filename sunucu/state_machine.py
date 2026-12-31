@@ -5,6 +5,7 @@ from flask import session
 from game_settings import game_settings, lookup_item_by_name, lookup_state_machine, lookup_reference_item, \
     lookup_item_by_code, lookup_visitor_reward, lookup_energy_cap
 from save_engine import lookup_object, create_backup, lookup_object_save
+import occupation
 import parts_building
 
 
@@ -41,7 +42,8 @@ def click_next_state(do_click, id, meta, step, reference_item, speed_up=False, t
                 state = lookup_state(state_machine, next_state_id, cur_object, True)
                 check_state(state_machine, state, cur_object, tending)
                 if not tending:
-                    do_state_rewards(state, cur_object.get('referenceItem'), meta, playback_tend=playback_tend)
+                    do_state_rewards(state, cur_object.get('referenceItem'), meta, playback_tend=playback_tend,
+                                     worked_on=(cur_object, game_item))
                 if 'lastUpdated' not in cur_object:
                     cur_object['lastUpdated'] = 0  #init?
                 cur_object['lastUpdated'] += duration * 1000
@@ -73,7 +75,8 @@ def click_next_state(do_click, id, meta, step, reference_item, speed_up=False, t
             if cancel:
                 print("canceled state")
             if not tending:
-                do_state_rewards(next_click_state, cur_object.get('referenceItem'), meta, playback_tend=playback_tend)
+                do_state_rewards(next_click_state, cur_object.get('referenceItem'), meta, playback_tend=playback_tend,
+                                 worked_on=(cur_object, game_item))
                 handle_world_state_change(meta, next_click_state, state_machine, game_item, step, state, reference_item, cur_object.get('referenceItem'))
             else:
                 if tend_type == "mine":
@@ -96,7 +99,8 @@ def click_next_state(do_click, id, meta, step, reference_item, speed_up=False, t
                 check_state(state_machine, next_click_state, cur_object, tending)
                 print("auto_next_state:", repr(next_click_state))
                 if not tending:
-                    do_state_rewards(next_click_state, reference_item, meta, playback_tend=playback_tend)
+                    do_state_rewards(next_click_state, reference_item, meta, playback_tend=playback_tend,
+                                     worked_on=(cur_object, game_item))
                     handle_world_state_change(meta, next_click_state, state_machine, game_item, step, previous_state, reference_item, reference_item)
 
             cur_object['state'] = next_state_id
@@ -175,10 +179,13 @@ def parse_duration(duration):
         return float(duration)
 
 
-def do_state_rewards(state, reference_item, meta, playback_tend=False):
+def do_state_rewards(state, reference_item, meta, playback_tend=False, worked_on=None):
+    """worked_on: (world object, its item) when the state is one of an object of the player's own island."""
     player = session['user_object']["userInfo"]["player"]
     player['xp'] += int(state.get('-xp', 0))
     energy = int(state.get('-energy', 0))
+    if energy < 0 and worked_on:
+        energy *= occupation.energy_multiplier(*worked_on)
     if playback_tend:
         energy = max(energy, 0);
     player['energy'] += energy

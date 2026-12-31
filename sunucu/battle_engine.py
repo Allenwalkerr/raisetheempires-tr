@@ -13,6 +13,7 @@ from quest_engine import lookup_quest, get_tasks, simple_list, get_seed_w, get_s
 from save_engine import get_saves, store_session
 import bot_empires
 import bounty_center
+import occupation
 import titan_lab
 import leaderboards
 
@@ -379,7 +380,7 @@ def handle_win(baddie_strengths, meta, params, friendlies, friendly_strengths):
                 leaderboards.survival_won(session["fleets"]["FleetName"]["playerLevel"])
             else:
                 print("repel won")
-                del session['user_object']["pvp"]["invaders"]["u" + session["fleets"]["FleetName"]["uid"]]
+                occupation.repelled(session["fleets"]["FleetName"]["uid"], meta)
         elif params.get('name') == "FleetName":
             [(fleet_name, enemy_fleet)] = [(k, v) for k, v in session['fleets'].items() if isinstance(v, dict) and v.get('name') == "FleetName"]
             if enemy_fleet["invader"]:
@@ -391,7 +392,7 @@ def handle_win(baddie_strengths, meta, params, friendlies, friendly_strengths):
                     leaderboards.survival_won(session["fleets"]["FleetName"]["playerLevel"])
                 else:
                     print("repel with consumable won")
-                    del session['user_object']["pvp"]["invaders"]["u" + enemy_fleet['uid']]
+                    occupation.repelled(enemy_fleet['uid'], meta)
             else:
                 print("challenge with consumable won")
                 invasion_complete(enemy_fleet['uid'], params, friendlies, friendly_strengths)

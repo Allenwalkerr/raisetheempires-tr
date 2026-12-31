@@ -75,8 +75,8 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   henüz denenmedi.
 - **Savunma Kulesi** (deneysel, varsayılan kapalı): sunucu `--defensetower` ile açılınca 10. seviyede görevle Savunma
   Kulesi 1, 25. seviyede Kule 2 gelir; kule enerji içeceği (B48) kullanılarak ya da 5 nakitle 8'er saat çalıştırılır
-  (`defense_tower.py`). Gerçek parayla satılan Kule 3 gelmez. Kule çalışırken bot
-  akınları (aşağıda) çevresindeki 4x4 kareye inmez. Oyunda henüz denenmedi.
+  (`defense_tower.py`). Gerçek parayla satılan Kule 3 gelmez. Kule çalışırken bot akınları (aşağıda) çevresindeki 4x4
+  kareye ve o karenin değdiği binalara inmez. Oyunda henüz denenmedi.
 - **Mahalle (Neighborhood)** (deneysel, varsayılan kapalı): sunucu `--neighborhood` ile açılınca 18. seviyede görevle
   Mahalle binası gelir (75000 altın); içine evler taşınır (3 blok, blok başına 5 yer, 5. yer mürettebatla açılır),
   evler tek tıkla toplanır, dolu bloğa %5 / %7 / %10 altın bonusu verilir (`neighborhood.py`). 2. ve 3. blok için
@@ -87,10 +87,11 @@ dağıtılır. Orijinal açıklama: [README.en.md](README.en.md).
   (`leaderboards.py`).
 - **Bot akınları** (varsayılan kapalı, `--botraids` ile açılır): 8. seviyeden sonra, sen yokken bir bot imparatorluk
   adanda 5x5 karelik bir yeri işgal eder. Bayrağa tıklayıp "Saldır" dersen oyunun kendi savaşı açılır; kazanınca 1000
-  altın, 10 odun, 10 petrol ve her madenden 1 alırsın. İşgal altındaki binalarda işler iki kat enerji ister; başka
-  kaybın olmaz, bırakırsan işgal 2 günde kendiliğinden biter. En çok 4 saatte bir akın gelir; `RaiseTheEmpires.ini`
-  içinde `[Raids]` başlığı altında `hours = 8` gibi bir satırla sıklığı değiştirebilirsin (en az 1). Elçilik kalkanı,
-  çalışan Savunma Kulesi ve oyundaki küresel PvP'yi kapatma düğmesi akını önler (`bot_raids.py`, `occupation.py`).
+  altın, 10 odun, 10 petrol ve her madenden 1 alırsın. İşgal altındaki binalarda işler iki kat enerji ister;
+  adandan bir şey alınmaz, dokunmazsan işgal 2 gün dolunca oyuna sonraki girişinde kalkar. Akın yalnızca oyuna girerken,
+  en çok 4 saatte bir gelir (özelliği açtıktan sonraki ilk girişte gelmez); `RaiseTheEmpires.ini`
+  içinde `[Raids]` başlığı altında `hours = 8` gibi bir satırla sıklığı değiştirebilirsin (en az 1). Elçilik kalkanı
+  ve oyundaki küresel PvP'yi kapatma düğmesi akını önler, çalışan Savunma Kulesi yalnızca çevresini korur (`bot_raids.py`, `occupation.py`).
 - **Birim depoları** (deneysel, varsayılan kapalı): sunucu `--warehouses` ile açılınca hava, deniz ve kara depoları
   (WHS1, WHN1, WHA1) mağazada görünür; 23. seviyede görevle de gelir. Adadaki ya da envanterdeki birimi depoya
   sürükleyip koyabilir, tekrar çıkarabilir, parçalarla depoyu büyütebilirsin (`warehouses.py`). Oyunda henüz denenmedi.

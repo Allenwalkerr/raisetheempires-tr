@@ -39,6 +39,7 @@ HOUR, DAY = 3600, 86400
 UIDS = itertools.count(893_000_000_001)
 BOT = bot_empires.FIRST_UID + 4  # the fifth name: Çelik Kale
 HOUSE, TREE, TOWER, MI6, ACCELERATION = "H16", "T56", "DT1", "DB06", "BB22"
+DRYDOCK, AMITY = "Z14", "DB10"  # 3x3; 4x4 with an 8x8 protected area
 
 
 @pytest.fixture(autouse=True)
@@ -217,20 +218,82 @@ def test_how_many_can_hold_the_island_follows_the_level(server, raids_on, clock,
     ([thing(HOUSE, "50,56")], {}, True),  # 48-52
     ([thing(HOUSE, "61,56")], {}, True),  # 59-63
     ([thing(HOUSE, "62,56")], {}, False),  # 60-64
+    ([thing(HOUSE, "56,69")], {}, True),  # rows 67-71: cell rows 6 to 8 (48-71) are unlocked
+    ([thing(HOUSE, "56,70")], {}, False),  # rows 68-72
+    ([thing(TOWER, "56,56", defenseTowerExpTS=NOW)], {}, False),  # a building that cannot be pillaged
     ([thing(HOUSE, "56,56")], {"u4242": invasion("58,54", uid=4242)}, False),  # shares column 58
     ([thing(HOUSE, "56,56")], {"u4242": invasion("59,54", uid=4242)}, True),  # next to it
     # the tower's square is one tile more than the tower on each side: 58-61 for a tower at 59
     ([thing(HOUSE, "56,56"), thing(TOWER, "59,56", defenseTowerExpTS=NOW + 1)], {}, False),
     ([thing(HOUSE, "56,56"), thing(TOWER, "60,56", defenseTowerExpTS=NOW + 1)], {}, True),
     ([thing(HOUSE, "56,56"), thing(TOWER, "59,56", defenseTowerExpTS=NOW)], {}, True),  # not active any more
-], ids=["no building", "locked west", "first unlocked", "last unlocked", "locked east", "beside another", "next to it",
-        "under the tower", "off the tower", "idle tower"])
+    ([thing(HOUSE, "56,56"), thing(TOWER, "52,56", defenseTowerExpTS=NOW + 1)], {}, False),  # 51-54
+    ([thing(HOUSE, "56,56"), thing(TOWER, "51,56", defenseTowerExpTS=NOW + 1)], {}, True),  # 50-53
+    # the tower's square 60-63 is off the landing 54-58, but it touches the dock 58-60 that the landing covers
+    ([thing(HOUSE, "56,56"), thing(DRYDOCK, "58,55"), thing(TOWER, "61,56", defenseTowerExpTS=NOW + 1)], {}, False),
+    # Amity's square is two tiles more on each side, 58-65 for one at 60; it protects from builtState 22 on
+    ([thing(HOUSE, "56,56"), thing(AMITY, "60,56", "22")], {}, False),
+    ([thing(HOUSE, "56,56"), thing(AMITY, "61,56", "22")], {}, True),
+    ([thing(HOUSE, "56,56"), thing(AMITY, "60,56", "21")], {}, True),
+], ids=["no building", "locked west", "first unlocked", "last unlocked", "locked east", "last unlocked south", "locked south",
+        "not pillageable", "beside another", "next to it",
+        "under the tower", "off the tower", "idle tower", "tower west", "off the tower west", "protected dock",
+        "Amity", "off Amity", "unfinished Amity"])
 def test_where_the_invaders_land(server, raids_on, objects, held, raided):
     client, sid = raid_save(server, objects=objects, invaders=held)
 
     login(client)
 
     assert len(invaders(server, sid)) == len(held) + raided
+
+
+def test_a_bot_that_is_already_here_does_not_come_again(server, raids_on, monkeypatch):
+    only = [bot for bot in bot_empires.bots() if bot["uid"] == BOT]
+    monkeypatch.setattr(bot_empires, "bots", lambda: only)
+    held = {"u%d" % BOT: invasion("48,48")}
+    client, sid = raid_save(server, invaders=held)
+
+    login(client)
+
+    assert invaders(server, sid) == held
+
+
+# broken saves
+
+@pytest.mark.parametrize("values", [
+    {"invaders": {"u4242": {"status": 2}}}, {"invaders": {"u4242": dict(invasion("54,54"), pos="")}},
+    {"objects": [thing(HOUSE, "56,56"), {"id": 7, "itemName": ITEMS[HOUSE].get("name")}]},
+], ids=["no pos", "empty pos", "no position"])
+def test_a_broken_entry_stops_neither_the_login_nor_the_work(server, raids_on, values):
+    tree = thing(TREE, "50,50", "0")
+    values = dict(values, objects=values.get("objects", [thing(HOUSE, "56,56")]) + [tree])
+    client, sid = raid_save(server, **values)
+
+    login(client)
+    [answer] = batch(client, ("WorldService.performAction", ["setState", tree, [{"state": "1"}]]))
+
+    assert answer["errorType"] == 0
+    assert "54,54" in [i.get("pos") for i in invaders(server, sid).values()]
+
+
+@pytest.mark.parametrize("change", [{"ts": None}, {"ts": NOW + 1}, {"pos": None}])
+def test_an_invasion_of_a_bot_without_a_known_start_or_place_ends(server, raids_on, change):
+    client, sid = raid_save(server, last=NOW, invaders={"u%d" % BOT: dict(invasion("54,54"), **change)})
+
+    login(client)
+
+    assert invaders(server, sid) == {}
+
+
+@pytest.mark.parametrize("last", ["dün", None])
+def test_a_broken_clock_of_the_raids_starts_again(server, raids_on, last):
+    client, sid = raid_save(server, invaders={})
+    with client.session_transaction() as save:
+        save["bot_raids"] = {"last": last}
+
+    login(client)
+
+    assert stored(server, sid)["bot_raids"] == {"last": NOW}
 
 
 # how long
@@ -288,6 +351,20 @@ def test_what_can_be_pillaged(code, pillaged):
     assert occupation.is_pillageable(item) is pillaged
 
 
+def test_only_spent_energy_of_pillageable_things_counts_double():
+    """YieldHelper.getEnergyRequirement: an energyYield above 0 is given as it is; a tower has no pillageType."""
+    from state_machine import do_state_rewards
+    with battle_app.test_request_context():
+        user = session["user_object"] = copy.deepcopy(INIT_USER)
+        session["quests"] = []
+        user["pvp"]["invaders"]["u4242"] = invasion("50,50", uid=4242)
+        player = user["userInfo"]["player"]
+        for code, energy, change in ((TREE, 3, 3), (TREE, -3, -6), (TOWER, -3, -3)):
+            item, before = occupation.lookup_item_by_name(ITEMS[code].get("name")), player["energy"]
+            do_state_rewards({"-energy": str(energy)}, None, {"newPVE": 0}, worked_on=(thing(code, "50,50"), item))
+            assert player["energy"] - before == change
+
+
 # beating them
 
 MANUAL_DEFEND = next(r for r in XML.find("pvpRewards") if r.get("name") == "manualDefend").attrib
@@ -300,11 +377,13 @@ MANUAL_DEFEND = next(r for r in XML.find("pvpRewards") if r.get("name") == "manu
     ([thing(ACCELERATION, "40,40", "10", lastUpdated=(NOW - 1800) * 1000, referenceItem="U01")], 1),
     ([thing(ACCELERATION, "40,40", "9", lastUpdated=(NOW - 1800) * 1000, referenceItem="U01")], 3),  # 1 s of state 9
     ([thing(ACCELERATION, "40,40", "9", lastUpdated=NOW * 1000, referenceItem="U01")], 1),
+    ([thing(ACCELERATION, "40,40", "10", lastUpdated=NOW * 1000, referenceItem=None)], 1),
     ([thing(ACCELERATION, "40,40", "8", lastUpdated=0, referenceItem=None)], 1),
     ([thing(MI6, "40,40", "22"),
       thing(ACCELERATION, "40,40", "10", lastUpdated=NOW * 1000, referenceItem="U01")], 4),
 ], ids=["plain", "MI6", "unfinished MI6", "acceleration", "acceleration over", "acceleration just started",
-        "acceleration starting", "acceleration idle", "both"])
+        "acceleration starting", "acceleration of nothing",
+        "acceleration idle", "both"])
 def test_beating_the_invaders_pays_the_reward_of_the_game_once(monkeypatch, objects, times):
     assert (MANUAL_DEFEND["coins"], MANUAL_DEFEND["oil"], MANUAL_DEFEND["wood"], MANUAL_DEFEND["nrare0"],
             MANUAL_DEFEND["nrare4"]) == ("1000", "10", "10", "1", "1")

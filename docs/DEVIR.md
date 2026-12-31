@@ -44,7 +44,7 @@ Aşağıdaki bölümler tarih sırasıyla eski notlardır; bu bölüm onları g�
    5x5 karelik yer işgal eder; oyunun kendi bayrağı, penceresi ve savaşıyla püskürtülür.
    - Oyunun verisinden: en az 8. seviye (`GlobalPVPMinLevel`), seviyeye göre en çok 1-3 işgal (`pvpOccupationLimits`),
      süre 2 gün (`GlobalPVPInvasionDuration`), iki kat enerji (`PVPActionPenaltyEnergyMult`), ödül `manualDefend`
-     (İvmelenme Merkezi çalışırken x3, MI6 ile +1). Kalkan, çalışan kule ve küresel PvP'den çıkma akını önler.
+     (İvmelenme Merkezi çalışırken x3, MI6 ile +1). Kalkan ve küresel PvP'den çıkma akını önler, çalışan kule çevresini korur.
    - **Bizim kuralımız:** akının girişte ve 4 saatte bir gelmesi (`PVPPillageCooldown` süresi) ve bir binaya inmesi.
    - İstemcide kurbandan kaynak alan bir kural bulunmadı, bu yüzden akın oyuncudan bir şey almaz.
    - Bayraktan bağımsız üç düzeltme (ikinci bir yerel kaydın işgalinde de geçerli): işgalde iki kat enerji, püskürtme

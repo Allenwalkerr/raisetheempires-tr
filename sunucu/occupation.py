@@ -45,9 +45,17 @@ def is_pillageable(item):
     return False
 
 
+def _rectangle(position, width, height):
+    """(x, y, width, height), None for a position that is none (a broken save)."""
+    try:
+        x, y = [int(float(part)) for part in str(position).split(",")[:2]]
+    except (ValueError, OverflowError):
+        return None
+    return x, y, int(width), int(height)
+
+
 def object_rectangle(world_object, item):
-    x, y = [int(float(part)) for part in str(world_object["position"]).split(",")[:2]]
-    return x, y, int(item.get("sizeX", 1)), int(item.get("sizeY", 1))
+    return _rectangle(world_object.get("position"), item.get("sizeX", 1), item.get("sizeY", 1))
 
 
 def overlap(a, b):
@@ -60,9 +68,10 @@ def areas(invaders):
     found = []
     for key, invader in invaders.items():
         if key != "pve" and isinstance(invader, dict) and invader.get("status") == STATUS_OCCUPIED:
-            x, y = [int(float(part)) for part in str(invader["pos"]).split(",")[:2]]
-            size = int(invader.get("size") or game_settings['settings']['gamesettings']["-PVPInvasionAreaSize"])
-            found.append((x, y, size, size))
+            size = invader.get("size") or game_settings['settings']['gamesettings']["-PVPInvasionAreaSize"]
+            area = _rectangle(invader.get("pos"), size, size)
+            if area:
+                found.append(area)
     return found
 
 
@@ -73,7 +82,8 @@ def _invaders():
 def energy_multiplier(world_object, item):
     """What the energy of work on this object of the player's own island is multiplied by."""
     held = areas(_invaders())
-    if held and is_pillageable(item) and any(overlap(object_rectangle(world_object, item), area) for area in held):
+    rectangle = object_rectangle(world_object, item) if held and is_pillageable(item) else None
+    if rectangle and any(overlap(rectangle, area) for area in held):
         return int(game_settings['settings']['gamesettings'].get("-PVPActionPenaltyEnergyMult", 2))
     return 1
 
@@ -87,8 +97,6 @@ def _acceleration_center_runs(world_object, item, now):
     state = states.get(str(world_object.get("state", 0)))
     started = (world_object.get("lastUpdated") or 0) / 1000
     while state and "-autoNext" in state and started + parse_duration(state.get("-duration", "0")) <= now:
-        if state["-stateName"] == machine["-activatedState"]:
-            return False  # over
         started += parse_duration(state.get("-duration", "0"))
         state = states.get(state["-autoNext"])
     return bool(state) and state["-stateName"] == machine["-activatedState"] \

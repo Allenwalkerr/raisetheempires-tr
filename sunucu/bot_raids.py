@@ -10,8 +10,8 @@ and it ends by itself.
 From the game's data: strangers fight from GlobalPVPMinLevel on, with the player's consent (globalPVPOptIn, the
 switch in the strangers window) and never under the shield of the Embassy; <pvpOccupationLimits> says how many can
 hold the island at once by the player's level; GlobalPVPInvasionDuration ends an invasion. The spot follows
-PVPManager.isValidOccupationLocation: unlocked land, clear of other invasions and of the area of an active Defense
-Tower. The invaders are the bot's squad of the day (bot_empires.defense_fleet), an even match for the player.
+PVPManager.isValidOccupationLocation: unlocked land, clear of other invasions, of the area of an active Defense
+Tower and of the buildings that area touches. The invaders are the bot's squad of the day (bot_empires.defense_fleet), an even match for the player.
 
 Our own rules (the original raids were made by people): a raid comes at a login, at most one, and not before
 `hours` ([Raids] hours in the ini, PVPPillageCooldown = 4 hours by default, never less than one) have passed since the
@@ -56,13 +56,13 @@ def _is_unlocked(world, expansions, x, y):
 def _protected_areas(objects, now):
     """PVPManager.getAreaImmunityRectangle of the active towers (DefenseTowerDialogState.isActive) and of the finished
     Amity Naval Station (DecoBuildableDefenseState, protection "always")."""
-    for world_object, item in objects:
+    for world_object, item, rectangle in objects:
         if item.get("-area_immunity") != "true":
             continue
         active = (world_object.get("defenseTowerExpTS") or 0) > now if item.get("extensionTimeInfo") \
             else is_built(world_object, item)
         if active:
-            x, y, width, height = object_rectangle(world_object, item)
+            x, y, width, height = rectangle
             range_x, range_y = int(item["defenseRangeX"]), int(item["defenseRangeY"])
             yield x + (width - range_x) // 2, y + (height - range_y) // 2, range_x, range_y
 
@@ -74,28 +74,40 @@ def spots(user, now):
     objects = []
     for world_object in world["objects"]:
         try:
-            objects.append((world_object, lookup_item_by_name(world_object["itemName"])))
+            item = lookup_item_by_name(world_object["itemName"])
         except ValueError:
             continue
-    taken = areas(user["pvp"]["invaders"]) + list(_protected_areas(objects, now))
+        rectangle = object_rectangle(world_object, item)
+        if rectangle:
+            objects.append((world_object, item, rectangle))
+    protected = list(_protected_areas(objects, now))
+    # AreaImmuneComponent: a building the tower's area touches is protected as a whole
+    protected += [rectangle for _, item, rectangle in objects
+                  if is_pillageable(item) and any(overlap(rectangle, area) for area in protected)]
+    taken = areas(user["pvp"]["invaders"]) + protected
     found = []
-    for world_object, item in objects:
+    for _, item, (x, y, width, height) in objects:
         if item.get("-type") != "building" or not is_pillageable(item):
             continue
-        x, y, width, height = object_rectangle(world_object, item)
         x, y = x + (width - size) // 2, y + (height - size) // 2
         corners = [(x + i, y + j) for i in (0, size - 1) for j in (0, size - 1)]
-        if x >= 0 and y >= 0 and all(_is_unlocked(world, expansions, *corner) for corner in corners) \
+        if x >= 0 and y >= 0 and x + size <= int(world.get("sizeX", 200)) and all(_is_unlocked(world, expansions, *corner) for corner in corners) \
                 and not any(overlap((x, y, size, size), area) for area in taken):
             found.append((x, y))
     return found
 
 
+def _is_past(timestamp, now):
+    """A time in a save that can be counted from: not missing, and not ahead because the clock was put back."""
+    return isinstance(timestamp, (int, float)) and timestamp <= now
+
+
 def _lift(invaders, now=None):
-    """Ends the bots' invasions: all, or those that are over."""
+    """Ends the bots' invasions: all, or those that are over (or whose start or place is not known)."""
     duration = parse_duration(_settings()["-GlobalPVPInvasionDuration"])
     for key in [k for k in invaders if bot_empires.lookup_bot(k[1:])]:
-        if now is None or invaders[key]["ts"] + duration <= now:
+        started = invaders[key].get("ts") if areas({key: invaders[key]}) else None
+        if now is None or not _is_past(started, now) or started + duration <= now:
             del invaders[key]
 
 
@@ -128,7 +140,7 @@ def update_raids(user):
         return
     _lift(invaders, now)
     raids = session.get("bot_raids")
-    if not isinstance(raids, dict) or raids.get("last", now + 1) > now:  # new here, or the clock was put back
+    if not isinstance(raids, dict) or not _is_past(raids.get("last"), now):  # new here
         session["bot_raids"] = {"last": now}
     elif now - raids["last"] >= interval():
         session["bot_raids"] = {"last": now}
